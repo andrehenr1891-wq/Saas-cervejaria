@@ -20,5 +20,7 @@ class SiteSolicitacao extends Model
         'data_evento',
         'publico_estimado',
         'mensagem',
+        'status',
+        'pedido_evento_id',
     ];
 }
