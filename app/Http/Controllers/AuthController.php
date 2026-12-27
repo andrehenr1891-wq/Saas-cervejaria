@@ -15,9 +15,16 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (Usuario::withoutGlobalScopes()->count() === 0) {
-            return redirect('/setup');
+        try {
+            if (Usuario::withoutGlobalScopes()->count() === 0) {
+                return redirect('/setup');
+            }
+        } catch (\Throwable $e) {
+            return view('auth.login')->withErrors([
+                'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
+            ]);
         }
+
         return view('auth.login');
     }
 
