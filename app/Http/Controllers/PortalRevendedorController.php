@@ -160,4 +160,44 @@ class PortalRevendedorController extends Controller
             ? response()->json($novo, 201)
             : back()->with('flash_sucesso', "Pedido {$novo->codigo} repetido com sucesso!");
     }
+
+    public function editarTabela(Request $request, int $id)
+    {
+        $tabela = TabelaPrecoRevenda::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'ativo' => ['nullable', 'boolean'],
+        ]);
+        $tabela->nome = $dados['nome'];
+        if ($request->has('ativo')) {
+            $tabela->ativo = (bool) $dados['ativo'];
+        }
+        $tabela->save();
+        return back()->with('flash_sucesso', 'Tabela de preços atualizada.');
+    }
+
+    public function excluirTabela(int $id)
+    {
+        TabelaPrecoRevenda::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Tabela de preços excluída.');
+    }
+
+    public function editarRevendedor(Request $request, int $id)
+    {
+        $revendedor = Revendedor::findOrFail($id);
+        $dados = $request->validate([
+            'razao_social' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:120'],
+            'telefone' => ['nullable', 'string', 'max:30'],
+            'tabela_preco_id' => ['required', 'integer'],
+        ]);
+        $revendedor->update($dados);
+        return back()->with('flash_sucesso', 'Revendedor atualizado.');
+    }
+
+    public function excluirRevendedor(int $id)
+    {
+        Revendedor::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Revendedor excluído.');
+    }
 }

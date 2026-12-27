@@ -106,4 +106,41 @@ class ProducaoController extends Controller
     {
         return response()->json($this->service->rastrearPorLoteFornecedor($loteFornecedor));
     }
+
+    public function editarFicha(Request $request, int $id)
+    {
+        $ficha = FichaTecnicaCerveja::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:150'],
+            'estilo' => ['required', 'string', 'max:100'],
+            'volume_padrao_litros' => ['required', 'numeric', 'min:1'],
+            'ibu' => ['nullable', 'integer'],
+            'validade_dias' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $ficha->update($dados);
+        return back()->with('flash_sucesso', 'Ficha técnica atualizada.');
+    }
+
+    public function excluirFicha(int $id)
+    {
+        FichaTecnicaCerveja::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Ficha técnica excluída.');
+    }
+
+    public function editarOrdem(Request $request, int $id)
+    {
+        $op = OrdemProducao::findOrFail($id);
+        $dados = $request->validate([
+            'volume_planejado_litros' => ['required', 'numeric', 'min:1'],
+            'estagio_atual' => ['required', 'in:brassagem,fermentacao,maturacao,envase,concluida,cancelada'],
+        ]);
+        $op->update($dados);
+        return back()->with('flash_sucesso', 'Ordem de produção atualizada.');
+    }
+
+    public function excluirOrdem(int $id)
+    {
+        OrdemProducao::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Ordem de produção excluída.');
+    }
 }

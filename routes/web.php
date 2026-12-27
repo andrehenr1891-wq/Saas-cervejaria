@@ -118,12 +118,22 @@ Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])
     Route::get('/entregas', [EventoChopeController::class, 'entregas'])->name('eventos.entregas');
     Route::get('/agenda', [EventoChopeController::class, 'agenda'])->name('eventos.agenda');
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
+    Route::put('/lotes/{id}', [PainelController::class, 'editarLote'])->name('eventos.lotes.editar');
+    Route::delete('/lotes/{id}', [PainelController::class, 'excluirLote'])->name('eventos.lotes.excluir');
     Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
+    Route::put('/barris/{id}', [PainelController::class, 'editarBarril'])->name('eventos.barris.editar');
+    Route::delete('/barris/{id}', [PainelController::class, 'excluirBarril'])->name('eventos.barris.excluir');
     Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');
+    Route::put('/chopeiras/{id}', [PainelController::class, 'editarChopeira'])->name('eventos.chopeiras.editar');
+    Route::delete('/chopeiras/{id}', [PainelController::class, 'excluirChopeira'])->name('eventos.chopeiras.excluir');
     Route::post('/acessorios', [PainelController::class, 'criarAcessorio'])->name('eventos.acessorios.criar');
+    Route::put('/acessorios/{id}', [PainelController::class, 'editarAcessorio'])->name('eventos.acessorios.editar');
+    Route::delete('/acessorios/{id}', [PainelController::class, 'excluirAcessorio'])->name('eventos.acessorios.excluir');
     Route::post('/chopeiras/{chopeiraId}/manutencao', [PainelController::class, 'registrarManutencao'])->name('eventos.chopeiras.manutencao');
     Route::post('/pedidos/{pedidoId}/comissoes', [PainelController::class, 'registrarComissao'])->name('eventos.pedidos.comissao');
     Route::post('/pedidos', [EventoChopeController::class, 'criarPedido'])->name('eventos.pedidos.criar');
+    Route::put('/pedidos/{id}', [PainelController::class, 'editarPedidoEvento'])->name('eventos.pedidos.editar');
+    Route::delete('/pedidos/{id}', [PainelController::class, 'excluirPedidoEvento'])->name('eventos.pedidos.excluir');
     Route::post('/barris/{barrilId}/encher', [EventoChopeController::class, 'encherBarril'])->name('eventos.barris.encher');
     Route::post('/pedidos/{pedidoId}/reservar', [EventoChopeController::class, 'reservar'])->name('eventos.pedidos.reservar');
     Route::get('/ativos-fora', [EventoChopeController::class, 'ativosFora'])->name('eventos.ativos_fora');
@@ -138,13 +148,21 @@ Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])
 Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao'])->group(function () {
     Route::get('/painel', [PainelController::class, 'producao'])->name('producao.painel');
     Route::post('/tanques', [PainelController::class, 'criarTanque'])->name('producao.tanques.criar');
+    Route::put('/tanques/{id}', [PainelController::class, 'editarTanque'])->name('producao.tanques.editar');
+    Route::delete('/tanques/{id}', [PainelController::class, 'excluirTanque'])->name('producao.tanques.excluir');
     Route::post('/fichas', [ProducaoController::class, 'criarFicha'])->name('producao.fichas.criar');
+    Route::put('/fichas/{id}', [ProducaoController::class, 'editarFicha'])->name('producao.fichas.editar');
+    Route::delete('/fichas/{id}', [ProducaoController::class, 'excluirFicha'])->name('producao.fichas.excluir');
     Route::post('/ordens', [ProducaoController::class, 'criarOrdem'])->name('producao.ordens.criar');
+    Route::put('/ordens/{id}', [ProducaoController::class, 'editarOrdem'])->name('producao.ordens.editar');
+    Route::delete('/ordens/{id}', [ProducaoController::class, 'excluirOrdem'])->name('producao.ordens.excluir');
     Route::post('/ordens/{opId}/etapa', [ProducaoController::class, 'registrarEtapa'])->name('producao.ordens.etapa');
     Route::post('/ordens/{opId}/concluir', [ProducaoController::class, 'concluirEnvase'])->name('producao.ordens.concluir');
     Route::get('/rastreio/{loteFornecedor}', [ProducaoController::class, 'rastrear'])->name('producao.rastreio');
     Route::get('/insumos', [InsumoController::class, 'index'])->name('producao.insumos.index');
     Route::post('/insumos', [InsumoController::class, 'store'])->name('producao.insumos.store');
+    Route::put('/insumos/{id}', [InsumoController::class, 'update'])->name('producao.insumos.update');
+    Route::delete('/insumos/{id}', [InsumoController::class, 'destroy'])->name('producao.insumos.destroy');
     Route::post('/insumos/{insumoId}/movimentar', [InsumoController::class, 'movimentar'])->name('producao.insumos.movimentar');
 });
 
@@ -193,7 +211,11 @@ Route::prefix('equipe')->middleware('verificaEmpresa')->group(function () {
 Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {
     Route::get('/painel', [PainelController::class, 'revendedores'])->name('revendedores.painel');
     Route::post('/tabelas', [PortalRevendedorController::class, 'criarTabela'])->name('revendedores.tabelas.criar');
+    Route::put('/tabelas/{id}', [PortalRevendedorController::class, 'editarTabela'])->name('revendedores.tabelas.editar');
+    Route::delete('/tabelas/{id}', [PortalRevendedorController::class, 'excluirTabela'])->name('revendedores.tabelas.excluir');
     Route::post('/', [PortalRevendedorController::class, 'criarRevendedor'])->name('revendedores.criar');
+    Route::put('/{id}', [PortalRevendedorController::class, 'editarRevendedor'])->name('revendedores.editar');
+    Route::delete('/{id}', [PortalRevendedorController::class, 'excluirRevendedor'])->name('revendedores.excluir');
     Route::post('/pedidos/{pedidoId}/status', [PortalRevendedorController::class, 'atualizarStatusPedido'])->name('revendedores.pedidos.status');
 });
 

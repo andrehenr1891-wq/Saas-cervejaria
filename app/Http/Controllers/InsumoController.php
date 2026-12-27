@@ -84,4 +84,30 @@ class InsumoController extends Controller
 
         return redirect()->route('producao.insumos.index')->with('flash_sucesso', 'Movimentação de insumo registrada.');
     }
+
+    public function update(Request $request, int $id)
+    {
+        $insumo = InsumoEstoque::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:150'],
+            'categoria' => ['required', 'in:malte,lupulo,levedura,adjunto,embalagem'],
+            'unidade' => ['required', 'string', 'max:20'],
+            'estoque_minimo' => ['required', 'numeric', 'min:0'],
+            'custo_medio' => ['nullable', 'numeric', 'min:0'],
+        ]);
+        $insumo->update([
+            'nome' => $dados['nome'],
+            'categoria' => $dados['categoria'],
+            'unidade' => $dados['unidade'],
+            'estoque_minimo' => $dados['estoque_minimo'],
+            'custo_medio' => $dados['custo_medio'] ?? $insumo->custo_medio,
+        ]);
+        return redirect()->route('producao.insumos.index')->with('flash_sucesso', 'Insumo atualizado.');
+    }
+
+    public function destroy(int $id)
+    {
+        InsumoEstoque::findOrFail($id)->delete();
+        return redirect()->route('producao.insumos.index')->with('flash_sucesso', 'Insumo excluído.');
+    }
 }

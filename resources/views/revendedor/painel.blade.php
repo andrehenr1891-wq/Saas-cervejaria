@@ -38,14 +38,60 @@
 </div>
 
 <div class="card">
+    <h3>Tabelas de Preço ({{ $tabelas->count() }})</h3>
+    <table>
+        <thead><tr><th>Nome</th><th>Itens</th><th>Ações</th></tr></thead>
+        <tbody>
+        @forelse($tabelas as $tb)
+            <tr>
+                <td>{{ $tb->nome }}</td>
+                <td>{{ $tb->itens->count() }} item(ns)</td>
+                <td style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                    <form method="POST" action="/revendedores/tabelas/{{ $tb->id }}" style="display:flex;gap:.25rem;">
+                        @csrf @method('PUT')
+                        <input type="text" name="nome" value="{{ $tb->nome }}" required style="width:150px;margin:0;padding:.25rem;">
+                        <button type="submit" class="btn-secondary">Salvar</button>
+                    </form>
+                    <form method="POST" action="/revendedores/tabelas/{{ $tb->id }}" onsubmit="return confirm('Excluir tabela {{ $tb->nome }}?');">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn-danger">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="3">Nenhuma tabela de preço cadastrada.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
     <h3>Revendedores ({{ $revendedores->count() }})</h3>
     <table>
-        <thead><tr><th>Razão Social</th><th>CNPJ</th><th>E-mail</th><th>Portal</th></tr></thead>
+        <thead><tr><th>Razão Social</th><th>CNPJ</th><th>E-mail</th><th>Portal</th><th>Ações</th></tr></thead>
         <tbody>
         @forelse($revendedores as $r)
-            <tr><td>{{ $r->razao_social }}</td><td>{{ $r->cpf_cnpj }}</td><td>{{ $r->email }}</td><td><a href="/revendedor/{{ $r->token_portal }}" target="_blank">Abrir Portal</a></td></tr>
+            <tr>
+                <td>{{ $r->razao_social }}</td>
+                <td>{{ $r->cpf_cnpj }}</td>
+                <td>{{ $r->email }}</td>
+                <td><a href="/revendedor/{{ $r->token_portal }}" target="_blank">Abrir Portal</a></td>
+                <td style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                    <form method="POST" action="/revendedores/{{ $r->id }}" style="display:flex;gap:.25rem;flex-wrap:wrap;">
+                        @csrf @method('PUT')
+                        <input type="text" name="razao_social" value="{{ $r->razao_social }}" required style="width:120px;margin:0;padding:.25rem;">
+                        <input type="email" name="email" value="{{ $r->email }}" required style="width:130px;margin:0;padding:.25rem;">
+                        <input type="hidden" name="tabela_preco_id" value="{{ $r->tabela_preco_id }}">
+                        <button type="submit" class="btn-secondary">Salvar</button>
+                    </form>
+                    <form method="POST" action="/revendedores/{{ $r->id }}" onsubmit="return confirm('Excluir revendedor {{ $r->razao_social }}?');">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn-danger">Excluir</button>
+                    </form>
+                </td>
+            </tr>
         @empty
-            <tr><td colspan="4">Nenhum revendedor cadastrado.</td></tr>
+            <tr><td colspan="5">Nenhum revendedor cadastrado.</td></tr>
         @endforelse
         </tbody>
     </table>

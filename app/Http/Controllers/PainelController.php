@@ -391,6 +391,7 @@ class PainelController extends Controller
             'status' => $status,
             'barris' => Barril::all(),
             'chopeiras' => Chopeira::all(),
+            'acessorios' => AcessorioEvento::all(),
             'lotes' => Lote::where('status', 'ativo')->get(),
             'ativosFora' => $service->ativosFora(),
         ]);
@@ -409,6 +410,26 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Lote cadastrado.');
     }
 
+    public function editarLote(Request $request, int $id)
+    {
+        $lote = Lote::findOrFail($id);
+        $dados = $request->validate([
+            'codigo_lote' => ['required', 'string', 'max:60'],
+            'estilo' => ['required', 'string', 'max:120'],
+            'volume_disponivel_litros' => ['required', 'numeric', 'min:0'],
+            'data_validade' => ['required', 'date'],
+            'status' => ['required', 'in:ativo,esgotado,vencido'],
+        ]);
+        $lote->update($dados);
+        return back()->with('flash_sucesso', 'Lote atualizado.');
+    }
+
+    public function excluirLote(int $id)
+    {
+        Lote::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Lote excluído.');
+    }
+
     public function criarBarril(Request $request)
     {
         $dados = $request->validate([
@@ -417,6 +438,24 @@ class PainelController extends Controller
         ]);
         Barril::create(array_merge($dados, ['status' => 'vazio']));
         return back()->with('flash_sucesso', 'Barril cadastrado.');
+    }
+
+    public function editarBarril(Request $request, int $id)
+    {
+        $barril = Barril::findOrFail($id);
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'capacidade_litros' => ['required', 'numeric', 'min:1'],
+            'status' => ['required', 'in:vazio,cheio,reservado,em_evento,lavagem,manutencao'],
+        ]);
+        $barril->update($dados);
+        return back()->with('flash_sucesso', 'Barril atualizado.');
+    }
+
+    public function excluirBarril(int $id)
+    {
+        Barril::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Barril excluído.');
     }
 
     public function criarChopeira(Request $request)
@@ -428,6 +467,25 @@ class PainelController extends Controller
         ]);
         Chopeira::create(array_merge($dados, ['status' => 'disponivel']));
         return back()->with('flash_sucesso', 'Chopeira cadastrada.');
+    }
+
+    public function editarChopeira(Request $request, int $id)
+    {
+        $chopeira = Chopeira::findOrFail($id);
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'modelo' => ['required', 'string', 'max:120'],
+            'torneiras' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:disponivel,reservada,em_evento,manutencao'],
+        ]);
+        $chopeira->update($dados);
+        return back()->with('flash_sucesso', 'Chopeira atualizada.');
+    }
+
+    public function excluirChopeira(int $id)
+    {
+        Chopeira::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Chopeira excluída.');
     }
 
     public function registrarManutencao(Request $request, int $chopeiraId)
@@ -475,6 +533,45 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Acessório cadastrado.');
     }
 
+    public function editarAcessorio(Request $request, int $id)
+    {
+        $acessorio = AcessorioEvento::findOrFail($id);
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'nome' => ['required', 'string', 'max:120'],
+            'tipo' => ['required', 'in:cilindro_co2,manometro,pingadeira,outro'],
+            'status' => ['required', 'in:disponivel,em_evento,manutencao'],
+        ]);
+        $acessorio->update($dados);
+        return back()->with('flash_sucesso', 'Acessório atualizado.');
+    }
+
+    public function excluirAcessorio(int $id)
+    {
+        AcessorioEvento::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Acessório excluído.');
+    }
+
+    public function editarPedidoEvento(Request $request, int $id)
+    {
+        $pedido = PedidoEvento::findOrFail($id);
+        $dados = $request->validate([
+            'cliente_nome' => ['required', 'string', 'max:150'],
+            'data_evento' => ['required', 'date'],
+            'litros_solicitados' => ['required', 'numeric', 'min:1'],
+            'valor_total' => ['required', 'numeric', 'min:0'],
+            'status' => ['required', 'in:orcamento,aprovado,em_evento,finalizado,cancelado'],
+        ]);
+        $pedido->update($dados);
+        return back()->with('flash_sucesso', 'Pedido de evento atualizado.');
+    }
+
+    public function excluirPedidoEvento(int $id)
+    {
+        PedidoEvento::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Pedido de evento excluído.');
+    }
+
     public function criarTanque(Request $request)
     {
         $dados = $request->validate([
@@ -486,12 +583,31 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Tanque cadastrado.');
     }
 
+    public function editarTanque(Request $request, int $id)
+    {
+        $tanque = TanqueProducao::findOrFail($id);
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:40'],
+            'capacidade_litros' => ['required', 'numeric', 'min:1'],
+            'status' => ['required', 'in:livre,ocupado,limpeza,manutencao'],
+        ]);
+        $tanque->update($dados);
+        return back()->with('flash_sucesso', 'Tanque atualizado.');
+    }
+
+    public function excluirTanque(int $id)
+    {
+        TanqueProducao::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Tanque excluído.');
+    }
+
     public function producao(Request $request, ProducaoCervejeiraService $service)
     {
         $loteFornecedor = trim((string) $request->query('lote_fornecedor', ''));
         $rastreio = $loteFornecedor !== '' ? $service->rastrearPorLoteFornecedor($loteFornecedor) : null;
 
         return view('producao.painel', [
+            'tanques' => TanqueProducao::all(),
             'fichas' => FichaTecnicaCerveja::all(),
             'ordens' => OrdemProducao::orderByDesc('id')->paginate(15)->withQueryString(),
             'loteFornecedor' => $loteFornecedor,

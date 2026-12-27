@@ -82,6 +82,10 @@
                     @else
                         Concluída
                     @endif
+                    <form method="POST" action="/producao/ordens/{{ $o->id }}" onsubmit="return confirm('Excluir OP {{ $o->codigo_op }}?');" style="display:inline;margin-left:.3rem;">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn-danger">Excluir</button>
+                    </form>
                 </td>
             </tr>
         @empty
@@ -90,5 +94,61 @@
         </tbody>
     </table>
     <div style="margin-top:.75rem;">{{ $ordens->links() }}</div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h3>Tanques de Produção ({{ $tanques->count() }})</h3>
+        <form method="POST" action="/producao/tanques" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem;">
+            @csrf
+            <input type="text" name="codigo" placeholder="TQ-01" required style="width:90px;margin:0;">
+            <input type="number" step="1" name="capacidade_litros" placeholder="Litros" required style="width:90px;margin:0;">
+            <select name="status" style="width:110px;margin:0;">
+                <option value="livre">Livre</option>
+                <option value="ocupado">Ocupado</option>
+                <option value="limpeza">Limpeza</option>
+                <option value="manutencao">Manutenção</option>
+            </select>
+            <button type="submit">Criar Tanque</button>
+        </form>
+        @foreach($tanques as $tq)
+            <div style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;padding:.35rem 0;border-bottom:1px solid #e2e8f0;">
+                <form method="POST" action="/producao/tanques/{{ $tq->id }}" style="display:flex;gap:.25rem;flex-wrap:wrap;">
+                    @csrf @method('PUT')
+                    <input type="text" name="codigo" value="{{ $tq->codigo }}" required style="width:75px;margin:0;padding:.2rem;">
+                    <input type="number" step="1" name="capacidade_litros" value="{{ $tq->capacidade_litros }}" required style="width:70px;margin:0;padding:.2rem;">
+                    <select name="status" style="width:100px;margin:0;padding:.2rem;">
+                        @foreach(['livre','ocupado','limpeza','manutencao'] as $stT)
+                            <option value="{{ $stT }}" @selected($tq->status === $stT)>{{ ucfirst($stT) }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn-secondary">Salvar</button>
+                </form>
+                <form method="POST" action="/producao/tanques/{{ $tq->id }}" onsubmit="return confirm('Excluir tanque {{ $tq->codigo }}?');">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn-danger">Excluir</button>
+                </form>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="card">
+        <h3>Fichas Técnicas ({{ $fichas->count() }})</h3>
+        @foreach($fichas as $fc)
+            <div style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;padding:.35rem 0;border-bottom:1px solid #e2e8f0;">
+                <form method="POST" action="/producao/fichas/{{ $fc->id }}" style="display:flex;gap:.25rem;flex-wrap:wrap;">
+                    @csrf @method('PUT')
+                    <input type="text" name="nome" value="{{ $fc->nome }}" required style="width:110px;margin:0;padding:.2rem;">
+                    <input type="text" name="estilo" value="{{ $fc->estilo }}" required style="width:85px;margin:0;padding:.2rem;">
+                    <input type="number" step="1" name="volume_padrao_litros" value="{{ $fc->volume_padrao_litros }}" required style="width:70px;margin:0;padding:.2rem;">
+                    <button type="submit" class="btn-secondary">Salvar</button>
+                </form>
+                <form method="POST" action="/producao/fichas/{{ $fc->id }}" onsubmit="return confirm('Excluir ficha {{ $fc->nome }}?');">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn-danger">Excluir</button>
+                </form>
+            </div>
+        @endforeach
+    </div>
 </div>
 @endsection

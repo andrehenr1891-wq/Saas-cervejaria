@@ -62,6 +62,25 @@
                                 <input type="text" name="lote_fornecedor" placeholder="Lote" style="width:80px;margin:0;padding:.3rem">
                                 <button type="submit" class="btn-secondary">Lançar</button>
                             </form>
+                            <details style="margin-top:.3rem;">
+                                <summary style="cursor:pointer;font-size:.8rem;">Editar / Excluir</summary>
+                                <form method="POST" action="/producao/insumos/{{ $i->id }}" style="display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.25rem;">
+                                    @csrf @method('PUT')
+                                    <input type="text" name="nome" value="{{ $i->nome }}" required style="width:110px;margin:0;padding:.2rem;">
+                                    <select name="categoria" style="width:90px;margin:0;padding:.2rem;">
+                                        @foreach(['malte','lupulo','levedura','adjunto','embalagem'] as $cat)
+                                            <option value="{{ $cat }}" @selected($i->categoria === $cat)>{{ ucfirst($cat) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <input type="text" name="unidade" value="{{ $i->unidade }}" required style="width:45px;margin:0;padding:.2rem;">
+                                    <input type="number" step="0.001" name="estoque_minimo" value="{{ $i->estoque_minimo }}" required style="width:65px;margin:0;padding:.2rem;">
+                                    <button type="submit" class="btn-secondary">Salvar</button>
+                                </form>
+                                <form method="POST" action="/producao/insumos/{{ $i->id }}" onsubmit="return confirm('Excluir insumo {{ $i->nome }}?');" style="margin-top:.25rem;">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn-danger">Excluir</button>
+                                </form>
+                            </details>
                         </td>
                     </tr>
                 @empty
