@@ -1,0 +1,80 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: saas_cervejaria_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal_net
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: saas_cervejaria_queue
+    restart: unless-stopped
+    command: php artisan queue:work --sleep=3 --tries=3 --timeout=90
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal_net
+
+  db:
+    image: mysql:8.4
+    container_name: saas_cervejaria_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-cervejaria_saas}
+      MYSQL_USER: ${DB_USERNAME:-saas_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dev_only_change_me}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_only_change_me}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal_net
+
+  proxy:
+    image: caddy:2-alpine
+    container_name: saas_cervejaria_proxy
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - app
+    networks:
+      - internal_net
+      - edge_net
+
+volumes:
+  db_data:
+  vendor_data:
+
+networks:
+  internal_net:
+    driver: bridge
+    internal: true
+  edge_net:
+    driver: bridge

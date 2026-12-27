@@ -1,0 +1,22 @@
+{
+  "name": "Cervejaria SaaS (Laravel 13 Limpo)",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/var/www/html",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Preview Web (Caddy)",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "postCreateCommand": "bash scripts/init-dev-env.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "onecentlin.laravel-blade"
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FichaTecnicaCerveja;
+use App\Models\OrdemProducao;
+use App\Services\ProducaoCervejeiraService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ProducaoController extends Controller
+{
+    public function __construct(private readonly ProducaoCervejeiraService $service)
+    {
+    }
+
+    public function criarFicha(Request $request): JsonResponse
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:150'],
+            'estilo' => ['required', 'string', 'max:100'],
+            'volume_padrao_litros' => ['required', 'numeric', 'min:1'],
+            'og_alvo' => ['nullable', 'numeric'],
+            'fg_alvo' => ['nullable', 'numeric'],
+            'ibu' => ['nullable', 'integer'],
+            'validade_dias' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        return response()->json(FichaTecnicaCerveja::create($dados), 201);
+    }
+
+    public function criarOrdem(Request $request): JsonResponse
+    {
+        $dados = $request->validate([
+            'ficha_tecnica_id' => ['required', 'integer'],
+            'volume_planejado_litros' => ['required', 'numeric', 'min:1'],
+            'custo_operacional' => ['nullable', 'numeric', 'min:0'],
+            'insumos' => ['nullable', 'array'],
+        ]);
+
+        $ficha = FichaTecnicaCerveja::findOrFail((int) $dados['ficha_tecnica_id']);
+        $op = $this->service->criarOrdem(
+            $ficha,
+            (float) $dados['volume_planejado_litros'],
+            $dados['insumos'] ?? [],
+            (float) ($dados['custo_operacional'] ?? 0)
+        );
+
+        return response()->json($op, 201);
+    }
+
+    public function registrarEtapa(Request $request, int $opId): JsonResponse
+    {
+        $dados = $request->validate([
+            'etapa' => ['required', 'in:brassagem,fermentacao,maturacao,envase'],
+            'temperatura_c' => ['nullable', 'numeric'],
+            'densidade' => ['nullable', 'numeric'],
+            'perda_litros' => ['nullable', 'numeric', 'min:0'],
+            'observacao' => ['nullable', 'string'],
+        ]);
+
+        $op = OrdemProducao::findOrFail($opId);
+        return response()->json($this->service->registrarEtapa(
+            $op,
+            $dados['etapa'],
+            $dados['temperatura_c'] ?? null,
+            $dados['densidade'] ?? null,
+            (float) ($dados['perda_litros'] ?? 0),
+            $dados['observacao'] ?? null
+        ));
+    }
+
+    public function concluirEnvase(Request $request, int $opId): JsonResponse
+    {
+        $dados = $request->validate([
+            'codigo_lote' => ['nullable', 'string', 'max:60'],
+            'perda_envase' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $op = OrdemProducao::findOrFail($opId);
+        $lote = $this->service->concluirEnvase($op, $dados['codigo_lote'] ?? null, (float) ($dados['perda_envase'] ?? 0));
+
+        return response()->json([
+            'lote' => $lote,
+            'ordem' => $op->fresh(),
+        ]);
+    }
+
+    public function rastrear(string $loteFornecedor): JsonResponse
+    {
+        return response()->json($this->service->rastrearPorLoteFornecedor($loteFornecedor));
+    }
+}

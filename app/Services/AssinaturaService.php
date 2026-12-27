@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Assinatura;
+use App\Models\Empresa;
+use App\Models\FaturaAssinatura;
+use App\Models\GatewayConfig;
+use App\Models\Plano;
+use App\Models\PlanoEmpresa;
+use App\Services\Billing\PaymentGatewayManager;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class AssinaturaService
+{
+    public function __construct(private readonly PaymentGatewayManager $gateways)
+    {
+    }
+
+    public function contratar(Empresa $empresa, Plano $plano, string $provedor): Assinatura
+    {
+        $config = GatewayConfig::where('provedor', $provedor)->where('ativo', true)->firstOrFail();
+        $gateway = $this->gateways->driver($provedor);
+        $externa = $gateway->criarAssinatura($empresa, $plano, $config);
+
+        return DB::transaction(function () use ($empresa, $plano, $provedor, $externa) {
+            return Assinatura::create([
+                'empresa_id' => $empresa->id,
+                'plano_id' => $plano->id,
+                'provedor' => $provedor,
+                'assinatura_externa_id' => $externa['assinatura_externa_id'],
+                'status' => $externa['status'] ?? 'pendente',
+                'valor_cobrado' => (float) $plano->valor,
+                'proxima_cobranca' => now()->addDays($plano->intervalo_dias ?: 30)->toDateString(),
+            ]);
+        });
+    }
+
+    public function processarWebhook(string $provedor, Request $request): void
+    {
+        $config = GatewayConfig::where('provedor', $provedor)->where('ativo', true)->firstOrFail();
+        $dados = $this->gateways->driver($provedor)->parseWebhook($request, $config);
+
+        $assinatura = Assinatura::where('provedor', $provedor)
+            ->where('assinatura_externa_id', $dados['assinatura_externa_id'])
+            ->firstOrFail();
+
+        DB::transaction(function () use ($assinatura, $dados) {
+            if ($dados['evento'] === 'pagamento_confirmado') {
+                $assinatura->status = 'ativa';
+                $assinatura->save();
+
+                FaturaAssinatura::updateOrCreate(
+                    ['fatura_externa_id' => $dados['fatura_externa_id'] ?: ('fat_' . $assinatura->id . '_' . now()->format('Ym'))],
+                    [
+                        'assinatura_id' => $assinatura->id,
+                        'empresa_id' => $assinatura->empresa_id,
+                        'valor' => $dados['valor'] ?: $assinatura->valor_cobrado,
+                        'status' => 'paga',
+                        'paga_em' => now(),
+                    ]
+                );
+
+                Empresa::where('id', $assinatura->empresa_id)->update(['status' => 1, 'mensagem_bloqueio' => '']);
+                $plano = Plano::find($assinatura->plano_id);
+                if ($plano) {
+                    PlanoEmpresa::updateOrCreate(
+                        ['empresa_id' => $assinatura->empresa_id],
+                        ['plano_id' => $plano->id, 'expiracao' => now()->addDays($plano->intervalo_dias ?: 30)->toDateString()]
+                    );
+                }
+            } elseif ($dados['evento'] === 'pagamento_atrasado') {
+                $assinatura->status = 'inadimplente';
+                $assinatura->save();
+
+                Empresa::where('id', $assinatura->empresa_id)->update([
+                    'status' => 0,
+                    'mensagem_bloqueio' => 'Assinatura pendente de pagamento.',
+                ]);
+            }
+        });
+    }
+}

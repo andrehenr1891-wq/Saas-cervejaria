@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Produto;
+use App\Models\SiteConfig;
+use App\Models\SiteSolicitacao;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class PublicSiteController extends Controller
+{
+    private function siteData(): array
+    {
+        $site = SiteConfig::where('ativo', true)->first();
+        if (!$site) {
+            abort(404);
+        }
+
+        return [
+            'site' => $site,
+            'cfg' => $site->config ?? [],
+        ];
+    }
+
+    public function inicio()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'inicio']));
+    }
+
+    public function sobre()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'sobre']));
+    }
+
+    public function cervejas()
+    {
+        $produtos = Produto::where('inativo', 0)->limit(50)->get();
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'cervejas', 'produtos' => $produtos]));
+    }
+
+    public function chopes()
+    {
+        $produtos = Produto::where('inativo', 0)->limit(50)->get();
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'chopes', 'produtos' => $produtos]));
+    }
+
+    public function eventos()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'eventos']));
+    }
+
+    public function orcamento()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'orcamento']));
+    }
+
+    public function enviarOrcamento(Request $request)
+    {
+        $this->siteData();
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:120'],
+            'telefone' => ['nullable', 'string', 'max:30'],
+            'data_evento' => ['nullable', 'date'],
+            'publico_estimado' => ['nullable', 'integer', 'min:1'],
+            'mensagem' => ['required', 'string', 'max:2000'],
+        ]);
+
+        SiteSolicitacao::create(array_merge($dados, ['tipo' => 'orcamento']));
+
+        return back()->with('flash_sucesso', 'Pedido de orçamento enviado! Em breve entraremos em contato.');
+    }
+
+    public function pontosDeVenda()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'pontos_de_venda']));
+    }
+
+    public function contato()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'contato']));
+    }
+
+    public function enviarContato(Request $request)
+    {
+        $this->siteData();
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:120'],
+            'telefone' => ['nullable', 'string', 'max:30'],
+            'mensagem' => ['required', 'string', 'max:2000'],
+        ]);
+
+        SiteSolicitacao::create(array_merge($dados, ['tipo' => 'contato']));
+
+        return back()->with('flash_sucesso', 'Mensagem enviada com sucesso!');
+    }
+
+    public function privacidade()
+    {
+        return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'privacidade']));
+    }
+
+    public function robots(Request $request): Response
+    {
+        $this->siteData();
+        $sitemapUrl = $request->getSchemeAndHttpHost() . '/sitemap.xml';
+        return response("User-agent: *\nAllow: /\nSitemap: {$sitemapUrl}\n", 200, ['Content-Type' => 'text/plain']);
+    }
+
+    public function sitemap(Request $request): Response
+    {
+        $this->siteData();
+        $base = $request->getSchemeAndHttpHost();
+        $rotas = ['/', '/sobre', '/cervejas', '/chopes', '/eventos', '/orcamento', '/pontos-de-venda', '/contato', '/privacidade'];
+        $urls = array_map(fn ($r) => "<url><loc>{$base}{$r}</loc></url>", $rotas);
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            . implode('', $urls)
+            . '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+}

@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Dominio;
+use App\Models\Empresa;
+use App\Support\TenantContext;
+use Closure;
+use Illuminate\Http\Request;
+
+class ResolveTenantByHost
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $host = strtolower($request->getHost());
+        $plataformaHost = strtolower((string) config('saas.dominio_plataforma', 'localhost'));
+
+        // Host do painel administrativo/plataforma não resolve como site público
+        if (in_array($host, ["app.{$plataformaHost}", 'localhost', '127.0.0.1'], true)) {
+            return $next($request);
+        }
+
+        $dominio = Dominio::withoutGlobalScopes()
+            ->where('host', $host)
+            ->where('situacao', 'verificado')
+            ->first();
+
+        if (!$dominio) {
+            $altHost = str_starts_with($host, 'www.') ? substr($host, 4) : "www.{$host}";
+            $altDominio = Dominio::withoutGlobalScopes()
+                ->where('host', $altHost)
+                ->where('situacao', 'verificado')
+                ->where('redirecionar_www', true)
+                ->first();
+
+            if ($altDominio) {
+                $scheme = $request->getScheme();
+                $uri = $request->getRequestUri();
+                return redirect()->away("{$scheme}://{$altDominio->host}{$uri}", 301);
+            }
+
+            abort(404);
+        }
+
+        $empresaAtiva = Empresa::where('id', $dominio->empresa_id)->where('status', 1)->exists();
+        if (!$empresaAtiva) {
+            abort(404);
+        }
+
+        /** @var TenantContext $tenant */
+        $tenant = app(TenantContext::class);
+        $tenant->set((int) $dominio->empresa_id);
+        $tenant->enforce(true);
+
+        $request->attributes->set('site_dominio', $dominio);
+
+        return $next($request);
+    }
+}

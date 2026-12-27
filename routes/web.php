@@ -1,0 +1,116 @@
+<?php
+
+use App\Http\Controllers\AdminBillingController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CaddyAskController;
+use App\Http\Controllers\CervejariaOnboardingController;
+use App\Http\Controllers\DominioController;
+use App\Http\Controllers\EventoChopeController;
+use App\Http\Controllers\GestaoController;
+use App\Http\Controllers\PortalRevendedorController;
+use App\Http\Controllers\ProducaoController;
+use App\Http\Controllers\PropostaPublicaController;
+use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\QrAtivoController;
+use App\Http\Controllers\SiteEditorController;
+use App\Http\Controllers\TenantFileController;
+use App\Http\Controllers\TwoFactorController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/internal/caddy/ask', CaddyAskController::class)->name('caddy.ask');
+
+Route::middleware(['resolveTenantHost'])->group(function () {
+    Route::get('/', function (Request $request) {
+        if ($request->attributes->has('site_dominio')) {
+            return app(PublicSiteController::class)->inicio();
+        }
+        return redirect('/login');
+    });
+    Route::get('/sobre', [PublicSiteController::class, 'sobre']);
+    Route::get('/cervejas', [PublicSiteController::class, 'cervejas']);
+    Route::get('/chopes', [PublicSiteController::class, 'chopes']);
+    Route::get('/eventos', [PublicSiteController::class, 'eventos']);
+    Route::get('/orcamento', [PublicSiteController::class, 'orcamento']);
+    Route::post('/orcamento', [PublicSiteController::class, 'enviarOrcamento']);
+    Route::get('/pontos-de-venda', [PublicSiteController::class, 'pontosDeVenda']);
+    Route::get('/contato', [PublicSiteController::class, 'contato']);
+    Route::post('/contato', [PublicSiteController::class, 'enviarContato']);
+    Route::get('/privacidade', [PublicSiteController::class, 'privacidade']);
+    Route::get('/robots.txt', [PublicSiteController::class, 'robots']);
+    Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap']);
+});
+
+Route::prefix('login')->group(function () {
+    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/request', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.request');
+    Route::get('/logoff', [AuthController::class, 'logout'])->name('logoff');
+});
+
+Route::prefix('2fa')->group(function () {
+    Route::get('/verificar', [TwoFactorController::class, 'showChallenge'])->name('2fa.challenge');
+    Route::post('/verificar', [TwoFactorController::class, 'verifyChallenge'])->middleware('throttle:login')->name('2fa.verify');
+    Route::post('/ativar', [TwoFactorController::class, 'enable'])->middleware('verificaEmpresa')->name('2fa.enable');
+    Route::post('/confirmar', [TwoFactorController::class, 'confirm'])->middleware('verificaEmpresa')->name('2fa.confirm');
+});
+
+Route::post('/cadastro/cervejaria', [CervejariaOnboardingController::class, 'store'])->name('cadastro.cervejaria');
+
+Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'download'])
+    ->middleware('verificaEmpresa')
+    ->name('tenant.file.download');
+
+Route::prefix('site')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/editor', [SiteEditorController::class, 'edit'])->name('site.editor.edit');
+    Route::post('/editor', [SiteEditorController::class, 'update'])->name('site.editor.update');
+});
+
+Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/', [DominioController::class, 'index'])->name('dominios.index');
+    Route::post('/', [DominioController::class, 'store'])->name('dominios.store');
+    Route::post('/{id}/verificar', [DominioController::class, 'verificar'])->name('dominios.verificar');
+});
+
+Route::get('/proposta/{token}', [PropostaPublicaController::class, 'show'])->name('proposta.publica');
+Route::post('/proposta/{token}/aprovar', [PropostaPublicaController::class, 'aprovar'])->name('proposta.aprovar');
+
+Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
+    Route::post('/pedidos', [EventoChopeController::class, 'criarPedido'])->name('eventos.pedidos.criar');
+    Route::post('/barris/{barrilId}/encher', [EventoChopeController::class, 'encherBarril'])->name('eventos.barris.encher');
+    Route::post('/pedidos/{pedidoId}/reservar', [EventoChopeController::class, 'reservar'])->name('eventos.pedidos.reservar');
+    Route::get('/ativos-fora', [EventoChopeController::class, 'ativosFora'])->name('eventos.ativos_fora');
+    Route::get('/pedidos/{pedidoId}/resultado', [EventoChopeController::class, 'resultado'])->name('eventos.pedidos.resultado');
+    Route::get('/pedidos/{pedidoId}/pdf', [EventoChopeController::class, 'propostaPdf'])->name('eventos.pedidos.pdf');
+    Route::get('/pedidos/{pedidoId}/whatsapp', [EventoChopeController::class, 'whatsappLink'])->name('eventos.pedidos.whatsapp');
+    Route::get('/qrcode/{tipo}/{id}', [EventoChopeController::class, 'qrCode'])->name('eventos.qrcode');
+    Route::get('/qr/{codigo}', [QrAtivoController::class, 'show'])->name('eventos.qr.mobile');
+    Route::post('/qr/{codigo}', [QrAtivoController::class, 'registrar'])->name('eventos.qr.registrar');
+});
+
+Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao'])->group(function () {
+    Route::post('/fichas', [ProducaoController::class, 'criarFicha'])->name('producao.fichas.criar');
+    Route::post('/ordens', [ProducaoController::class, 'criarOrdem'])->name('producao.ordens.criar');
+    Route::post('/ordens/{opId}/etapa', [ProducaoController::class, 'registrarEtapa'])->name('producao.ordens.etapa');
+    Route::post('/ordens/{opId}/concluir', [ProducaoController::class, 'concluirEnvase'])->name('producao.ordens.concluir');
+    Route::get('/rastreio/{loteFornecedor}', [ProducaoController::class, 'rastrear'])->name('producao.rastreio');
+});
+
+Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
+    Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
+});
+
+Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {
+    Route::post('/tabelas', [PortalRevendedorController::class, 'criarTabela'])->name('revendedores.tabelas.criar');
+    Route::post('/', [PortalRevendedorController::class, 'criarRevendedor'])->name('revendedores.criar');
+});
+
+Route::get('/revendedor/{token}', [PortalRevendedorController::class, 'portal'])->name('revendedor.portal');
+Route::post('/revendedor/{token}/pedidos', [PortalRevendedorController::class, 'fazerPedido'])->name('revendedor.pedidos.criar');
+
+Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
+    Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
+    Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
+    Route::post('/assinaturas', [AdminBillingController::class, 'contratarAssinatura'])->name('admin.assinaturas.contratar');
+});
+
+Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

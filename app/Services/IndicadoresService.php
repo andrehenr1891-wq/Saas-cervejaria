@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Barril;
+use App\Models\Chopeira;
+use App\Models\ContaPagar;
+use App\Models\ContaReceber;
+use App\Models\OrdemProducao;
+use App\Models\PedidoEvento;
+use App\Models\PedidoRevenda;
+
+class IndicadoresService
+{
+    public function resumoTenant(): array
+    {
+        $receitaEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
+            ->sum('valor_total');
+        $custoEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
+            ->sum('custo_estimado');
+        $receitaRevenda = (float) PedidoRevenda::whereIn('status', ['aprovado', 'faturado', 'entregue'])
+            ->sum('valor_total');
+
+        $contasReceberAbertas = (float) ContaReceber::where('status', 0)->sum('valor_integral');
+        $contasPagarAbertas = (float) ContaPagar::where('status', 0)->sum('valor_integral');
+
+        $litrosProduzidos = (float) OrdemProducao::where('estagio', 'concluida')->sum('volume_envasado_litros');
+        $perdasProducao = (float) OrdemProducao::where('estagio', 'concluida')->sum('perdas_litros');
+
+        $barrisTotal = Barril::count();
+        $barrisFora = Barril::where('status', 'no_cliente')->count();
+        $chopeirasTotal = Chopeira::count();
+        $chopeirasFora = Chopeira::where('status', 'no_cliente')->count();
+
+        return [
+            'receita_eventos' => $receitaEventos,
+            'receita_revenda' => $receitaRevenda,
+            'receita_bruta_total' => $receitaEventos + $receitaRevenda,
+            'custo_eventos' => $custoEventos,
+            'contas_receber_abertas' => $contasReceberAbertas,
+            'contas_pagar_abertas' => $contasPagarAbertas,
+            'litros_produzidos' => $litrosProduzidos,
+            'perdas_producao_litros' => $perdasProducao,
+            'barris_total' => $barrisTotal,
+            'barris_fora' => $barrisFora,
+            'chopeiras_total' => $chopeirasTotal,
+            'chopeiras_fora' => $chopeirasFora,
+        ];
+    }
+}

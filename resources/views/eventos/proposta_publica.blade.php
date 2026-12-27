@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Proposta {{ $pedido->codigo_publico }}</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 1.5rem; }
+        .card { max-width: 520px; margin: 0 auto; background: #fff; padding: 1.75rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+        button { width: 100%; padding: .85rem; background: #15803d; color: #fff; border: 0; border-radius: 6px; font-weight: 700; cursor: pointer; }
+        .ok { background: #dcfce7; color: #166534; padding: .75rem; border-radius: 6px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Proposta {{ $pedido->codigo_publico }}</h1>
+    @if(session('flash_sucesso'))
+        <div class="ok">{{ session('flash_sucesso') }}</div>
+    @endif
+    <p><strong>Cliente:</strong> {{ $pedido->cliente_nome }}</p>
+    <p><strong>Data do Evento:</strong> {{ $pedido->data_evento->format('d/m/Y') }}</p>
+    <p><strong>Litros:</strong> {{ number_format($pedido->litros_solicitados, 2, ',', '.') }} L</p>
+    <p><strong>Valor:</strong> R$ {{ number_format($pedido->valor_total, 2, ',', '.') }}</p>
+    <p><strong>Status:</strong> {{ strtoupper($pedido->status) }}</p>
+
+    @if(in_array($pedido->status, ['solicitado', 'orcado'], true))
+        <form method="POST" action="{{ url('/proposta/' . $pedido->token_aprovacao . '/aprovar') }}">
+            @csrf
+            <button type="submit">Aprovar Proposta</button>
+        </form>
+    @endif
+</div>
+</body>
+</html>
