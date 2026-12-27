@@ -7,11 +7,14 @@ use App\Models\Chopeira;
 use App\Models\Lote;
 use App\Models\PedidoEvento;
 use App\Services\EventoChopeService;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Dompdf\Dompdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class EventoChopeController extends Controller
 {
@@ -118,7 +121,9 @@ class EventoChopeController extends Controller
         $ativo = $tipo === 'barril' ? Barril::findOrFail($id) : Chopeira::findOrFail($id);
         $url = url('/eventos/qr/' . $ativo->codigo);
 
-        return response(QrCode::format('svg')->size(220)->generate($url), 200, [
+        $writer = new Writer(new ImageRenderer(new RendererStyle(220), new SvgImageBackEnd()));
+
+        return response($writer->writeString($url), 200, [
             'Content-Type' => 'image/svg+xml',
         ]);
     }
