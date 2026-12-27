@@ -9,6 +9,7 @@ use App\Http\Controllers\DominioController;
 use App\Http\Controllers\EventoChopeController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\GestaoController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PortalRevendedorController;
 use App\Http\Controllers\ProducaoController;
@@ -28,7 +29,7 @@ Route::middleware(['resolveTenantHost'])->group(function () {
         if ($request->attributes->has('site_dominio')) {
             return app(PublicSiteController::class)->inicio();
         }
-        return redirect('/login');
+        return app(LandingController::class)->index();
     });
     Route::get('/sobre', [PublicSiteController::class, 'sobre']);
     Route::get('/cervejas', [PublicSiteController::class, 'cervejas']);
