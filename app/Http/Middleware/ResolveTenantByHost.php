@@ -15,8 +15,9 @@ class ResolveTenantByHost
         $host = strtolower($request->getHost());
         $plataformaHost = strtolower((string) config('saas.dominio_plataforma', 'localhost'));
 
-        // Host do painel administrativo/plataforma não resolve como site público
-        if (in_array($host, ["app.{$plataformaHost}", 'localhost', '127.0.0.1'], true)) {
+        // Host do painel administrativo/plataforma (e preview do Codespaces em local) não resolve como site público
+        $isCodespacesPreview = app()->environment('local') && str_ends_with($host, '.app.github.dev');
+        if ($isCodespacesPreview || in_array($host, ["app.{$plataformaHost}", 'localhost', '127.0.0.1'], true)) {
             return $next($request);
         }
 

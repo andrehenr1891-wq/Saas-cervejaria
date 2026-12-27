@@ -3,7 +3,7 @@ FROM php:8.3-fpm-alpine
 COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-RUN apk add --no-cache bash curl git mysql-client unzip zip \
+RUN apk add --no-cache bash curl git mysql-client openssh unzip zip \
     && install-php-extensions bcmath gd intl mbstring opcache pdo_mysql pdo_sqlite xml zip
 
 WORKDIR /var/www/html
