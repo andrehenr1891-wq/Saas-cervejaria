@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Support\TenantContext;
 use App\Support\TenantStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -48,5 +49,22 @@ class ComercialVercelReadinessTest extends TestCase
     {
         $this->artisan('saas:deploy-check', ['--migrate' => true])
             ->assertExitCode(0);
+    }
+
+    public function test_tenant_storage_supports_vercel_blob(): void
+    {
+        config(['saas.storage_disk' => 'vercel_blob', 'saas.vercel_blob_token' => 'tok_test']);
+        Http::fake([
+            'https://blob.vercel-storage.com/tenants/12/site/logo.png' => Http::response(['url' => 'https://blob.example/tenants/12/site/logo.png'], 200),
+            'https://blob.vercel-storage.com*' => Http::response([
+                'blobs' => [['pathname' => 'tenants/12/site/logo.png', 'url' => 'https://blob.example/tenants/12/site/logo.png']],
+            ], 200),
+        ]);
+
+        $rel = app(TenantContext::class)->runAs(12, fn () => TenantStorage::put('site', 'png-bytes', 'logo.png'));
+        $this->assertSame('site/logo.png', $rel);
+
+        $exists = app(TenantContext::class)->runAs(12, fn () => TenantStorage::exists($rel));
+        $this->assertTrue($exists);
     }
 }

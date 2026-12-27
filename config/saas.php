@@ -3,7 +3,8 @@
 return [
     'nome_produto' => env('NOME_PRODUTO', 'BrewFlow'),
     'dominio_plataforma' => env('DOMINIO_PLATAFORMA', 'localhost'),
-    'storage_disk' => env('TENANT_STORAGE_DISK', env('FILESYSTEM_DISK', 'local')),
+    'storage_disk' => env('TENANT_STORAGE_DISK', env('BLOB_READ_WRITE_TOKEN') ? 'vercel_blob' : env('FILESYSTEM_DISK', 'local')),
+    'vercel_blob_token' => env('BLOB_READ_WRITE_TOKEN'),
 
     'planos' => [
         'vitrine' => [

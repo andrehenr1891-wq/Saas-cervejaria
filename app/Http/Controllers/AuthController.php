@@ -60,7 +60,10 @@ class AuthController extends Controller
     public function storeSetup(Request $request, CervejariaOnboardingService $onboarding)
     {
         if (Usuario::withoutGlobalScopes()->count() > 0) {
-            abort(404);
+            if (session('user_logged')) {
+                return redirect('/admin');
+            }
+            return redirect('/login')->with('flash_sucesso', 'Plataforma já configurada! Faça login abaixo.');
         }
 
         $dados = $request->validate([

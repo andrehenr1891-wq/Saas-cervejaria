@@ -26,7 +26,7 @@
     @if($errors->any())
         <div class="err">{{ $errors->first() }}</div>
     @endif
-    <form method="POST" action="/setup">
+    <form method="POST" action="/setup" onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Criando...';">
         @csrf
         <label>Nome da Cervejaria</label><input type="text" name="nome_fantasia" value="Cedros Bier" required>
         <label>CNPJ</label><input type="text" name="cpf_cnpj" value="00.000.000/0001-00" required>
