@@ -1,28 +1,42 @@
 @php
-    $dim = ($size ?? 'md') === 'lg' ? 48 : (($size ?? 'md') === 'sm' ? 32 : 40);
-    $titleSize = ($size ?? 'md') === 'lg' ? '1.45rem' : (($size ?? 'md') === 'sm' ? '1rem' : '1.15rem');
+    $variant = $variant ?? 'horizontal'; // horizontal | vertical | symbol | mono
+    $theme = $theme ?? 'dark';           // dark | light
+    $size = $size ?? 'md';               // sm | md | lg
+    $showSlogan = $showSlogan ?? true;
+
+    $dim = $size === 'lg' ? 50 : ($size === 'sm' ? 32 : 40);
+    $titleSize = $size === 'lg' ? '1.5rem' : ($size === 'sm' ? '1.05rem' : '1.22rem');
+
+    $isMono = $variant === 'mono';
+    $primaryText = $textColor ?? ($theme === 'light' ? '#07172E' : '#FFFFFF');
+    $opsColor = $isMono ? $primaryText : '#08C6D1';
+    $amberColor = $isMono ? $primaryText : '#FFAE22';
+    $amberDeep = $isMono ? $primaryText : '#E08E0B';
+    $cyanColor = $isMono ? $primaryText : '#08C6D1';
+    $sloganColor = $subColor ?? ($theme === 'light' ? '#475569' : '#AAB6C5');
+    $strokeCut = $theme === 'light' ? '#F5F7FA' : '#07172E';
 @endphp
-<div style="display:inline-flex;align-items:center;gap:.7rem;max-width:100%;">
-    <svg width="{{ $dim }}" height="{{ $dim }}" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;filter:drop-shadow(0 3px 8px rgba(180,83,9,.35));">
-        <defs>
-            <linearGradient id="bfLogoGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#D97706"/>
-                <stop offset="100%" stop-color="#92400E"/>
-            </linearGradient>
-        </defs>
-        <rect width="44" height="44" rx="12" fill="url(#bfLogoGrad)"/>
-        <path d="M15 12C15 10.3431 16.3431 9 18 9H26C27.6569 9 29 10.3431 29 12V25C29 28.866 25.866 32 22 32C18.134 32 15 28.866 15 25V12Z" fill="#FEF3C7"/>
-        <path d="M15 18.5C17.5 17 19.5 20 22 18.5C24.5 17 26.5 20 29 18.5V25C29 28.866 25.866 32 22 32C18.134 32 15 28.866 15 25V18.5Z" fill="#F59E0B"/>
-        <path d="M22 32V36M18 36H26" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="19.5" cy="23.5" r="1.3" fill="#FEF3C7"/>
-        <circle cx="24" cy="26.5" r="1.1" fill="#FEF3C7"/>
+<div style="display:inline-flex;flex-direction:{{ $variant === 'vertical' ? 'column' : 'row' }};align-items:center;gap:{{ $variant === 'vertical' ? '.45rem' : '.7rem' }};text-align:{{ $variant === 'vertical' ? 'center' : 'left' }};max-width:100%;">
+    <svg width="{{ $dim }}" height="{{ $dim }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;" aria-hidden="true">
+        <path d="M23 13C33 8 46 13 50 24" stroke="{{ $cyanColor }}" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="46" cy="17" r="3.2" fill="{{ $cyanColor }}"/>
+        <path d="M14 39C16 50 29 56 41 51" stroke="{{ $amberColor }}" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="15" cy="40" r="3.2" fill="{{ $amberColor }}"/>
+        <path d="M32 16L39 22L36.5 28.5L32 31.5L27.5 28.5L25 22L32 16Z" fill="{{ $amberColor }}"/>
+        <path d="M32 25L41 31.5L37.5 40L32 45L26.5 40L23 31.5L32 25Z" fill="{{ $amberDeep }}" stroke="{{ $strokeCut }}" stroke-width="1.3"/>
+        <path d="M32 34.5L38 40L32 49L26 40L32 34.5Z" fill="{{ $amberColor }}" stroke="{{ $strokeCut }}" stroke-width="1.3"/>
+        <path d="M23 23C18 23 15 27.5 16.5 32.5C20.5 31.5 23 28 23 23Z" fill="{{ $cyanColor }}"/>
     </svg>
-    <div style="line-height:1.1;min-width:0;">
-        <div style="font-weight:900;font-size:{{ $titleSize }};letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{ $textColor ?? '#F8FAFC' }};">
-            {{ config('saas.nome_produto') }}
+    @if($variant !== 'symbol')
+        <div style="line-height:1.1;min-width:0;">
+            <div style="font-weight:900;font-size:{{ $titleSize }};letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span style="color:{{ $primaryText }};">BREW</span><span style="color:{{ $opsColor }};">OPS</span>
+            </div>
+            @if($showSlogan)
+                <div style="font-size:.68rem;font-weight:600;letter-spacing:.02em;color:{{ $sloganColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    Gestão inteligente. Cervejarias conectadas.
+                </div>
+            @endif
         </div>
-        <div style="font-size:.7rem;font-weight:600;color:{{ $subColor ?? '#FCD34D' }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            Do tanque ao copo
-        </div>
-    </div>
+    @endif
 </div>

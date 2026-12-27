@@ -1,12 +1,18 @@
 {
-  "name": "BrewFlow",
-  "short_name": "BrewFlow",
-  "description": "Plataforma SaaS multi-tenant para cervejarias artesanais",
+  "name": "BREWOPS",
+  "short_name": "BREWOPS",
+  "description": "BREWOPS — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
   "start_url": "/gestao/indicadores",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#b45309",
+  "background_color": "#07172E",
+  "theme_color": "#08C6D1",
   "icons": [
+    {
+      "src": "/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
     {
       "src": "/favicon.svg",
       "sizes": "any",
