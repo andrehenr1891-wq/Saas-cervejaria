@@ -75,7 +75,7 @@ class SiteSolicitacaoController extends Controller
             'cliente_email' => $solicitacao->email,
             'codigo_publico' => 'EV-' . strtoupper(Str::random(6)),
             'token_aprovacao' => Str::random(32),
-            'status' => 'orcamento',
+            'status' => 'orcado',
             'data_evento' => $solicitacao->data_evento ?? now()->addDays(7)->toDateString(),
             'litros_solicitados' => $litros,
             'valor_total' => (float) ($dados['valor_total'] ?? 0),
