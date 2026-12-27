@@ -8,7 +8,12 @@ class LandingController extends Controller
 {
     public function index()
     {
-        $planos = Plano::where('visivel', 1)->orderBy('valor')->get();
+        try {
+            $planos = Plano::where('visivel', 1)->orderBy('valor')->get();
+        } catch (\Throwable $e) {
+            $planos = collect();
+        }
+
         return view('landing.index', compact('planos'));
     }
 }
