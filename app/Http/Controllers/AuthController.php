@@ -72,7 +72,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         AuditService::registrar('login_sucesso', $usr->id, $usr->empresa_id, 'usuarios', $usr->id);
 
-        return redirect('/gestao/indicadores');
+        return redirect($session['super'] ? '/admin' : '/gestao/indicadores');
     }
 
     public function logout(Request $request)

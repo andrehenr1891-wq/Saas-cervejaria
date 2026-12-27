@@ -40,6 +40,10 @@ class AdminBillingController extends Controller
 
         AuditService::registrar('gateway_configurado', get_id_user(), null, 'gateway_configs', $config->id, ['provedor' => $config->provedor]);
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', 'Gateway configurado com sucesso.');
+        }
+
         return response()->json(['provedor' => $config->provedor, 'ambiente' => $config->ambiente, 'ativo' => $config->ativo]);
     }
 
@@ -74,6 +78,10 @@ class AdminBillingController extends Controller
             'armazenamento' => 5000,
             'api_sieg' => 0,
         ], $dados));
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', 'Plano criado com sucesso.');
+        }
 
         return response()->json($plano, 201);
     }
