@@ -1,5 +1,5 @@
 {
-  "name": "BrewFlow SaaS",
+  "name": "BrewFlow",
   "short_name": "BrewFlow",
   "description": "Plataforma SaaS multi-tenant para cervejarias artesanais",
   "start_url": "/gestao/indicadores",

@@ -48,9 +48,12 @@ class PainelController extends Controller
         $this->assertSuper();
         $q = trim((string) $request->query('q', ''));
         $auditQ = trim((string) $request->query('audit_q', ''));
-        $empresas = Empresa::when($q !== '', fn ($query) => $query->where('razao_social', 'like', "%{$q}%")
-            ->orWhere('nome_fantasia', 'like', "%{$q}%")
-            ->orWhere('cpf_cnpj', 'like', "%{$q}%"))
+        $empresas = Empresa::clientes()
+            ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
+                $sub->where('razao_social', 'like', "%{$q}%")
+                    ->orWhere('nome_fantasia', 'like', "%{$q}%")
+                    ->orWhere('cpf_cnpj', 'like', "%{$q}%");
+            }))
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -74,8 +77,8 @@ class PainelController extends Controller
             'auditQ' => $auditQ,
             'auditLogs' => $auditLogs,
             'mrr' => (float) Assinatura::where('status', 'ativa')->sum('valor_cobrado'),
-            'ativas' => Empresa::where('status', 1)->count(),
-            'bloqueadas' => Empresa::where('status', 0)->count(),
+            'ativas' => Empresa::clientes()->where('status', 1)->count(),
+            'bloqueadas' => Empresa::clientes()->where('status', 0)->count(),
             'inadimplentes' => $inadimplentes,
             'churn' => $churn,
         ]);

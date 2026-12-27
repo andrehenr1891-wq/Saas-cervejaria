@@ -20,10 +20,10 @@ class CriarAdminCommand extends Command
         $u = Usuario::withoutGlobalScopes()->where('login', $login)->first();
         if (!$u) {
             $res = $onboarding->registrar([
-                'razao_social' => 'Cedros Bier Ltda',
-                'nome_fantasia' => 'Cedros Bier',
+                'razao_social' => 'BrewFlow Plataforma',
+                'nome_fantasia' => 'BrewFlow Plataforma',
                 'cpf_cnpj' => '00.000.000/0001-00',
-                'email' => 'admin@cedrosbier.local',
+                'email' => 'admin@brewflow.local',
                 'cidade_id' => 1,
                 'dono_nome' => 'Administrador',
                 'dono_login' => $login,
@@ -31,11 +31,17 @@ class CriarAdminCommand extends Command
                 'plano_slug' => 'completo',
             ]);
             $u = $res['usuarioDono'];
+            $res['empresa']->eh_plataforma = true;
+            $res['empresa']->save();
         } else {
             $u->senha = PasswordService::hash($senha);
             $u->ativo = 1;
             $u->adm = 1;
             $u->save();
+            if ($u->empresa) {
+                $u->empresa->eh_plataforma = true;
+                $u->empresa->save();
+            }
         }
 
         $envPath = base_path('.env');

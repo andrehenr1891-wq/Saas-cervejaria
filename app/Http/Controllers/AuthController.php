@@ -51,6 +51,8 @@ class AuthController extends Controller
         ]));
 
         $usr = $res['usuarioDono'];
+        $res['empresa']->eh_plataforma = true;
+        $res['empresa']->save();
         $envPath = base_path('.env');
         if (app()->environment('local') && is_file($envPath)) {
             $envContent = file_get_contents($envPath) ?: '';

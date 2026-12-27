@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'nome_produto' => env('NOME_PRODUTO', 'Cervejaria SaaS'),
+    'nome_produto' => env('NOME_PRODUTO', 'BrewFlow'),
     'dominio_plataforma' => env('DOMINIO_PLATAFORMA', 'localhost'),
 
     'planos' => [
