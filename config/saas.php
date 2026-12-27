@@ -3,6 +3,7 @@
 return [
     'nome_produto' => env('NOME_PRODUTO', 'BrewFlow'),
     'dominio_plataforma' => env('DOMINIO_PLATAFORMA', 'localhost'),
+    'storage_disk' => env('TENANT_STORAGE_DISK', env('FILESYSTEM_DISK', 'local')),
 
     'planos' => [
         'vitrine' => [

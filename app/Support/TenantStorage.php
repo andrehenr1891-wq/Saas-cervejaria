@@ -9,6 +9,11 @@ use RuntimeException;
 
 class TenantStorage
 {
+    public static function disk(): string
+    {
+        return (string) config('saas.storage_disk', 'local');
+    }
+
     public static function basePrefix(?int $empresaId = null): string
     {
         $id = $empresaId ?? app(TenantContext::class)->empresaId();
@@ -28,34 +33,44 @@ class TenantStorage
             $ext = $content->getClientOriginalExtension();
             $name = $filename ?: (Str::uuid() . ($ext ? ".{$ext}" : ''));
             $relative = "{$folder}/{$name}";
-            Storage::disk('local')->putFileAs("{$prefix}/{$folder}", $content, $name);
+            Storage::disk(self::disk())->putFileAs("{$prefix}/{$folder}", $content, $name);
             return $relative;
         }
 
         $name = $filename ?: (string) Str::uuid();
         $relative = "{$folder}/{$name}";
-        Storage::disk('local')->put("{$prefix}/{$relative}", $content);
+        Storage::disk(self::disk())->put("{$prefix}/{$relative}", $content);
         return $relative;
     }
 
     public static function exists(string $relativePath): bool
     {
-        return Storage::disk('local')->exists(self::resolveKey($relativePath));
+        return Storage::disk(self::disk())->exists(self::resolveKey($relativePath));
     }
 
     public static function get(string $relativePath): string
     {
-        return Storage::disk('local')->get(self::resolveKey($relativePath));
+        return Storage::disk(self::disk())->get(self::resolveKey($relativePath));
     }
 
     public static function delete(string $relativePath): bool
     {
-        return Storage::disk('local')->delete(self::resolveKey($relativePath));
+        return Storage::disk(self::disk())->delete(self::resolveKey($relativePath));
     }
 
     public static function absolutePath(string $relativePath): string
     {
-        return Storage::disk('local')->path(self::resolveKey($relativePath));
+        return Storage::disk(self::disk())->path(self::resolveKey($relativePath));
+    }
+
+    public static function response(string $relativePath)
+    {
+        $disk = self::disk();
+        if ($disk === 'local') {
+            return response()->file(self::absolutePath($relativePath));
+        }
+
+        return Storage::disk($disk)->response(self::resolveKey($relativePath));
     }
 
     private static function resolveKey(string $relativePath): string

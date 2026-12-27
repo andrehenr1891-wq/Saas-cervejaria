@@ -152,6 +152,6 @@ class PublicSiteController extends Controller
             abort(404);
         }
 
-        return response()->file(TenantStorage::absolutePath($relativePath));
+        return TenantStorage::response($relativePath);
     }
 }
