@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produto;
+use App\Models\SiteBanner;
 use App\Models\SiteConfig;
+use App\Models\SiteDepoimento;
+use App\Models\SiteGaleria;
+use App\Models\SitePontoVenda;
 use App\Models\SiteSolicitacao;
 use App\Support\TenantContext;
 use App\Support\TenantStorage;
@@ -22,6 +26,12 @@ class PublicSiteController extends Controller
         return [
             'site' => $site,
             'cfg' => $site->config ?? [],
+            'banners' => SiteBanner::where('ativo', true)->orderBy('ordem')->orderBy('id')->get(),
+            'galeriasCervejaria' => SiteGaleria::where('categoria', 'cervejaria')->orderBy('ordem')->orderBy('id')->get(),
+            'galeriasEventos' => SiteGaleria::where('categoria', 'evento')->orderBy('ordem')->orderBy('id')->get(),
+            'pontosVenda' => SitePontoVenda::where('ativo', true)->orderBy('id')->get(),
+            'depoimentos' => SiteDepoimento::where('ativo', true)->orderBy('id')->get(),
+            'destaques' => Produto::where('inativo', 0)->where('destaque', true)->limit(6)->get(),
         ];
     }
 
