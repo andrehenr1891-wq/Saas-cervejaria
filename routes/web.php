@@ -43,6 +43,7 @@ Route::middleware(['resolveTenantHost'])->group(function () {
     Route::get('/privacidade', [PublicSiteController::class, 'privacidade']);
     Route::get('/robots.txt', [PublicSiteController::class, 'robots']);
     Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap']);
+    Route::get('/midia/{folder}/{filename}', [PublicSiteController::class, 'midia']);
 });
 
 Route::get('/setup', [AuthController::class, 'showSetup'])->name('setup');

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Produto;
 use App\Models\SiteConfig;
 use App\Models\SiteSolicitacao;
+use App\Support\TenantContext;
+use App\Support\TenantStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -122,5 +124,24 @@ class PublicSiteController extends Controller
             . '</urlset>';
 
         return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    public function midia(string $folder, string $filename)
+    {
+        if ($folder !== 'site' || !app(TenantContext::class)->hasTenant()) {
+            abort(404);
+        }
+
+        $safeName = basename($filename);
+        if ($safeName === '' || $safeName === '.' || $safeName === '..') {
+            abort(404);
+        }
+
+        $relativePath = 'site/' . $safeName;
+        if (!TenantStorage::exists($relativePath)) {
+            abort(404);
+        }
+
+        return response()->file(TenantStorage::absolutePath($relativePath));
     }
 }
