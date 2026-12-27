@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\CredenciaisAcessoMail;
+use App\Models\SaasBloqueioGratuito;
 use App\Models\SaasPedidoAdesao;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
@@ -30,7 +31,9 @@ class AdminSolicitacoesController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.solicitacoes', compact('pedidos', 'status'));
+        $bloqueios = SaasBloqueioGratuito::orderByDesc('id')->limit(30)->get();
+
+        return view('admin.solicitacoes', compact('pedidos', 'status', 'bloqueios'));
     }
 
     public function aprovar(int $id, CervejariaOnboardingService $onboarding)
@@ -115,5 +118,18 @@ class AdminSolicitacoesController extends Controller
 
         SaasPedidoAdesao::findOrFail($id)->delete();
         return back()->with('flash_sucesso', 'Solicitação removida.');
+    }
+
+    public function liberarExcecaoBloqueio(int $id)
+    {
+        $this->assertSuperAdmin();
+
+        $bloq = SaasBloqueioGratuito::findOrFail($id);
+        $bloq->excecao_liberada = true;
+        $bloq->save();
+
+        AuditService::registrar('gratuito_excecao_liberada', get_id_user(), null, 'saas_bloqueios_gratuito', $bloq->id);
+
+        return back()->with('flash_sucesso', 'Exceção liberada para o registro anti-abuso.');
     }
 }

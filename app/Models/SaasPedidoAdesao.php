@@ -19,6 +19,9 @@ class SaasPedidoAdesao extends Model
         'whatsapp',
         'cidade_uf',
         'valor_final',
+        'ciclo_meses',
+        'desconto_ciclo_percentual',
+        'renovacao_automatica',
         'status',
         'token_ativacao',
         'gateway_provedor',
@@ -32,6 +35,9 @@ class SaasPedidoAdesao extends Model
 
     protected $casts = [
         'valor_final' => 'float',
+        'ciclo_meses' => 'integer',
+        'desconto_ciclo_percentual' => 'float',
+        'renovacao_automatica' => 'boolean',
         'ativado_em' => 'datetime',
     ];
 

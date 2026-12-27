@@ -58,7 +58,16 @@ class AssinaturaService
 
         DB::transaction(function () use ($assinatura, $dados) {
             if ($dados['evento'] === 'pagamento_confirmado') {
+                $plano = Plano::find($assinatura->plano_id);
+                if ($plano && $plano->ehGratuito()) {
+                    throw new \DomainException('Planos gratuitos não permitem renovação.');
+                }
+
+                $meses = max(1, (int) ($assinatura->ciclo_meses ?: 1));
                 $assinatura->status = 'ativa';
+                if ($assinatura->renovacao_automatica || !$assinatura->proxima_cobranca) {
+                    $assinatura->proxima_cobranca = now()->addMonths($meses)->toDateString();
+                }
                 $assinatura->save();
 
                 FaturaAssinatura::updateOrCreate(
@@ -73,11 +82,10 @@ class AssinaturaService
                 );
 
                 Empresa::where('id', $assinatura->empresa_id)->update(['status' => 1, 'mensagem_bloqueio' => '']);
-                $plano = Plano::find($assinatura->plano_id);
                 if ($plano) {
                     PlanoEmpresa::updateOrCreate(
                         ['empresa_id' => $assinatura->empresa_id],
-                        ['plano_id' => $plano->id, 'expiracao' => now()->addDays($plano->intervalo_dias ?: 30)->toDateString()]
+                        ['plano_id' => $plano->id, 'expiracao' => now()->addMonths($meses)->toDateString()]
                     );
                 }
             } elseif ($dados['evento'] === 'pagamento_atrasado') {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Assinatura;
 use App\Models\Usuario;
 use App\Services\AuditService;
 use App\Services\PasswordService;
@@ -17,9 +18,14 @@ class PerfilController extends Controller
         }
 
         $usuario = Usuario::withoutGlobalScopes()->findOrFail($userId);
+        $assinatura = Assinatura::with('plano')
+            ->where('empresa_id', $usuario->empresa_id)
+            ->orderByDesc('id')
+            ->first();
 
         return view('perfil.show', [
             'usuario' => $usuario,
+            'assinatura' => $assinatura,
         ]);
     }
 
@@ -56,5 +62,31 @@ class PerfilController extends Controller
         AuditService::registrar('usuario.perfil_atualizado', $usuario->id, $usuario->empresa_id, 'usuarios', $usuario->id);
 
         return redirect()->route('perfil.show')->with('flash_sucesso', 'Dados da conta atualizados com sucesso.');
+    }
+
+    public function toggleRenovacao(Request $request)
+    {
+        $sess = session('user_logged');
+        if (!$sess || empty($sess['adm'])) {
+            abort(403, 'Apenas o proprietário pode alterar a renovação automática.');
+        }
+
+        $ass = Assinatura::with('plano')
+            ->where('empresa_id', $sess['empresa'])
+            ->orderByDesc('id')
+            ->firstOrFail();
+
+        if ($ass->plano && $ass->plano->ehGratuito()) {
+            return back()->withErrors(['assinatura' => 'Planos gratuitos não possuem renovação automática.']);
+        }
+
+        $ass->renovacao_automatica = !$ass->renovacao_automatica;
+        $ass->save();
+
+        AuditService::registrar('assinatura_renovacao_alterada', $sess['id'], $sess['empresa'], 'assinaturas', $ass->id, [
+            'renovacao_automatica' => $ass->renovacao_automatica,
+        ]);
+
+        return back()->with('flash_sucesso', $ass->renovacao_automatica ? 'Renovação automática ativada.' : 'Renovação automática desativada.');
     }
 }

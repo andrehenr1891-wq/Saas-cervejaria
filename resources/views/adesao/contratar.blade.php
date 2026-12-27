@@ -36,8 +36,30 @@
             <div><label>E-mail (para acesso) *</label><input type="email" name="email" required></div>
             <div><label>WhatsApp *</label><input type="text" name="whatsapp" required></div>
             <div><label>Cidade / UF</label><input type="text" name="cidade_uf"></div>
-            <div><label>Cupom Promocional (opcional)</label><input type="text" name="cupom_codigo" placeholder="EXEMPLO20"></div>
+            @if(!$plano->ehGratuito())
+                <div>
+                    <label>Ciclo de Contratação</label>
+                    <select name="ciclo_meses" style="width:100%;padding:.7rem;border:1px solid #DCE3EC;border-radius:8px;">
+                        @foreach([1 => 'Mensal (1 mês)', 3 => 'Trimestral (3 meses)', 6 => 'Semestral (6 meses)', 12 => 'Anual (12 meses)'] as $m => $lbl)
+                            @php $c = $plano->calcularValorCiclo($m); @endphp
+                            <option value="{{ $m }}">
+                                {{ $lbl }} — R$ {{ number_format($c['valor_final'], 2, ',', '.') }}
+                                @if($c['desconto_percentual'] > 0) ({{ number_format($c['desconto_percentual'], 0) }}% OFF) @endif
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div><label>Cupom Promocional (opcional)</label><input type="text" name="cupom_codigo" placeholder="EXEMPLO20"></div>
+            @endif
         </div>
+        @if(!$plano->ehGratuito() && $plano->permiteRecorrencia())
+            <label style="display:flex;align-items:center;gap:.45rem;margin-top:.85rem;font-weight:600;">
+                <input type="checkbox" name="renovacao_automatica" value="1" checked style="width:auto;margin:0;">
+                Ativar pagamento recorrente e renovação automática ao fim do ciclo
+            </label>
+        @elseif($plano->ehGratuito())
+            <p style="font-size:.82rem;color:#52627A;margin-top:.85rem;">Uso único por cervejaria/dispositivo. Planos gratuitos não permitem renovação.</p>
+        @endif
         <button type="submit" class="btn">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Enviar Solicitação para Aprovação' : 'Continuar para Pagamento' }}</button>
     </form>
 </div>

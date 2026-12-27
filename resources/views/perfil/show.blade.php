@@ -33,6 +33,26 @@
         </p>
         <p style="color:#475569;font-size:.9rem">Proteja o acesso administrativo da sua cervejaria com códigos TOTP no aplicativo autenticador.</p>
         <a href="/2fa/setup" class="btn">Configurar 2FA</a>
+
+        @if(!empty($assinatura))
+            <hr style="border:0;border-top:1px solid #e2e8f0;margin:1.25rem 0">
+            <h3 style="margin-top:0;">Assinatura &amp; Renovação</h3>
+            <p style="font-size:.9rem;">
+                Plano: <strong>{{ $assinatura->plano?->nome ?? '-' }}</strong> ·
+                Ciclo: <strong>{{ $assinatura->ciclo_meses ?: 1 }} mês(es)</strong> ·
+                Status: <span class="badge">{{ $assinatura->status }}</span>
+            </p>
+            @if($assinatura->plano && !$assinatura->plano->ehGratuito())
+                <form method="POST" action="/perfil/renovacao">
+                    @csrf
+                    <button type="submit" class="btn-secondary">
+                        {{ $assinatura->renovacao_automatica ? 'Desativar Renovação Automática' : 'Ativar Renovação Automática' }}
+                    </button>
+                </form>
+            @else
+                <p style="font-size:.82rem;color:#64748b;">Plano gratuito não possui renovação automática.</p>
+            @endif
+        @endif
     </div>
 </div>
 @endsection

@@ -10,6 +10,7 @@ use App\Models\SaasCupom;
 use App\Models\SaasPedidoAdesao;
 use App\Models\Usuario;
 use App\Services\CervejariaOnboardingService;
+use App\Services\GratuitoAntiAbuseService;
 use App\Services\PasswordService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class AdesaoPlanoController extends Controller
         return view('adesao.contratar', compact('plano'));
     }
 
-    public function enviar(Request $request, string $slug)
+    public function enviar(Request $request, string $slug, GratuitoAntiAbuseService $antiAbuse)
     {
         $plano = $this->resolverPlano($slug);
 
@@ -47,12 +48,29 @@ class AdesaoPlanoController extends Controller
             'whatsapp' => ['required', 'string', 'max:30'],
             'cidade_uf' => ['nullable', 'string', 'max:120'],
             'cupom_codigo' => ['nullable', 'string', 'max:50'],
+            'ciclo_meses' => ['nullable', 'integer', 'in:1,3,6,12'],
+            'renovacao_automatica' => ['nullable', 'boolean'],
         ]);
 
-        $valorFinal = (float) $plano->valor;
-        $cupomId = null;
+        if ($plano->ehGratuito()) {
+            $check = $antiAbuse->verificarOuRegistrar($request, $dados, $plano->id);
+            if ($check['bloqueado']) {
+                return back()->withInput()->withErrors(['adesao' => $check['motivo']]);
+            }
+            $cicloMeses = 1;
+            $descontoCiclo = 0.0;
+            $valorFinal = 0.0;
+            $renovacaoAutomatica = false;
+        } else {
+            $calc = $plano->calcularValorCiclo((int) ($dados['ciclo_meses'] ?? 1));
+            $cicloMeses = $calc['ciclo_meses'];
+            $descontoCiclo = $calc['desconto_percentual'];
+            $valorFinal = $calc['valor_final'];
+            $renovacaoAutomatica = $plano->permiteRecorrencia() && (bool) ($dados['renovacao_automatica'] ?? true);
+        }
 
-        if (!empty($dados['cupom_codigo'])) {
+        $cupomId = null;
+        if (!$plano->ehGratuito() && !empty($dados['cupom_codigo'])) {
             $cupom = SaasCupom::where('codigo', strtoupper(trim($dados['cupom_codigo'])))
                 ->where('ativo', true)
                 ->first();
@@ -65,7 +83,7 @@ class AdesaoPlanoController extends Controller
             }
         }
 
-        $requerAprovacao = ($plano->modo_liberacao === 'aprovacao_admin') || ($valorFinal <= 0 && $plano->modo_liberacao !== 'automatico_pagamento');
+        $requerAprovacao = $plano->ehGratuito() || ($plano->modo_liberacao === 'aprovacao_admin');
         $gateway = GatewayConfig::where('ativo', true)->first();
 
         $pedido = SaasPedidoAdesao::create([
@@ -78,6 +96,9 @@ class AdesaoPlanoController extends Controller
             'whatsapp' => $dados['whatsapp'],
             'cidade_uf' => $dados['cidade_uf'] ?? null,
             'valor_final' => $valorFinal,
+            'ciclo_meses' => $cicloMeses,
+            'desconto_ciclo_percentual' => $descontoCiclo,
+            'renovacao_automatica' => $renovacaoAutomatica,
             'status' => $requerAprovacao ? 'aguardando_aprovacao' : 'aguardando_pagamento',
             'token_ativacao' => Str::random(48),
             'gateway_provedor' => $requerAprovacao ? null : ($gateway?->provedor),
@@ -139,20 +160,22 @@ class AdesaoPlanoController extends Controller
                 'dono_senha' => $dados['senha'],
                 'plano_id' => $pedido->plano_id,
                 'plano_slug' => $pedido->plano?->slug ?? 'basico',
+                'expiracao' => now()->addMonths(max(1, (int) $pedido->ciclo_meses))->toDateString(),
             ]);
 
             $pedido->empresa_id = $res['empresa']->id;
-            if ($pedido->gateway_provedor) {
-                Assinatura::create([
-                    'empresa_id' => $res['empresa']->id,
-                    'plano_id' => $pedido->plano_id,
-                    'provedor' => $pedido->gateway_provedor,
-                    'assinatura_externa_id' => $pedido->gateway_referencia ?: ('sub_' . $pedido->id),
-                    'status' => 'ativa',
-                    'valor_cobrado' => $pedido->valor_final,
-                    'proxima_cobranca' => now()->addDays($pedido->plano?->intervalo_dias ?: 30)->toDateString(),
-                ]);
-            }
+            Assinatura::create([
+                'empresa_id' => $res['empresa']->id,
+                'plano_id' => $pedido->plano_id,
+                'provedor' => $pedido->gateway_provedor ?: 'stripe',
+                'assinatura_externa_id' => $pedido->gateway_referencia ?: ('sub_' . $pedido->id),
+                'status' => 'ativa',
+                'valor_cobrado' => $pedido->valor_final,
+                'ciclo_meses' => max(1, (int) $pedido->ciclo_meses),
+                'desconto_ciclo_percentual' => $pedido->desconto_ciclo_percentual ?? 0,
+                'renovacao_automatica' => (bool) $pedido->renovacao_automatica,
+                'proxima_cobranca' => now()->addMonths(max(1, (int) $pedido->ciclo_meses))->toDateString(),
+            ]);
         } else {
             app(TenantContext::class)->runAs((int) $pedido->empresa_id, function () use ($dados, $pedido) {
                 $usuario = Usuario::withoutGlobalScopes()

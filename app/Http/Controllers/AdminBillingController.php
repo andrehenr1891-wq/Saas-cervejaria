@@ -61,6 +61,10 @@ class AdminBillingController extends Controller
             'modo_liberacao' => ['nullable', 'in:automatico_pagamento,aprovacao_admin'],
             'modulos' => ['nullable', 'array'],
             'max_usuarios' => ['nullable', 'integer', 'min:-1'],
+            'desconto_3m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'desconto_6m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'desconto_12m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'permite_recorrencia' => ['nullable', 'boolean'],
         ]);
 
         $modulosMap = [];
@@ -71,6 +75,7 @@ class AdminBillingController extends Controller
         if ($slug !== '' && Plano::where('slug', $slug)->exists()) {
             $slug .= '-' . \Illuminate\Support\Str::random(4);
         }
+        $ehGratuito = (float) $dados['valor'] <= 0;
 
         $plano = Plano::create([
             'nome' => $dados['nome'],
@@ -91,10 +96,17 @@ class AdminBillingController extends Controller
             'descricao' => $dados['descricao'] ?? $dados['nome'],
             'img' => '',
             'visivel' => (bool) ($dados['visivel'] ?? true),
-            'modo_liberacao' => $dados['modo_liberacao'] ?? ((float) $dados['valor'] <= 0 ? 'aprovacao_admin' : 'automatico_pagamento'),
+            'modo_liberacao' => $ehGratuito ? 'aprovacao_admin' : ($dados['modo_liberacao'] ?? 'automatico_pagamento'),
             'config' => [
                 'modulos' => $modulosMap,
                 'max_usuarios' => (int) ($dados['max_usuarios'] ?? -1),
+                'permite_recorrencia' => !$ehGratuito && (bool) ($dados['permite_recorrencia'] ?? true),
+                'permite_renovacao' => !$ehGratuito,
+                'descontos_ciclos' => [
+                    'trimestral_3m' => $ehGratuito ? 0 : (float) ($dados['desconto_3m'] ?? 0),
+                    'semestral_6m' => $ehGratuito ? 0 : (float) ($dados['desconto_6m'] ?? 0),
+                    'anual_12m' => $ehGratuito ? 0 : (float) ($dados['desconto_12m'] ?? 0),
+                ],
             ],
             'maximo_usuario_simultaneo' => -1,
             'armazenamento' => 5000,
@@ -121,6 +133,10 @@ class AdminBillingController extends Controller
             'modo_liberacao' => ['nullable', 'in:automatico_pagamento,aprovacao_admin'],
             'modulos' => ['nullable', 'array'],
             'max_usuarios' => ['nullable', 'integer', 'min:-1'],
+            'desconto_3m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'desconto_6m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'desconto_12m' => ['nullable', 'numeric', 'min:0', 'max:95'],
+            'permite_recorrencia' => ['nullable', 'boolean'],
         ]);
 
         $configAtual = $plano->config ?? [];
@@ -134,13 +150,25 @@ class AdminBillingController extends Controller
         if (isset($dados['max_usuarios'])) {
             $configAtual['max_usuarios'] = (int) $dados['max_usuarios'];
         }
+        $ehGratuito = (float) $dados['valor'] <= 0;
+        $configAtual['permite_renovacao'] = !$ehGratuito;
+        if ($request->has('desconto_3m') || $request->has('desconto_6m') || $request->has('desconto_12m')) {
+            $configAtual['descontos_ciclos'] = [
+                'trimestral_3m' => $ehGratuito ? 0 : (float) ($dados['desconto_3m'] ?? ($configAtual['descontos_ciclos']['trimestral_3m'] ?? 0)),
+                'semestral_6m' => $ehGratuito ? 0 : (float) ($dados['desconto_6m'] ?? ($configAtual['descontos_ciclos']['semestral_6m'] ?? 0)),
+                'anual_12m' => $ehGratuito ? 0 : (float) ($dados['desconto_12m'] ?? ($configAtual['descontos_ciclos']['anual_12m'] ?? 0)),
+            ];
+        }
+        if ($request->has('permite_recorrencia')) {
+            $configAtual['permite_recorrencia'] = !$ehGratuito && (bool) $dados['permite_recorrencia'];
+        }
 
         $plano->update([
             'nome' => $dados['nome'],
             'valor' => $dados['valor'],
             'intervalo_dias' => $dados['intervalo_dias'],
             'descricao' => $dados['descricao'] ?? $plano->descricao,
-            'modo_liberacao' => $dados['modo_liberacao'] ?? $plano->modo_liberacao,
+            'modo_liberacao' => $ehGratuito ? 'aprovacao_admin' : ($dados['modo_liberacao'] ?? $plano->modo_liberacao),
             'config' => $configAtual,
         ]);
 

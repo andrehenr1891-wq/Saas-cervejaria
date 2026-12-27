@@ -55,4 +55,33 @@
     </table>
     <div style="margin-top:.75rem;">{{ $pedidos->links() }}</div>
 </div>
+
+<div class="card">
+    <h3>Bloqueios Anti-Abuso — Plano Gratuito ({{ $bloqueios->count() }})</h3>
+    <table>
+        <thead><tr><th>ID</th><th>Tentativas Bloqueadas</th><th>Exceção</th><th>Registrado em</th><th>Ação</th></tr></thead>
+        <tbody>
+        @forelse($bloqueios as $bl)
+            <tr>
+                <td>#{{ $bl->id }}</td>
+                <td><strong>{{ $bl->tentativas_bloqueadas }}</strong></td>
+                <td>{{ $bl->excecao_liberada ? 'Liberada' : 'Bloqueado' }}</td>
+                <td>{{ $bl->created_at?->format('d/m/Y H:i') }}</td>
+                <td>
+                    @if(!$bl->excecao_liberada)
+                        <form method="POST" action="/admin/solicitacoes/bloqueios/{{ $bl->id }}/liberar">
+                            @csrf
+                            <button type="submit" class="btn-secondary">Liberar Exceção</button>
+                        </form>
+                    @else
+                        Exceção ativa
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="5">Nenhum registro anti-abuso até o momento.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

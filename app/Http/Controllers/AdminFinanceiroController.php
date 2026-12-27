@@ -132,14 +132,19 @@ class AdminFinanceiroController extends Controller
         $this->assertSuperAdmin();
 
         $fatura = FaturaAssinatura::findOrFail($faturaId);
+        $ass = Assinatura::with('plano')->find($fatura->assinatura_id);
+        if ($ass && $ass->plano && $ass->plano->ehGratuito()) {
+            return back()->withErrors(['assinatura' => 'Planos gratuitos não podem ser renovados.']);
+        }
+
         $fatura->status = 'paga';
         $fatura->paga_em = now();
         $fatura->save();
 
-        $ass = Assinatura::find($fatura->assinatura_id);
         if ($ass) {
+            $meses = max(1, (int) ($ass->ciclo_meses ?: 1));
             $ass->status = 'ativa';
-            $ass->proxima_cobranca = now()->addDays(30)->toDateString();
+            $ass->proxima_cobranca = now()->addMonths($meses)->toDateString();
             $ass->save();
             Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => 1]);
         }

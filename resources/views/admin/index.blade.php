@@ -110,6 +110,17 @@ new Chart(document.getElementById('chartAdmin'), {
                     </select>
                 </div>
             </div>
+            <div class="grid">
+                <div><label>Desc. 3 meses (%)</label><input type="number" step="0.01" min="0" max="95" name="desconto_3m" value="0"></div>
+                <div><label>Desc. 6 meses (%)</label><input type="number" step="0.01" min="0" max="95" name="desconto_6m" value="0"></div>
+                <div><label>Desc. 12 meses (%)</label><input type="number" step="0.01" min="0" max="95" name="desconto_12m" value="0"></div>
+                <div style="display:flex;align-items:center;padding-top:1.2rem;">
+                    <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;">
+                        <input type="checkbox" name="permite_recorrencia" value="1" checked style="width:auto;margin:0;">
+                        Permitir Renovação Recorrente
+                    </label>
+                </div>
+            </div>
             <label>Descrição</label><input type="text" name="descricao" placeholder="Resumo comercial do plano">
             <label style="margin-top:.35rem;display:block;">Funções Liberadas neste Plano:</label>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.35rem;margin:.35rem 0 .85rem;">
@@ -143,7 +154,12 @@ new Chart(document.getElementById('chartAdmin'), {
                                 <button type="submit" class="btn-secondary">Salvar</button>
                             </div>
                             <details style="margin-top:.35rem;">
-                                <summary style="cursor:pointer;font-size:.8rem;">Seletor de Funções ({{ count($p->modulosAtivosNomes()) }})</summary>
+                                <summary style="cursor:pointer;font-size:.8rem;">Seletor de Funções ({{ count($p->modulosAtivosNomes()) }}) &amp; Descontos</summary>
+                                <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.35rem 0;">
+                                    <label style="font-size:.78rem;">3m % <input type="number" step="0.01" min="0" max="95" name="desconto_3m" value="{{ $p->descontoCiclo(3) }}" style="width:65px;margin:0;padding:.2rem;"></label>
+                                    <label style="font-size:.78rem;">6m % <input type="number" step="0.01" min="0" max="95" name="desconto_6m" value="{{ $p->descontoCiclo(6) }}" style="width:65px;margin:0;padding:.2rem;"></label>
+                                    <label style="font-size:.78rem;">12m % <input type="number" step="0.01" min="0" max="95" name="desconto_12m" value="{{ $p->descontoCiclo(12) }}" style="width:65px;margin:0;padding:.2rem;"></label>
+                                </div>
                                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.25rem;padding:.4rem 0;">
                                     @foreach(\App\Models\Plano::MODULOS_DISPONIVEIS as $chave => $rotulo)
                                         <label style="display:flex;align-items:center;gap:.35rem;font-size:.78rem;">

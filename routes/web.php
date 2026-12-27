@@ -106,6 +106,7 @@ Route::prefix('site')->middleware('verificaEmpresa')->group(function () {
 Route::prefix('perfil')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PerfilController::class, 'show'])->name('perfil.show');
     Route::post('/', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::post('/renovacao', [PerfilController::class, 'toggleRenovacao'])->name('perfil.renovacao');
 });
 
 Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
@@ -269,6 +270,7 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/solicitacoes/{id}/confirmar-pagamento', [AdminSolicitacoesController::class, 'confirmarPagamento'])->name('admin.solicitacoes.confirmar_pagamento');
     Route::post('/solicitacoes/{id}/recusar', [AdminSolicitacoesController::class, 'recusar'])->name('admin.solicitacoes.recusar');
     Route::delete('/solicitacoes/{id}', [AdminSolicitacoesController::class, 'excluir'])->name('admin.solicitacoes.excluir');
+    Route::post('/solicitacoes/bloqueios/{id}/liberar', [AdminSolicitacoesController::class, 'liberarExcecaoBloqueio'])->name('admin.solicitacoes.bloqueios.liberar');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

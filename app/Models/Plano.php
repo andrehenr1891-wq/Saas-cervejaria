@@ -100,4 +100,55 @@ class Plano extends Model
         $chave = self::RECURSO_MAP[$recurso] ?? $recurso;
         return in_array($chave, $recursos, true);
     }
+
+    public function ehGratuito(): bool
+    {
+        return (float) $this->valor <= 0;
+    }
+
+    public function permiteRecorrencia(): bool
+    {
+        if ($this->ehGratuito()) {
+            return false;
+        }
+        return (bool) ($this->config['permite_recorrencia'] ?? true);
+    }
+
+    public function descontoCiclo(int $meses): float
+    {
+        if ($this->ehGratuito() || !in_array($meses, [3, 6, 12], true)) {
+            return 0.0;
+        }
+        $key = match ($meses) {
+            3 => 'trimestral_3m',
+            6 => 'semestral_6m',
+            12 => 'anual_12m',
+        };
+        $pct = (float) ($this->config['descontos_ciclos'][$key] ?? 0);
+        return max(0.0, min(95.0, $pct));
+    }
+
+    public function calcularValorCiclo(int $meses): array
+    {
+        $mesesValido = in_array($meses, [1, 3, 6, 12], true) ? $meses : 1;
+        if ($this->ehGratuito()) {
+            return [
+                'ciclo_meses' => 1,
+                'valor_bruto' => 0.0,
+                'desconto_percentual' => 0.0,
+                'valor_final' => 0.0,
+            ];
+        }
+
+        $bruto = round((float) $this->valor * $mesesValido, 2);
+        $desconto = $this->descontoCiclo($mesesValido);
+        $final = round($bruto * (1 - ($desconto / 100)), 2);
+
+        return [
+            'ciclo_meses' => $mesesValido,
+            'valor_bruto' => $bruto,
+            'desconto_percentual' => $desconto,
+            'valor_final' => $final,
+        ];
+    }
 }
