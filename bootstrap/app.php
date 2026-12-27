@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiTokenAuth;
 use App\Http\Middleware\RelativeLocalRedirect;
 use App\Http\Middleware\ResolveTenantByHost;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\VerificaEmpresa;
 use App\Http\Middleware\VerificaFiscalValidado;
 use App\Http\Middleware\VerificaPlanoRecurso;
@@ -17,8 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             RelativeLocalRedirect::class,
+            SecurityHeadersMiddleware::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/billing/*',

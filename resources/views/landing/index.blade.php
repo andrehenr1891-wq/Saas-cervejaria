@@ -206,6 +206,7 @@
 
 <footer>
     <p><strong>{{ config('saas.nome_produto') }}</strong> — Plataforma SaaS para Cervejarias Artesanais · Segurança Multi-Tenant &amp; Conformidade LGPD</p>
+    <p><a href="/termos-de-uso" style="color:#cbd5e1;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#cbd5e1;">Política de Privacidade</a></p>
 </footer>
 </body>
 </html>

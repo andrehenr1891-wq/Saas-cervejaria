@@ -69,7 +69,11 @@ Route::prefix('2fa')->group(function () {
 });
 
 Route::post('/cadastro/cervejaria', [CervejariaOnboardingController::class, 'store'])->name('cadastro.cervejaria');
-Route::post('/leads/capturar', [AdminMarketingController::class, 'capturarLead'])->name('leads.capturar');
+Route::post('/leads/capturar', [AdminMarketingController::class, 'capturarLead'])
+    ->middleware('throttle:10,1')
+    ->name('leads.capturar');
+Route::get('/termos-de-uso', fn () => view('landing.legal', ['titulo' => 'Termos de Uso', 'tipo' => 'termos']))->name('legal.termos');
+Route::get('/privacidade-plataforma', fn () => view('landing.legal', ['titulo' => 'Política de Privacidade', 'tipo' => 'privacidade']))->name('legal.privacidade');
 
 Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'download'])
     ->middleware('verificaEmpresa')
