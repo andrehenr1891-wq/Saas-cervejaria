@@ -16,6 +16,7 @@ use App\Services\IndicadoresService;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class GestaoCrescimentoTest extends TestCase
@@ -108,6 +109,10 @@ class GestaoCrescimentoTest extends TestCase
         $gw = new GatewayConfig(['provedor' => 'asaas', 'ambiente' => 'sandbox', 'ativo' => true]);
         $gw->setCredenciais(['api_key' => 'sandbox_key', 'webhook_secret' => 'sec_123']);
         $gw->save();
+
+        Http::fake([
+            'sandbox.asaas.com/*' => Http::response(['id' => 'asaas_sub_test'], 200),
+        ]);
 
         $service = app(AssinaturaService::class);
         $assinatura = $service->contratar($emp, $plano, 'asaas');
