@@ -66,6 +66,7 @@
         <div class="sep">Plataforma (Super Admin)</div>
         <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
+        <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
     @endif
     <div class="sep">Conta</div>
     <a href="/perfil" class="{{ request()->is('perfil*') ? 'active' : '' }}">Minha Conta &amp; 2FA</a>

@@ -183,6 +183,27 @@
     </div>
 </section>
 
+<section id="contato-saas" style="background:#fff;border-top:1px solid #e2e8f0;">
+    <div class="container" style="max-width:760px;">
+        <h2 class="sec-title">Solicitar Demonstração ou Começar Agora</h2>
+        <p class="sec-sub">Preencha os dados da sua cervejaria e nossa equipe entra em contato para ativar seu ambiente.</p>
+        @if(session('flash_sucesso'))
+            <div style="background:#dcfce7;color:#166534;padding:.85rem 1rem;border-radius:8px;margin-bottom:1rem;font-weight:600;">{{ session('flash_sucesso') }}</div>
+        @endif
+        <form method="POST" action="/leads/capturar" class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+            @csrf
+            <input type="hidden" name="origem_utm" value="{{ request('utm_source', '') }}">
+            <div><label style="font-size:.85rem;font-weight:600;">Nome da Cervejaria</label><input type="text" name="nome_cervejaria" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Seu Nome</label><input type="text" name="responsavel" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">WhatsApp</label><input type="text" name="whatsapp" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">E-mail</label><input type="email" name="email" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Cidade / UF</label><input type="text" name="cidade_uf" style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Produção Mensal (Litros)</label><input type="text" name="volume_mensal" placeholder="Ex.: 5.000L/mês" style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary" style="border:0;cursor:pointer;width:100%;">Quero Conhecer o {{ config('saas.nome_produto') }}</button></div>
+        </form>
+    </div>
+</section>
+
 <footer>
     <p><strong>{{ config('saas.nome_produto') }}</strong> — Plataforma SaaS para Cervejarias Artesanais · Segurança Multi-Tenant &amp; Conformidade LGPD</p>
 </footer>

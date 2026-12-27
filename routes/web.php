@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminBillingController;
 use App\Http\Controllers\AdminFinanceiroController;
+use App\Http\Controllers\AdminMarketingController;
 use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
@@ -66,6 +67,7 @@ Route::prefix('2fa')->group(function () {
 });
 
 Route::post('/cadastro/cervejaria', [CervejariaOnboardingController::class, 'store'])->name('cadastro.cervejaria');
+Route::post('/leads/capturar', [AdminMarketingController::class, 'capturarLead'])->name('leads.capturar');
 
 Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'download'])
     ->middleware('verificaEmpresa')
@@ -197,6 +199,12 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/financeiro/faturas/{faturaId}/pagar-manual', [AdminFinanceiroController::class, 'registrarPagamentoManual'])->name('admin.financeiro.pagar_manual');
     Route::post('/financeiro/cupons', [AdminFinanceiroController::class, 'salvarCupom'])->name('admin.financeiro.cupons.salvar');
     Route::post('/financeiro/cupons/{id}/toggle', [AdminFinanceiroController::class, 'toggleCupom'])->name('admin.financeiro.cupons.toggle');
+
+    Route::get('/marketing', [AdminMarketingController::class, 'index'])->name('admin.marketing.index');
+    Route::post('/marketing/leads/{id}/status', [AdminMarketingController::class, 'atualizarStatusLead'])->name('admin.marketing.leads.status');
+    Route::post('/marketing/leads/{id}/converter', [AdminMarketingController::class, 'converterLead'])->name('admin.marketing.leads.converter');
+    Route::post('/marketing/campanhas', [AdminMarketingController::class, 'criarCampanha'])->name('admin.marketing.campanhas.criar');
+    Route::post('/marketing/campanhas/{id}/disparar', [AdminMarketingController::class, 'dispararCampanha'])->name('admin.marketing.campanhas.disparar');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');
