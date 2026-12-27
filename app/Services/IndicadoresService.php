@@ -6,6 +6,7 @@ use App\Models\Barril;
 use App\Models\Chopeira;
 use App\Models\ContaPagar;
 use App\Models\ContaReceber;
+use App\Models\Lote;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
 use App\Models\PedidoRevenda;
@@ -32,6 +33,22 @@ class IndicadoresService
         $chopeirasTotal = Chopeira::count();
         $chopeirasFora = Chopeira::where('status', 'no_cliente')->count();
 
+        $barrisPorStatus = [
+            'vazio' => Barril::where('status', 'vazio')->count(),
+            'cheio' => Barril::where('status', 'cheio')->count(),
+            'reservado' => Barril::where('status', 'reservado')->count(),
+            'no_cliente' => $barrisFora,
+            'a_higienizar' => Barril::where('status', 'a_higienizar')->count(),
+        ];
+
+        $lotesVencendo = Lote::where('status', 'ativo')
+            ->whereDate('data_validade', '<=', now()->addDays(7)->toDateString())
+            ->count();
+
+        $barrisParados = Barril::where('status', 'no_cliente')
+            ->where('enviado_em', '<=', now()->subDays(5))
+            ->count();
+
         return [
             'receita_eventos' => $receitaEventos,
             'receita_revenda' => $receitaRevenda,
@@ -45,6 +62,9 @@ class IndicadoresService
             'barris_fora' => $barrisFora,
             'chopeiras_total' => $chopeirasTotal,
             'chopeiras_fora' => $chopeirasFora,
+            'barris_por_status' => $barrisPorStatus,
+            'lotes_vencendo' => $lotesVencendo,
+            'barris_parados' => $barrisParados,
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Assinatura;
 use App\Models\Barril;
 use App\Models\Chopeira;
 use App\Models\Cliente;
@@ -55,6 +56,9 @@ class PainelController extends Controller
             'planos' => Plano::orderBy('valor')->get(),
             'gateways' => GatewayConfig::all(),
             'q' => $q,
+            'mrr' => (float) Assinatura::where('status', 'ativa')->sum('valor_cobrado'),
+            'ativas' => Empresa::where('status', 1)->count(),
+            'bloqueadas' => Empresa::where('status', 0)->count(),
         ]);
     }
 

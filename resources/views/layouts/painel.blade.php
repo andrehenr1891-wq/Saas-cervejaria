@@ -5,52 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('saas.nome_produto'))</title>
     <style>
+        :root { --primary: #b45309; --primary-dark: #92400e; --bg: #f1f5f9; --dark: #0f172a; --card: #ffffff; --border: #e2e8f0; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-        aside { width: 250px; background: #0f172a; color: #e2e8f0; padding: 1.25rem 1rem; flex-shrink: 0; display: flex; flex-direction: column; gap: .3rem; }
-        aside h2 { font-size: 1.05rem; margin: 0 0 1rem; color: #fbbf24; }
-        aside a { color: #cbd5e1; text-decoration: none; padding: .5rem .75rem; border-radius: 6px; font-size: .9rem; display: block; }
-        aside a:hover, aside a.active { background: #1e293b; color: #fff; }
-        .sep { border-top: 1px solid #334155; margin: .55rem 0; font-size: .72rem; text-transform: uppercase; color: #94a3b8; padding-top: .55rem; }
-        main { flex: 1; padding: 1.5rem; max-width: 1240px; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; background: #fff; padding: .85rem 1.25rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
-        .card { background: #fff; padding: 1.25rem; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.06); margin-bottom: 1rem; }
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--dark); display: flex; min-height: 100vh; }
+        aside { width: 260px; background: var(--dark); color: #e2e8f0; padding: 1.25rem 1rem; flex-shrink: 0; display: flex; flex-direction: column; gap: .25rem; }
+        .brand { padding-bottom: 1rem; margin-bottom: .5rem; border-bottom: 1px solid #1e293b; }
+        aside a { color: #cbd5e1; text-decoration: none; padding: .55rem .8rem; border-radius: 8px; font-size: .9rem; display: flex; align-items: center; transition: .15s; }
+        aside a:hover, aside a.active { background: #1e293b; color: #fbbf24; }
+        .sep { border-top: 1px solid #1e293b; margin: .65rem 0 .25rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; padding: .65rem .4rem .2rem; }
+        main { flex: 1; padding: 1.5rem; max-width: 1320px; width: 100%; overflow-x: hidden; }
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; background: var(--card); padding: .9rem 1.25rem; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+        .badge { background: #fef3c7; color: #92400e; padding: .2rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+        .card { background: var(--card); padding: 1.25rem; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.05); margin-bottom: 1rem; overflow-x: auto; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-        table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .9rem; }
-        th, td { padding: .6rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        input, select, textarea { width: 100%; padding: .55rem; margin: .25rem 0 .7rem; border: 1px solid #cbd5e1; border-radius: 6px; }
-        button, .btn { background: #b45309; color: #fff; border: 0; padding: .6rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
-        .ok { background: #dcfce7; color: #166534; padding: .75rem; border-radius: 6px; margin-bottom: 1rem; }
-        @media (max-width: 768px) { body { flex-direction: column; } aside { width: 100%; } }
+        table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .88rem; }
+        th { background: #f8fafc; font-weight: 600; color: #475569; }
+        th, td { padding: .65rem; border-bottom: 1px solid var(--border); text-align: left; }
+        label { font-size: .82rem; font-weight: 600; color: #334155; display: block; }
+        input, select, textarea { width: 100%; padding: .55rem .7rem; margin: .25rem 0 .75rem; border: 1px solid #cbd5e1; border-radius: 7px; font-size: .9rem; }
+        button, .btn { background: var(--primary); color: #fff; border: 0; padding: .55rem 1rem; border-radius: 7px; font-weight: 600; font-size: .88rem; cursor: pointer; text-decoration: none; display: inline-block; }
+        button:hover, .btn:hover { background: var(--primary-dark); }
+        .btn-danger { background: #dc2626; padding: .38rem .7rem; font-size: .8rem; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-secondary { background: #334155; padding: .38rem .7rem; font-size: .8rem; }
+        .ok { background: #dcfce7; color: #166534; padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+        .err { background: #fee2e2; color: #991b1b; padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .mobile-toggle { display: none; background: var(--dark); color: #fff; padding: .75rem 1rem; justify-content: space-between; align-items: center; }
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            .mobile-toggle { display: flex; }
+            aside { width: 100%; display: none; }
+            aside.open { display: flex; }
+        }
     </style>
 </head>
 <body>
-<aside>
-    <h2>{{ config('saas.nome_produto') }}</h2>
-    <a href="/gestao/indicadores">Indicadores</a>
-    <a href="/clientes/painel">Clientes</a>
-    <a href="/produtos/painel">Produtos &amp; Catálogo</a>
-    <a href="/eventos/painel">Chope &amp; Eventos</a>
-    <a href="/producao/painel">Produção Cervejeira</a>
-    <a href="/revendedores/painel">Revendedores</a>
-    <a href="/site/editor">Editor do Site</a>
-    <a href="/dominios/painel">Domínios Próprios</a>
+<div class="mobile-toggle">
+    @include('components.logo')
+    <button type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">Menu</button>
+</div>
+<aside id="sidebar">
+    <div class="brand">@include('components.logo')</div>
+    <a href="/gestao/indicadores" class="{{ request()->is('gestao*') ? 'active' : '' }}">Indicadores &amp; Gráficos</a>
+    <a href="/financeiro/painel" class="{{ request()->is('financeiro*') ? 'active' : '' }}">Financeiro &amp; Caixa</a>
+    <a href="/clientes/painel" class="{{ request()->is('clientes*') ? 'active' : '' }}">Clientes</a>
+    <a href="/produtos/painel" class="{{ request()->is('produtos*') ? 'active' : '' }}">Produtos &amp; Catálogo</a>
+    <a href="/eventos/painel" class="{{ request()->is('eventos*') ? 'active' : '' }}">Chope &amp; Eventos</a>
+    <a href="/producao/painel" class="{{ request()->is('producao*') ? 'active' : '' }}">Produção Cervejeira</a>
+    <a href="/revendedores/painel" class="{{ request()->is('revendedores*') ? 'active' : '' }}">Revendedores</a>
+    <a href="/equipe/painel" class="{{ request()->is('equipe*') ? 'active' : '' }}">Equipe &amp; Perfis</a>
+    <a href="/site/editor" class="{{ request()->is('site*') ? 'active' : '' }}">Editor do Site</a>
+    <a href="/dominios/painel" class="{{ request()->is('dominios*') ? 'active' : '' }}">Domínios Próprios</a>
     @if(!empty(session('user_logged')['super']))
         <div class="sep">Plataforma (Super Admin)</div>
-        <a href="/admin">Cervejarias, Planos &amp; Gateways</a>
+        <a href="/admin" class="{{ request()->is('admin*') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
     @endif
     <div class="sep">Conta</div>
     <a href="/login/logoff">Sair</a>
 </aside>
 <main>
     <div class="topbar">
-        <strong>@yield('title', 'Painel')</strong>
-        <span>Usuário: <strong>{{ session('user_logged')['nome'] ?? '' }}</strong>
-            @if(!empty(session('user_logged')['super'])) (Super Admin) @endif
-        </span>
+        <strong style="font-size:1.1rem;">@yield('title', 'Painel')</strong>
+        <div style="display:flex;align-items:center;gap:.5rem;">
+            <span>{{ session('user_logged')['nome'] ?? '' }}</span>
+            @if(!empty(session('user_logged')['super']))
+                <span class="badge">Super Admin</span>
+            @endif
+        </div>
     </div>
     @if(session('flash_sucesso'))
         <div class="ok">{{ session('flash_sucesso') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="err">{{ $errors->first() }}</div>
     @endif
     @yield('content')
 </main>

@@ -6,6 +6,7 @@ use App\Http\Controllers\CaddyAskController;
 use App\Http\Controllers\CervejariaOnboardingController;
 use App\Http\Controllers\DominioController;
 use App\Http\Controllers\EventoChopeController;
+use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\GestaoController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PortalRevendedorController;
@@ -104,6 +105,14 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
 
 Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
+});
+
+Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
+    Route::get('/painel', [FinanceiroController::class, 'index'])->name('financeiro.painel');
+    Route::post('/receber', [FinanceiroController::class, 'criarReceber'])->name('financeiro.receber.criar');
+    Route::post('/receber/{id}/baixar', [FinanceiroController::class, 'baixarReceber'])->name('financeiro.receber.baixar');
+    Route::post('/pagar', [FinanceiroController::class, 'criarPagar'])->name('financeiro.pagar.criar');
+    Route::post('/pagar/{id}/baixar', [FinanceiroController::class, 'baixarPagar'])->name('financeiro.pagar.baixar');
 });
 
 Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {

@@ -2,6 +2,20 @@
 @section('title', 'Plataforma — Super Admin')
 @section('content')
 <div class="grid">
+    <div class="card"><div>MRR (Assinaturas Ativas)</div><h2 style="color:#15803d;">R$ {{ number_format($mrr ?? 0, 2, ',', '.') }}</h2></div>
+    <div class="card"><div>Cervejarias Ativas</div><h2 style="color:#b45309;">{{ $ativas ?? 0 }}</h2></div>
+    <div class="card"><div>Cervejarias Bloqueadas</div><h2 style="color:#dc2626;">{{ $bloqueadas ?? 0 }}</h2></div>
+    <div class="card"><canvas id="chartAdmin" height="110"></canvas></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('chartAdmin'), {
+    type: 'doughnut',
+    data: { labels: ['Ativas', 'Bloqueadas'], datasets: [{ data: [{{ $ativas ?? 0 }}, {{ $bloqueadas ?? 0 }}], backgroundColor: ['#16a34a', '#dc2626'] }] },
+    options: { responsive: true }
+});
+</script>
+<div class="grid">
     <div class="card">
         <h3>Cadastrar Nova Cervejaria (Fluxo Completo)</h3>
         <form method="POST" action="/admin/cervejarias">
