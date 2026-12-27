@@ -99,9 +99,15 @@ class AuthController extends Controller
             'senha' => ['required', 'string'],
         ]);
 
-        $usr = Usuario::withoutGlobalScope(TenantScope::class)
-            ->where('login', trim($dados['login']))
-            ->first();
+        try {
+            $usr = Usuario::withoutGlobalScope(TenantScope::class)
+                ->where('login', trim($dados['login']))
+                ->first();
+        } catch (\Throwable $e) {
+            return back()->withErrors([
+                'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
+            ]);
+        }
 
         if (!$usr || !$usr->ativo || !PasswordService::verify($dados['senha'], $usr->senha)) {
             AuditService::registrar('login_falha', $usr?->id, $usr?->empresa_id, 'usuarios', $usr?->id, ['login' => $dados['login']]);
