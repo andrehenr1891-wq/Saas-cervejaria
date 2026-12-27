@@ -7,10 +7,12 @@ use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
 use App\Http\Controllers\CervejariaOnboardingController;
+use App\Http\Controllers\ClienteCrmController;
 use App\Http\Controllers\DominioController;
 use App\Http\Controllers\EventoChopeController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\GestaoController;
+use App\Http\Controllers\InsumoController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PerfilController;
@@ -109,6 +111,7 @@ Route::post('/proposta/{token}/avaliar', [PropostaPublicaController::class, 'ava
 Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
     Route::get('/painel', [PainelController::class, 'eventos'])->name('eventos.painel');
     Route::get('/entregas', [EventoChopeController::class, 'entregas'])->name('eventos.entregas');
+    Route::get('/agenda', [EventoChopeController::class, 'agenda'])->name('eventos.agenda');
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
     Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
     Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');
@@ -135,6 +138,9 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
     Route::post('/ordens/{opId}/etapa', [ProducaoController::class, 'registrarEtapa'])->name('producao.ordens.etapa');
     Route::post('/ordens/{opId}/concluir', [ProducaoController::class, 'concluirEnvase'])->name('producao.ordens.concluir');
     Route::get('/rastreio/{loteFornecedor}', [ProducaoController::class, 'rastrear'])->name('producao.rastreio');
+    Route::get('/insumos', [InsumoController::class, 'index'])->name('producao.insumos.index');
+    Route::post('/insumos', [InsumoController::class, 'store'])->name('producao.insumos.store');
+    Route::post('/insumos/{insumoId}/movimentar', [InsumoController::class, 'movimentar'])->name('producao.insumos.movimentar');
 });
 
 Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
@@ -154,6 +160,7 @@ Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financ
 
 Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'clientes'])->name('clientes.painel');
+    Route::get('/crm', [ClienteCrmController::class, 'index'])->name('clientes.crm');
     Route::post('/painel', [PainelController::class, 'criarCliente'])->name('clientes.criar');
     Route::delete('/painel/{id}', [PainelController::class, 'excluirCliente'])->name('clientes.excluir');
 });

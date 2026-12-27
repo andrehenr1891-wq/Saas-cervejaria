@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barril;
 use App\Models\Chopeira;
 use App\Models\Lote;
+use App\Models\ManutencaoChopeira;
 use App\Models\PedidoEvento;
 use App\Services\EventoChopeService;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -164,5 +165,49 @@ class EventoChopeController extends Controller
             ->get();
 
         return view('eventos.entregas', compact('pedidos'));
+    }
+
+    public function agenda()
+    {
+        $itens = collect();
+
+        foreach (PedidoEvento::whereNotIn('status', ['cancelado', 'finalizado'])->orderBy('data_evento')->get() as $p) {
+            $itens->push([
+                'data' => $p->data_evento->toDateString(),
+                'tipo' => 'Evento',
+                'descricao' => "{$p->codigo_publico} — {$p->cliente_nome} ({$p->litros_solicitados}L)",
+                'detalhe' => ucfirst($p->status),
+            ]);
+            if ($p->data_retirada_prevista) {
+                $itens->push([
+                    'data' => $p->data_retirada_prevista->toDateString(),
+                    'tipo' => 'Retirada',
+                    'descricao' => "Recolhimento {$p->codigo_publico} — {$p->cliente_nome}",
+                    'detalhe' => 'Previsto',
+                ]);
+            }
+        }
+
+        foreach (Lote::whereNotNull('data_validade')->where('litros_disponiveis', '>', 0)->get() as $l) {
+            $itens->push([
+                'data' => $l->data_validade->toDateString(),
+                'tipo' => 'Validade Lote',
+                'descricao' => "Lote {$l->codigo} ({$l->litros_disponiveis}L disponíveis)",
+                'detalhe' => $l->data_validade->isPast() ? 'Vencido' : 'Ativo',
+            ]);
+        }
+
+        foreach (ManutencaoChopeira::whereNotNull('proxima_manutencao')->get() as $m) {
+            $itens->push([
+                'data' => $m->proxima_manutencao->toDateString(),
+                'tipo' => 'Manutenção Chopeira',
+                'descricao' => "Chopeira #{$m->chopeira_id} — {$m->descricao}",
+                'detalhe' => ucfirst($m->tipo),
+            ]);
+        }
+
+        $itens = $itens->sortBy('data')->values();
+
+        return view('eventos.agenda', compact('itens'));
     }
 }

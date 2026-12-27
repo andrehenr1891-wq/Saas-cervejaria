@@ -28,7 +28,9 @@
         <div class="ok">{{ session('flash_sucesso') }}</div>
     @endif
 
-    <form method="POST" action="/eventos/qr/{{ $ativo->codigo }}">
+    <div id="offline-msg" style="display:none;background:#fef3c7;color:#92400e;padding:.75rem;border-radius:6px;margin-bottom:.75rem;"></div>
+
+    <form id="qr-form" method="POST" action="/eventos/qr/{{ $ativo->codigo }}">
         @csrf
         <label>Ação</label>
         <select name="acao" required>
@@ -83,6 +85,38 @@ async function iniciarScanner() {
         status.textContent = 'Permissão de câmera negada ou indisponível.';
     }
 }
+
+const OFFLINE_KEY = 'brewflow_qr_offline_queue';
+document.getElementById('qr-form')?.addEventListener('submit', function (e) {
+    if (!navigator.onLine) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const fila = JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]');
+        fila.push({ url: this.action, data: Object.fromEntries(fd.entries()), ts: Date.now() });
+        localStorage.setItem(OFFLINE_KEY, JSON.stringify(fila));
+        const box = document.getElementById('offline-msg');
+        box.style.display = 'block';
+        box.textContent = `Sem internet: movimentação salva na fila offline (${fila.length} pendente(s)) e será enviada automaticamente ao reconectar.`;
+    }
+});
+
+async function sincronizarFilaOffline() {
+    const fila = JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]');
+    if (!fila.length || !navigator.onLine) return;
+    const restantes = [];
+    for (const item of fila) {
+        try {
+            const body = new URLSearchParams(item.data);
+            const resp = await fetch(item.url, { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!resp.ok) restantes.push(item);
+        } catch (err) {
+            restantes.push(item);
+        }
+    }
+    localStorage.setItem(OFFLINE_KEY, JSON.stringify(restantes));
+}
+window.addEventListener('online', sincronizarFilaOffline);
+sincronizarFilaOffline();
 </script>
 </body>
 </html>

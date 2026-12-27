@@ -52,11 +52,14 @@
     <div class="brand">@include('components.logo')</div>
     <a href="/gestao/indicadores" class="{{ request()->is('gestao*') ? 'active' : '' }}">Indicadores &amp; Gráficos</a>
     <a href="/financeiro/painel" class="{{ request()->is('financeiro*') ? 'active' : '' }}">Financeiro &amp; Caixa</a>
-    <a href="/clientes/painel" class="{{ request()->is('clientes*') ? 'active' : '' }}">Clientes</a>
+    <a href="/clientes/painel" class="{{ request()->is('clientes/painel*') ? 'active' : '' }}">Clientes</a>
+    <a href="/clientes/crm" class="{{ request()->is('clientes/crm*') ? 'active' : '' }}">CRM &amp; Recompra</a>
     <a href="/produtos/painel" class="{{ request()->is('produtos*') ? 'active' : '' }}">Produtos &amp; Catálogo</a>
     <a href="/eventos/painel" class="{{ request()->is('eventos/painel*') ? 'active' : '' }}">Chope &amp; Eventos</a>
+    <a href="/eventos/agenda" class="{{ request()->is('eventos/agenda*') ? 'active' : '' }}">Agenda Unificada</a>
     <a href="/eventos/entregas" class="{{ request()->is('eventos/entregas*') ? 'active' : '' }}">Rota de Entregas</a>
-    <a href="/producao/painel" class="{{ request()->is('producao*') ? 'active' : '' }}">Produção Cervejeira</a>
+    <a href="/producao/painel" class="{{ request()->is('producao/painel*') ? 'active' : '' }}">Produção Cervejeira</a>
+    <a href="/producao/insumos" class="{{ request()->is('producao/insumos*') ? 'active' : '' }}">Estoque de Insumos</a>
     <a href="/revendedores/painel" class="{{ request()->is('revendedores*') ? 'active' : '' }}">Revendedores</a>
     <a href="/equipe/painel" class="{{ request()->is('equipe*') ? 'active' : '' }}">Equipe &amp; Perfis</a>
     <a href="/site/editor" class="{{ request()->is('site/editor*') ? 'active' : '' }}">Editor do Site</a>
