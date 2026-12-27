@@ -13,13 +13,22 @@ use App\Models\PedidoRevenda;
 
 class IndicadoresService
 {
-    public function resumoTenant(): array
+    public function resumoTenant(string $periodo = '30d'): array
     {
+        $desde = match ($periodo) {
+            '7d' => now()->subDays(7),
+            '12m' => now()->subMonths(12),
+            default => now()->subDays(30),
+        };
+
         $receitaEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
+            ->where('created_at', '>=', $desde)
             ->sum('valor_total');
         $custoEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
+            ->where('created_at', '>=', $desde)
             ->sum('custo_estimado');
         $receitaRevenda = (float) PedidoRevenda::whereIn('status', ['aprovado', 'faturado', 'entregue'])
+            ->where('created_at', '>=', $desde)
             ->sum('valor_total');
 
         $contasReceberAbertas = (float) ContaReceber::where('status', 0)->sum('valor_integral');

@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#b45309">
+    <link rel="manifest" href="/manifest.json">
     <title>@yield('title', config('saas.nome_produto'))</title>
     <style>
         :root { --primary: #b45309; --primary-dark: #92400e; --bg: #f1f5f9; --dark: #0f172a; --card: #ffffff; --border: #e2e8f0; }
@@ -81,5 +83,6 @@
     @endif
     @yield('content')
 </main>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }</script>
 </body>
 </html>

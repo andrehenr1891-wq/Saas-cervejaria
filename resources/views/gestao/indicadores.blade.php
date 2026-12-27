@@ -1,6 +1,15 @@
 @extends('layouts.painel')
 @section('title', 'Indicadores & Gráficos da Cervejaria')
 @section('content')
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+    <strong>Período de Análise:</strong>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+        <a href="/gestao/indicadores?periodo=7d" class="btn {{ ($periodo ?? '30d') === '7d' ? '' : 'btn-secondary' }}">7 dias</a>
+        <a href="/gestao/indicadores?periodo=30d" class="btn {{ ($periodo ?? '30d') === '30d' ? '' : 'btn-secondary' }}">30 dias</a>
+        <a href="/gestao/indicadores?periodo=12m" class="btn {{ ($periodo ?? '30d') === '12m' ? '' : 'btn-secondary' }}">12 meses</a>
+        <a href="/financeiro/exportar/pdf?periodo={{ $periodo ?? '30d' }}" target="_blank" class="btn-secondary btn">DRE PDF</a>
+    </div>
+</div>
 @if($indicadores['lotes_vencendo'] > 0 || $indicadores['barris_parados'] > 0)
 <div class="card" style="border-left:4px solid #dc2626;background:#fef2f2;">
     <strong>Alertas Operacionais:</strong>

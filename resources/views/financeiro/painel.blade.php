@@ -1,11 +1,51 @@
 @extends('layouts.painel')
-@section('title', 'Financeiro & Fluxo de Caixa')
+@section('title', 'Financeiro, DRE & Conciliação')
 @section('content')
+@if(($aVencer ?? 0) > 0)
+<div class="card" style="border-left:4px solid #d97706;background:#fffbeb;">
+    <strong>Alerta Financeiro:</strong> {{ $aVencer }} conta(s) a pagar vencem nos próximos 7 dias.
+</div>
+@endif
+
 <div class="grid">
     <div class="card"><div>Saldo Realizado</div><h2 style="color:#15803d;">R$ {{ number_format($saldoRealizado, 2, ',', '.') }}</h2></div>
     <div class="card"><div>Saldo Previsto</div><h2 style="color:#b45309;">R$ {{ number_format($saldoPrevisto, 2, ',', '.') }}</h2></div>
     <div class="card"><div>A Receber (Aberto)</div><h2 style="color:#0369a1;">R$ {{ number_format($totalReceberAberto, 2, ',', '.') }}</h2></div>
     <div class="card"><div>A Pagar (Aberto)</div><h2 style="color:#b91c1c;">R$ {{ number_format($totalPagarAberto, 2, ',', '.') }}</h2></div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+            <h3 style="margin:0;">DRE Gerencial ({{ $periodo }})</h3>
+            <div style="display:flex;gap:.35rem;">
+                <a class="btn-secondary btn" href="/financeiro/exportar/csv?periodo={{ $periodo }}">Exportar CSV</a>
+                <a class="btn" href="/financeiro/exportar/pdf?periodo={{ $periodo }}" target="_blank">Exportar PDF</a>
+            </div>
+        </div>
+        <table>
+            <tbody>
+                <tr><td>Receita de Eventos</td><td>R$ {{ number_format($dre['receita_eventos'], 2, ',', '.') }}</td></tr>
+                <tr><td>Receita de Revenda</td><td>R$ {{ number_format($dre['receita_revenda'], 2, ',', '.') }}</td></tr>
+                <tr><td>Outras Receitas</td><td>R$ {{ number_format($dre['outras_receitas'], 2, ',', '.') }}</td></tr>
+                <tr><td>(-) Custos de Produção</td><td>R$ {{ number_format($dre['custo_producao'], 2, ',', '.') }}</td></tr>
+                <tr><td>(-) Despesas Pagas</td><td>R$ {{ number_format($dre['despesas'], 2, ',', '.') }}</td></tr>
+                <tr><td>(-) Comissões &amp; Manutenções</td><td>R$ {{ number_format($dre['comissoes'] + $dre['manutencoes'], 2, ',', '.') }}</td></tr>
+                <tr><th>Resultado Líquido</th><th>R$ {{ number_format($dre['resultado_liquido'], 2, ',', '.') }}</th></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Conciliação Bancária (CSV / OFX)</h3>
+        <form method="POST" action="/financeiro/conciliar" enctype="multipart/form-data">
+            @csrf
+            <label>Arquivo de Extrato (.csv ou .ofx)</label>
+            <input type="file" name="extrato" accept=".csv,.txt,.ofx" required>
+            <button type="submit">Importar e Conciliar</button>
+        </form>
+        <p style="font-size:.8rem;color:#64748b;">Formato CSV: <code>data;descricao;valor</code> (positivo = receita, negativo = despesa).</p>
+    </div>
 </div>
 
 <div class="grid">

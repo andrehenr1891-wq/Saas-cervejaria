@@ -113,6 +113,9 @@ Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financ
     Route::post('/receber/{id}/baixar', [FinanceiroController::class, 'baixarReceber'])->name('financeiro.receber.baixar');
     Route::post('/pagar', [FinanceiroController::class, 'criarPagar'])->name('financeiro.pagar.criar');
     Route::post('/pagar/{id}/baixar', [FinanceiroController::class, 'baixarPagar'])->name('financeiro.pagar.baixar');
+    Route::post('/conciliar', [FinanceiroController::class, 'conciliar'])->name('financeiro.conciliar');
+    Route::get('/exportar/csv', [FinanceiroController::class, 'exportarCsv'])->name('financeiro.exportar.csv');
+    Route::get('/exportar/pdf', [FinanceiroController::class, 'exportarPdf'])->name('financeiro.exportar.pdf');
 });
 
 Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {

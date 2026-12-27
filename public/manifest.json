@@ -1,0 +1,9 @@
+{
+  "name": "BrewFlow SaaS",
+  "short_name": "BrewFlow",
+  "start_url": "/gestao/indicadores",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#b45309",
+  "icons": []
+}
