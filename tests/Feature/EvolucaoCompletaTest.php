@@ -26,7 +26,7 @@ class EvolucaoCompletaTest extends TestCase
     {
         $a = app(CervejariaOnboardingService::class)->registrar([
             'razao_social' => 'Brew DRE', 'cpf_cnpj' => '12345678000199',
-            'email' => 'dre@t.com', 'cidade_id' => 1, 'dono_nome' => 'DRE', 'dono_login' => 'dre_u', 'dono_senha' => 'Senh@1234',
+            'email' => 'dre@t.com', 'cidade_id' => 1, 'dono_nome' => 'DRE', 'dono_login' => 'dre_u', 'dono_senha' => 'Senh@1234', 'plano_slug' => 'completo',
         ]);
         $sess = ['id' => $a['usuarioDono']->id, 'empresa' => $a['empresa']->id, 'super' => 0, 'adm' => 1];
 
@@ -77,7 +77,7 @@ class EvolucaoCompletaTest extends TestCase
         $onboarding = app(CervejariaOnboardingService::class);
         $a = $onboarding->registrar([
             'razao_social' => 'Brew API A', 'cpf_cnpj' => '33333333000100',
-            'email' => 'aa@t.com', 'cidade_id' => 1, 'dono_nome' => 'A', 'dono_login' => 'api_a', 'dono_senha' => 'Senh@1234',
+            'email' => 'aa@t.com', 'cidade_id' => 1, 'dono_nome' => 'A', 'dono_login' => 'api_a', 'dono_senha' => 'Senh@1234', 'plano_slug' => 'completo',
         ]);
         $b = $onboarding->registrar([
             'razao_social' => 'Brew API B', 'cpf_cnpj' => '44444444000100',

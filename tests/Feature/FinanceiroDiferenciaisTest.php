@@ -21,7 +21,7 @@ class FinanceiroDiferenciaisTest extends TestCase
         $onboarding = app(CervejariaOnboardingService::class);
         $a = $onboarding->registrar([
             'razao_social' => 'Brew Fin A', 'cpf_cnpj' => '55555555000155',
-            'email' => 'fa@t.com', 'cidade_id' => 1, 'dono_nome' => 'A', 'dono_login' => 'fin_a', 'dono_senha' => 'Senh@1234',
+            'email' => 'fa@t.com', 'cidade_id' => 1, 'dono_nome' => 'A', 'dono_login' => 'fin_a', 'dono_senha' => 'Senh@1234', 'plano_slug' => 'completo',
         ]);
         $b = $onboarding->registrar([
             'razao_social' => 'Brew Fin B', 'cpf_cnpj' => '66666666000166',
