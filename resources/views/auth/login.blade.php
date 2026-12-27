@@ -18,7 +18,7 @@
     @if($errors->any())
         <div class="err">{{ $errors->first() }}</div>
     @endif
-    <form method="POST" action="{{ url('/login/request') }}">
+    <form method="POST" action="/login/request">
         @csrf
         <label>Usuário</label>
         <input type="text" name="login" required autofocus>

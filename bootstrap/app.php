@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RelativeLocalRedirect;
 use App\Http\Middleware\ResolveTenantByHost;
 use App\Http\Middleware\VerificaEmpresa;
 use App\Http\Middleware\VerificaFiscalValidado;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->web(append: [
+            RelativeLocalRedirect::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/billing/*',
         ]);

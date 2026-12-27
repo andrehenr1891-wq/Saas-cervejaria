@@ -20,7 +20,7 @@
         @if ($errors->any())
             <div class="error">{{ $errors->first() }}</div>
         @endif
-        <form method="POST" action="{{ url('/2fa/verificar') }}">
+        <form method="POST" action="/2fa/verificar">
             @csrf
             <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="000000">
             <button type="submit">Verificar</button>
