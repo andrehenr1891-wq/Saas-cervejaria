@@ -10,10 +10,12 @@ class PaymentGatewayManager
 
     public function driver(string $provedor): BillingGatewayInterface
     {
-        if (!in_array($provedor, self::PROVEDORES, true)) {
-            throw new InvalidArgumentException("Provedor '{$provedor}' não suportado.");
-        }
-
-        return new GenericBillingGateway($provedor);
+        return match ($provedor) {
+            'asaas' => new AsaasGateway(),
+            'mercadopago' => new MercadoPagoGateway(),
+            'stripe' => new StripeGateway(),
+            'pagarme' => new PagarMeGateway(),
+            default => throw new InvalidArgumentException("Provedor '{$provedor}' não suportado."),
+        };
     }
 }
