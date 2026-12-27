@@ -9,5 +9,9 @@ class Produto extends Model
 {
     use BelongsToTenant;
     protected $table = 'produtos';
-    protected $fillable = ['empresa_id', 'nome', 'descricao', 'valor_venda', 'inativo'];
+    protected $fillable = [
+        'empresa_id', 'nome', 'descricao', 'valor_venda', 'inativo',
+        'imagem_path', 'estilo', 'abv', 'ibu', 'harmonizacao', 'destaque',
+    ];
+    protected $casts = ['destaque' => 'boolean', 'abv' => 'float'];
 }
