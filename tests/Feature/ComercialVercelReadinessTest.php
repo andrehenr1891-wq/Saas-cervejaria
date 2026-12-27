@@ -43,4 +43,10 @@ class ComercialVercelReadinessTest extends TestCase
         $existsOther = app(TenantContext::class)->runAs(88, fn () => TenantStorage::exists($relative));
         $this->assertFalse($existsOther);
     }
+
+    public function test_saas_deploy_check_command_succeeds(): void
+    {
+        $this->artisan('saas:deploy-check', ['--migrate' => true])
+            ->assertExitCode(0);
+    }
 }

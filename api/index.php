@@ -26,4 +26,14 @@ foreach ([
     $_SERVER[$key] = $val;
 }
 
+// Se uma integração Postgres/Neon/Supabase da Vercel injetar POSTGRES_URL/DATABASE_URL sem DB_HOST manual:
+$pgUrl = getenv('POSTGRES_URL') ?: getenv('DATABASE_URL');
+if (!getenv('DB_HOST') && $pgUrl && str_starts_with($pgUrl, 'postgres')) {
+    foreach (['DB_CONNECTION' => 'pgsql', 'DB_URL' => $pgUrl] as $k => $v) {
+        putenv("{$k}={$v}");
+        $_ENV[$k] = $v;
+        $_SERVER[$k] = $v;
+    }
+}
+
 require __DIR__ . '/../public/index.php';
