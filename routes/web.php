@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminBillingController;
+use App\Http\Controllers\AdminFinanceiroController;
 use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
@@ -188,6 +189,14 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
     Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
     Route::post('/assinaturas', [AdminBillingController::class, 'contratarAssinatura'])->name('admin.assinaturas.contratar');
+
+    Route::get('/financeiro', [AdminFinanceiroController::class, 'index'])->name('admin.financeiro.index');
+    Route::post('/financeiro/assinaturas/{assinaturaId}/carencia', [AdminFinanceiroController::class, 'concederCarencia'])->name('admin.financeiro.carencia');
+    Route::post('/financeiro/assinaturas/{assinaturaId}/status', [AdminFinanceiroController::class, 'alterarStatusAssinatura'])->name('admin.financeiro.status');
+    Route::post('/financeiro/assinaturas/{assinaturaId}/reprocessar', [AdminFinanceiroController::class, 'reprocessarCobranca'])->name('admin.financeiro.reprocessar');
+    Route::post('/financeiro/faturas/{faturaId}/pagar-manual', [AdminFinanceiroController::class, 'registrarPagamentoManual'])->name('admin.financeiro.pagar_manual');
+    Route::post('/financeiro/cupons', [AdminFinanceiroController::class, 'salvarCupom'])->name('admin.financeiro.cupons.salvar');
+    Route::post('/financeiro/cupons/{id}/toggle', [AdminFinanceiroController::class, 'toggleCupom'])->name('admin.financeiro.cupons.toggle');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

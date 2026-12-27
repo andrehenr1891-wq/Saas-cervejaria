@@ -64,7 +64,8 @@
     <a href="/dominios/painel" class="{{ request()->is('dominios*') ? 'active' : '' }}">Domínios Próprios</a>
     @if(!empty(session('user_logged')['super']))
         <div class="sep">Plataforma (Super Admin)</div>
-        <a href="/admin" class="{{ request()->is('admin*') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
+        <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
+        <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
     @endif
     <div class="sep">Conta</div>
     <a href="/perfil" class="{{ request()->is('perfil*') ? 'active' : '' }}">Minha Conta &amp; 2FA</a>
