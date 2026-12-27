@@ -36,7 +36,7 @@ class CaddyAskController extends Controller
             return response('Not Found', 404);
         }
 
-        $empresaAtiva = Empresa::where('id', $dominio->empresa_id)->where('status', 1)->exists();
+        $empresaAtiva = Empresa::where('id', $dominio->empresa_id)->where('status', true)->exists();
         if (!$empresaAtiva) {
             return response('Inactive', 404);
         }

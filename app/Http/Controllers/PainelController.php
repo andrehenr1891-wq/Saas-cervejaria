@@ -79,8 +79,8 @@ class PainelController extends Controller
             'auditQ' => $auditQ,
             'auditLogs' => $auditLogs,
             'mrr' => (float) Assinatura::where('status', 'ativa')->sum('valor_cobrado'),
-            'ativas' => Empresa::clientes()->where('status', 1)->count(),
-            'bloqueadas' => Empresa::clientes()->where('status', 0)->count(),
+            'ativas' => Empresa::clientes()->where('status', true)->count(),
+            'bloqueadas' => Empresa::clientes()->where('status', false)->count(),
             'inadimplentes' => $inadimplentes,
             'churn' => $churn,
         ]);
@@ -156,6 +156,30 @@ class PainelController extends Controller
 
         AuditService::registrar('cervejaria_excluida', get_id_user(), null, 'empresas', $id);
         return back()->with('flash_sucesso', 'Cervejaria excluída com sucesso.');
+    }
+
+    public function adminEditarCervejaria(Request $request, int $id)
+    {
+        $this->assertSuper();
+        $empresa = Empresa::findOrFail($id);
+
+        $dados = $request->validate([
+            'nome_fantasia' => ['required', 'string', 'max:150'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'telefone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $empresa->nome_fantasia = $dados['nome_fantasia'];
+        $empresa->nome = $dados['nome_fantasia'];
+        if (!empty($dados['email'])) {
+            $empresa->email = $dados['email'];
+        }
+        if (array_key_exists('telefone', $dados)) {
+            $empresa->telefone = $dados['telefone'];
+        }
+        $empresa->save();
+
+        return back()->with('flash_sucesso', 'Dados da cervejaria atualizados.');
     }
 
     public function adminToggleStatusCervejaria(int $id)

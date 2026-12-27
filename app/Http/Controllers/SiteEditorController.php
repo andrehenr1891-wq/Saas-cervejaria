@@ -31,7 +31,7 @@ class SiteEditorController extends Controller
             'galerias' => SiteGaleria::orderBy('ordem')->orderBy('id')->get(),
             'pontosVenda' => SitePontoVenda::orderBy('id')->get(),
             'depoimentos' => SiteDepoimento::orderBy('id')->get(),
-            'produtos' => Produto::where('inativo', 0)->orderByDesc('destaque')->orderBy('nome')->get(),
+            'produtos' => Produto::where('inativo', false)->orderByDesc('destaque')->orderBy('nome')->get(),
         ]);
     }
 

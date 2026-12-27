@@ -21,7 +21,7 @@ class AdminBillingController extends Controller
         }
     }
 
-    public function salvarGateway(Request $request): JsonResponse
+    public function salvarGateway(Request $request)
     {
         $this->assertSuperAdmin();
 
@@ -47,7 +47,7 @@ class AdminBillingController extends Controller
         return response()->json(['provedor' => $config->provedor, 'ambiente' => $config->ambiente, 'ativo' => $config->ativo]);
     }
 
-    public function salvarPlano(Request $request): JsonResponse
+    public function salvarPlano(Request $request)
     {
         $this->assertSuperAdmin();
 
@@ -69,14 +69,14 @@ class AdminBillingController extends Controller
             'maximo_mdfe' => 0,
             'maximo_evento' => -1,
             'maximo_usuario' => -1,
-            'delivery' => 0,
+            'delivery' => false,
             'perfil_id' => 1,
             'descricao' => $dados['descricao'] ?? $dados['nome'],
             'img' => '',
-            'visivel' => $dados['visivel'] ?? 1,
+            'visivel' => (bool) ($dados['visivel'] ?? true),
             'maximo_usuario_simultaneo' => -1,
             'armazenamento' => 5000,
-            'api_sieg' => 0,
+            'api_sieg' => false,
         ], $dados));
 
         if (!$request->wantsJson()) {
@@ -84,6 +84,66 @@ class AdminBillingController extends Controller
         }
 
         return response()->json($plano, 201);
+    }
+
+    public function editarPlano(Request $request, int $id)
+    {
+        $this->assertSuperAdmin();
+
+        $plano = Plano::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:100'],
+            'valor' => ['required', 'numeric', 'min:0'],
+            'intervalo_dias' => ['required', 'integer', 'min:1'],
+            'descricao' => ['nullable', 'string'],
+        ]);
+
+        $plano->update([
+            'nome' => $dados['nome'],
+            'valor' => $dados['valor'],
+            'intervalo_dias' => $dados['intervalo_dias'],
+            'descricao' => $dados['descricao'] ?? $plano->descricao,
+        ]);
+
+        AuditService::registrar('plano_atualizado', get_id_user(), null, 'planos', $plano->id);
+
+        return back()->with('flash_sucesso', 'Plano atualizado com sucesso.');
+    }
+
+    public function togglePlano(int $id)
+    {
+        $this->assertSuperAdmin();
+
+        $plano = Plano::findOrFail($id);
+        $plano->visivel = !$plano->visivel;
+        $plano->save();
+
+        return back()->with('flash_sucesso', 'Visibilidade do plano atualizada.');
+    }
+
+    public function excluirPlano(int $id)
+    {
+        $this->assertSuperAdmin();
+
+        $plano = Plano::findOrFail($id);
+        if (\App\Models\Assinatura::where('plano_id', $plano->id)->where('status', 'ativa')->exists()) {
+            return back()->withErrors(['plano' => 'Não é possível excluir um plano com assinaturas ativas.']);
+        }
+        $plano->delete();
+
+        AuditService::registrar('plano_excluido', get_id_user(), null, 'planos', $id);
+
+        return back()->with('flash_sucesso', 'Plano excluído.');
+    }
+
+    public function excluirGateway(int $id)
+    {
+        $this->assertSuperAdmin();
+
+        GatewayConfig::findOrFail($id)->delete();
+        AuditService::registrar('gateway_excluido', get_id_user(), null, 'gateway_configs', $id);
+
+        return back()->with('flash_sucesso', 'Gateway removido.');
     }
 
     public function contratarAssinatura(Request $request, AssinaturaService $service): JsonResponse

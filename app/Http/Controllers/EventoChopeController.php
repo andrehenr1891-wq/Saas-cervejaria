@@ -23,7 +23,7 @@ class EventoChopeController extends Controller
     {
     }
 
-    public function criarPedido(Request $request): JsonResponse
+    public function criarPedido(Request $request)
     {
         $dados = $request->validate([
             'cliente_nome' => ['required', 'string', 'max:150'],
@@ -51,7 +51,7 @@ class EventoChopeController extends Controller
         return response()->json($pedido, 201);
     }
 
-    public function encherBarril(Request $request, int $barrilId): JsonResponse
+    public function encherBarril(Request $request, int $barrilId)
     {
         $request->validate(['lote_id' => ['required', 'integer']]);
         $barril = Barril::findOrFail($barrilId);
@@ -73,7 +73,7 @@ class EventoChopeController extends Controller
         return response()->json($atualizado);
     }
 
-    public function reservar(Request $request, int $pedidoId): JsonResponse
+    public function reservar(Request $request, int $pedidoId)
     {
         $dados = $request->validate([
             'tipo_ativo' => ['required', 'in:barril,chopeira'],

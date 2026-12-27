@@ -17,7 +17,7 @@ class DominioController extends Controller
         return response()->json(Dominio::orderByDesc('principal')->get());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request)
     {
         $dados = $request->validate([
             'host' => ['required', 'string', 'max:190', 'regex:/^[a-z0-9.-]+\.[a-z]{2,}$/i', 'unique:dominios,host'],
@@ -51,7 +51,7 @@ class DominioController extends Controller
         ], 201);
     }
 
-    public function verificar(int $id, DnsVerificationService $dns): JsonResponse
+    public function verificar(int $id, DnsVerificationService $dns)
     {
         $dominio = Dominio::findOrFail($id);
         $ok = $dns->verificar($dominio);

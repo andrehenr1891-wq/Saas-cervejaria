@@ -47,7 +47,7 @@
                             </select>
                         </form>
                     </td>
-                    <td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                         @if($l->empresa_id)
                             <span class="badge">Empresa #{{ $l->empresa_id }}</span>
                         @else
@@ -59,6 +59,11 @@
                                 <button type="submit">Criar Cervejaria</button>
                             </form>
                         @endif
+                        <form method="POST" action="/admin/marketing/leads/{{ $l->id }}" onsubmit="return confirm('Excluir lead?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
                     </td>
                 </tr>
             @empty
@@ -132,10 +137,15 @@
                         <td>{{ $camp->titulo }} @if($camp->cupom)<br><small>Cupom: {{ $camp->cupom->codigo }}</small>@endif</td>
                         <td>{{ ucfirst($camp->publico_alvo) }}</td>
                         <td>{{ $camp->disparos_count }}</td>
-                        <td>
+                        <td style="display:flex;gap:4px;flex-wrap:wrap">
                             <form method="POST" action="/admin/marketing/campanhas/{{ $camp->id }}/disparar">
                                 @csrf
                                 <button type="submit" class="btn-secondary">Disparar</button>
+                            </form>
+                            <form method="POST" action="/admin/marketing/campanhas/{{ $camp->id }}" onsubmit="return confirm('Excluir campanha?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-danger">Excluir</button>
                             </form>
                         </td>
                     </tr>

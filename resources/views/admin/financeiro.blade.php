@@ -147,10 +147,15 @@ new Chart(document.getElementById('chartReceitaSaas'), {
                         <td>{{ $c->tipo === 'percentual' ? $c->valor . '%' : 'R$ ' . number_format($c->valor, 2, ',', '.') }}</td>
                         <td>{{ $c->usos_atuais }}{{ $c->limite_usos ? '/' . $c->limite_usos : '' }}</td>
                         <td>{{ $c->ativo ? 'Ativo' : 'Inativo' }}</td>
-                        <td>
+                        <td style="display:flex;gap:4px;flex-wrap:wrap">
                             <form method="POST" action="/admin/financeiro/cupons/{{ $c->id }}/toggle">
                                 @csrf
                                 <button type="submit" class="btn-secondary">{{ $c->ativo ? 'Desativar' : 'Ativar' }}</button>
+                            </form>
+                            <form method="POST" action="/admin/financeiro/cupons/{{ $c->id }}" onsubmit="return confirm('Excluir cupom?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-danger">Excluir</button>
                             </form>
                         </td>
                     </tr>

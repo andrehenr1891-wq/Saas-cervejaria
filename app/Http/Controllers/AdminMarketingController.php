@@ -56,7 +56,7 @@ class AdminMarketingController extends Controller
         $inadimplentesIds = Assinatura::whereIn('status', ['inadimplente', 'cancelada'])->pluck('empresa_id');
         $winBackEmpresas = Empresa::where('eh_plataforma', false)
             ->where(function ($q) use ($inadimplentesIds) {
-                $q->where('status', 0)->orWhereIn('id', $inadimplentesIds);
+                $q->where('status', false)->orWhereIn('id', $inadimplentesIds);
             })
             ->orderBy('id')
             ->get();
@@ -190,5 +190,20 @@ class AdminMarketingController extends Controller
         AuditService::registrar('campanha_saas_disparada', get_id_user(), null, 'saas_campanhas', $campanha->id, ['enviados' => $enviados]);
 
         return back()->with('flash_sucesso', "Campanha processada: {$enviados} contatos registrados.");
+    }
+
+    public function excluirLead(int $id)
+    {
+        $this->assertSuperAdmin();
+        SaasLead::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Lead removido.');
+    }
+
+    public function excluirCampanha(int $id)
+    {
+        $this->assertSuperAdmin();
+        SaasCampanhaLog::where('campanha_id', $id)->delete();
+        SaasCampanha::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Campanha removida.');
     }
 }

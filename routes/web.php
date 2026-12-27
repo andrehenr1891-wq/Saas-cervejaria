@@ -198,11 +198,16 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/impersonar/{empresaId}', [PainelController::class, 'adminImpersonar'])->name('admin.impersonar');
     Route::post('/sair-impersonacao', [PainelController::class, 'adminSairImpersonacao'])->name('admin.sair_impersonacao');
     Route::post('/cervejarias', [PainelController::class, 'adminCriarCervejaria'])->name('admin.cervejarias.criar');
+    Route::put('/cervejarias/{id}', [PainelController::class, 'adminEditarCervejaria'])->name('admin.cervejarias.editar');
     Route::delete('/cervejarias/{id}', [PainelController::class, 'adminExcluirCervejaria'])->name('admin.cervejarias.excluir');
     Route::post('/cervejarias/{id}/toggle-status', [PainelController::class, 'adminToggleStatusCervejaria'])->name('admin.cervejarias.toggle');
     Route::post('/cervejarias/{id}/validar-fiscal', [PainelController::class, 'adminValidarFiscal'])->name('admin.cervejarias.fiscal');
     Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
+    Route::delete('/gateways/{id}', [AdminBillingController::class, 'excluirGateway'])->name('admin.gateways.excluir');
     Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
+    Route::put('/planos/{id}', [AdminBillingController::class, 'editarPlano'])->name('admin.planos.editar');
+    Route::post('/planos/{id}/toggle', [AdminBillingController::class, 'togglePlano'])->name('admin.planos.toggle');
+    Route::delete('/planos/{id}', [AdminBillingController::class, 'excluirPlano'])->name('admin.planos.excluir');
     Route::post('/assinaturas', [AdminBillingController::class, 'contratarAssinatura'])->name('admin.assinaturas.contratar');
 
     Route::get('/financeiro', [AdminFinanceiroController::class, 'index'])->name('admin.financeiro.index');
@@ -212,12 +217,15 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/financeiro/faturas/{faturaId}/pagar-manual', [AdminFinanceiroController::class, 'registrarPagamentoManual'])->name('admin.financeiro.pagar_manual');
     Route::post('/financeiro/cupons', [AdminFinanceiroController::class, 'salvarCupom'])->name('admin.financeiro.cupons.salvar');
     Route::post('/financeiro/cupons/{id}/toggle', [AdminFinanceiroController::class, 'toggleCupom'])->name('admin.financeiro.cupons.toggle');
+    Route::delete('/financeiro/cupons/{id}', [AdminFinanceiroController::class, 'excluirCupom'])->name('admin.financeiro.cupons.excluir');
 
     Route::get('/marketing', [AdminMarketingController::class, 'index'])->name('admin.marketing.index');
     Route::post('/marketing/leads/{id}/status', [AdminMarketingController::class, 'atualizarStatusLead'])->name('admin.marketing.leads.status');
     Route::post('/marketing/leads/{id}/converter', [AdminMarketingController::class, 'converterLead'])->name('admin.marketing.leads.converter');
+    Route::delete('/marketing/leads/{id}', [AdminMarketingController::class, 'excluirLead'])->name('admin.marketing.leads.excluir');
     Route::post('/marketing/campanhas', [AdminMarketingController::class, 'criarCampanha'])->name('admin.marketing.campanhas.criar');
     Route::post('/marketing/campanhas/{id}/disparar', [AdminMarketingController::class, 'dispararCampanha'])->name('admin.marketing.campanhas.disparar');
+    Route::delete('/marketing/campanhas/{id}', [AdminMarketingController::class, 'excluirCampanha'])->name('admin.marketing.campanhas.excluir');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

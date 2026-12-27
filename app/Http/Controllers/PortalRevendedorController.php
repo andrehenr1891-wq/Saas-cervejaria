@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class PortalRevendedorController extends Controller
 {
-    public function criarTabela(Request $request): JsonResponse
+    public function criarTabela(Request $request)
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:120'],
@@ -41,7 +41,7 @@ class PortalRevendedorController extends Controller
         return response()->json($tabela->load('itens'), 201);
     }
 
-    public function criarRevendedor(Request $request): JsonResponse
+    public function criarRevendedor(Request $request)
     {
         $dados = $request->validate([
             'razao_social' => ['required', 'string', 'max:150'],

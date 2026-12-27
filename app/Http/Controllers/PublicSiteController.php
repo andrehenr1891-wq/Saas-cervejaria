@@ -31,7 +31,7 @@ class PublicSiteController extends Controller
             'galeriasEventos' => SiteGaleria::where('categoria', 'evento')->orderBy('ordem')->orderBy('id')->get(),
             'pontosVenda' => SitePontoVenda::where('ativo', true)->orderBy('id')->get(),
             'depoimentos' => SiteDepoimento::where('ativo', true)->orderBy('id')->get(),
-            'destaques' => Produto::where('inativo', 0)->where('destaque', true)->limit(6)->get(),
+            'destaques' => Produto::where('inativo', false)->where('destaque', true)->limit(6)->get(),
         ];
     }
 
@@ -47,13 +47,13 @@ class PublicSiteController extends Controller
 
     public function cervejas()
     {
-        $produtos = Produto::where('inativo', 0)->limit(50)->get();
+        $produtos = Produto::where('inativo', false)->limit(50)->get();
         return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'cervejas', 'produtos' => $produtos]));
     }
 
     public function chopes()
     {
-        $produtos = Produto::where('inativo', 0)->limit(50)->get();
+        $produtos = Produto::where('inativo', false)->limit(50)->get();
         return view('site_publico.pagina', array_merge($this->siteData(), ['pagina' => 'chopes', 'produtos' => $produtos]));
     }
 

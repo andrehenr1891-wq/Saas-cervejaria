@@ -14,7 +14,7 @@ class ProducaoController extends Controller
     {
     }
 
-    public function criarFicha(Request $request): JsonResponse
+    public function criarFicha(Request $request)
     {
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:150'],
@@ -33,7 +33,7 @@ class ProducaoController extends Controller
         return response()->json($ficha, 201);
     }
 
-    public function criarOrdem(Request $request): JsonResponse
+    public function criarOrdem(Request $request)
     {
         $dados = $request->validate([
             'ficha_tecnica_id' => ['required', 'integer'],
@@ -57,7 +57,7 @@ class ProducaoController extends Controller
         return response()->json($op, 201);
     }
 
-    public function registrarEtapa(Request $request, int $opId): JsonResponse
+    public function registrarEtapa(Request $request, int $opId)
     {
         $dados = $request->validate([
             'etapa' => ['required', 'in:brassagem,fermentacao,maturacao,envase'],
@@ -82,7 +82,7 @@ class ProducaoController extends Controller
         return response()->json($atualizada);
     }
 
-    public function concluirEnvase(Request $request, int $opId): JsonResponse
+    public function concluirEnvase(Request $request, int $opId)
     {
         $dados = $request->validate([
             'codigo_lote' => ['nullable', 'string', 'max:60'],

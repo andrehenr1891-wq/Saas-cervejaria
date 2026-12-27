@@ -207,4 +207,14 @@ class AdminFinanceiroController extends Controller
 
         return back()->with('flash_sucesso', 'Status do cupom atualizado.');
     }
+
+    public function excluirCupom(int $id)
+    {
+        $this->assertSuperAdmin();
+
+        SaasCupom::findOrFail($id)->delete();
+        AuditService::registrar('cupom_saas_excluido', get_id_user(), null, 'saas_cupons', $id);
+
+        return back()->with('flash_sucesso', 'Cupom excluído.');
+    }
 }

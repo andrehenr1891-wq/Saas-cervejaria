@@ -52,7 +52,15 @@ new Chart(document.getElementById('chartAdmin'), {
             @foreach($empresas as $e)
                 <tr>
                     <td>{{ $e->id }}</td>
-                    <td>{{ $e->nome_fantasia ?? $e->razao_social }}</td>
+                    <td>
+                        <form method="POST" action="/admin/cervejarias/{{ $e->id }}" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nome_fantasia" value="{{ $e->nome_fantasia ?? $e->razao_social }}" required style="width:140px;margin:0;padding:.25rem .45rem;">
+                            <input type="email" name="email" value="{{ $e->email }}" placeholder="E-mail" style="width:150px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td>{{ $e->cpf_cnpj }}</td>
                     <td>{{ $e->status ? 'Ativa' : 'Bloqueada' }}</td>
                     <td>{{ $e->fiscal_validado_contador ? 'Validado' : 'Pendente' }}</td>
@@ -96,10 +104,33 @@ new Chart(document.getElementById('chartAdmin'), {
             <button type="submit">Criar Plano</button>
         </form>
         <table>
-            <thead><tr><th>Plano</th><th>Valor</th><th>Dias</th></tr></thead>
+            <thead><tr><th>Plano</th><th>Valor</th><th>Dias</th><th>Visível</th><th>Ações</th></tr></thead>
             <tbody>
             @foreach($planos as $p)
-                <tr><td>{{ $p->nome }}</td><td>R$ {{ number_format($p->valor, 2, ',', '.') }}</td><td>{{ $p->intervalo_dias }}</td></tr>
+                <tr>
+                    <td colspan="3">
+                        <form method="POST" action="/admin/planos/{{ $p->id }}" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nome" value="{{ $p->nome }}" required style="width:120px;margin:0;padding:.25rem .45rem;">
+                            <input type="number" step="0.01" name="valor" value="{{ $p->valor }}" required style="width:85px;margin:0;padding:.25rem .45rem;">
+                            <input type="number" name="intervalo_dias" value="{{ $p->intervalo_dias }}" required style="width:65px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
+                    <td>{{ $p->visivel ? 'Sim' : 'Não' }}</td>
+                    <td style="display:flex;gap:.3rem;flex-wrap:wrap;">
+                        <form method="POST" action="/admin/planos/{{ $p->id }}/toggle" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-secondary">{{ $p->visivel ? 'Ocultar' : 'Exibir' }}</button>
+                        </form>
+                        <form method="POST" action="/admin/planos/{{ $p->id }}" onsubmit="return confirm('Excluir este plano?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
             @endforeach
             </tbody>
         </table>
@@ -124,10 +155,21 @@ new Chart(document.getElementById('chartAdmin'), {
             <button type="submit">Salvar Gateway</button>
         </form>
         <table>
-            <thead><tr><th>Provedor</th><th>Ambiente</th><th>Ativo</th></tr></thead>
+            <thead><tr><th>Provedor</th><th>Ambiente</th><th>Ativo</th><th>Ação</th></tr></thead>
             <tbody>
             @foreach($gateways as $g)
-                <tr><td>{{ strtoupper($g->provedor) }}</td><td>{{ $g->ambiente }}</td><td>{{ $g->ativo ? 'Sim' : 'Não' }}</td></tr>
+                <tr>
+                    <td>{{ strtoupper($g->provedor) }}</td>
+                    <td>{{ $g->ambiente }}</td>
+                    <td>{{ $g->ativo ? 'Sim' : 'Não' }}</td>
+                    <td>
+                        <form method="POST" action="/admin/gateways/{{ $g->id }}" onsubmit="return confirm('Remover este gateway?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
             @endforeach
             </tbody>
         </table>
