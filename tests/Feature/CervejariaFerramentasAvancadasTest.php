@@ -63,7 +63,7 @@ class CervejariaFerramentasAvancadasTest extends TestCase
         $this->withSession(['user_logged' => $sessA, '_token' => 't'])
             ->post('/producao/insumos', [
                 '_token' => 't',
-                'nome' => 'Malte Pilsen',
+                'nome' => 'Malte Munich Especial',
                 'categoria' => 'malte',
                 'unidade' => 'kg',
                 'estoque_minimo' => 25,
@@ -89,7 +89,7 @@ class CervejariaFerramentasAvancadasTest extends TestCase
         $this->withSession(['user_logged' => $sessB])
             ->get('/producao/insumos')
             ->assertStatus(200)
-            ->assertDontSee('Malte Pilsen');
+            ->assertDontSee('Malte Munich Especial');
 
         $this->withSession(['user_logged' => $sessB, '_token' => 't'])
             ->post('/producao/insumos/' . $insumo->id . '/movimentar', [

@@ -188,11 +188,11 @@ class EventoChopeController extends Controller
             }
         }
 
-        foreach (Lote::whereNotNull('data_validade')->where('litros_disponiveis', '>', 0)->get() as $l) {
+        foreach (Lote::whereNotNull('data_validade')->where('volume_disponivel_litros', '>', 0)->get() as $l) {
             $itens->push([
                 'data' => $l->data_validade->toDateString(),
                 'tipo' => 'Validade Lote',
-                'descricao' => "Lote {$l->codigo} ({$l->litros_disponiveis}L disponíveis)",
+                'descricao' => "Lote {$l->codigo_lote} ({$l->volume_disponivel_litros}L disponíveis)",
                 'detalhe' => $l->data_validade->isPast() ? 'Vencido' : 'Ativo',
             ]);
         }

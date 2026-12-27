@@ -60,7 +60,7 @@ class AdminFinanceiroController extends Controller
         $inicioMes = now()->startOfMonth();
         $receitaRealizadaMes = (float) FaturaAssinatura::whereIn('empresa_id', $clienteIds)
             ->where('status', 'paga')
-            ->where('pago_em', '>=', $inicioMes)
+            ->where('paga_em', '>=', $inicioMes)
             ->sum('valor');
         $receitaPrevistaMes = $mrr + (float) FaturaAssinatura::whereIn('empresa_id', $clienteIds)
             ->where('status', 'pendente')
@@ -71,7 +71,7 @@ class AdminFinanceiroController extends Controller
             $mes = now()->subMonths($i);
             $valorMes = (float) FaturaAssinatura::whereIn('empresa_id', $clienteIds)
                 ->where('status', 'paga')
-                ->whereBetween('pago_em', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
+                ->whereBetween('paga_em', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
                 ->sum('valor');
             $historico6Meses[] = [
                 'label' => $mes->format('m/Y'),
@@ -133,7 +133,7 @@ class AdminFinanceiroController extends Controller
 
         $fatura = FaturaAssinatura::findOrFail($faturaId);
         $fatura->status = 'paga';
-        $fatura->pago_em = now();
+        $fatura->paga_em = now();
         $fatura->save();
 
         $ass = Assinatura::find($fatura->assinatura_id);

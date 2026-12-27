@@ -120,7 +120,8 @@ class AdminFinanceiroMarketingTest extends TestCase
         $sess = ['id' => $sa['usuario']->id, 'empresa' => $sa['empresa']->id, 'super' => 1, 'adm' => 1, 'nome' => 'Super Admin'];
 
         // Captura pública de lead na Landing Page
-        $this->post('/leads/capturar', [
+        $this->withSession(['_token' => 't'])->post('/leads/capturar', [
+            '_token' => 't',
             'nome_cervejaria' => 'Serra Bier',
             'responsavel' => 'João',
             'whatsapp' => '31999991111',
