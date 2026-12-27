@@ -21,6 +21,7 @@
     $atualIdx = array_search($pedido->status, $etapas, true);
 @endphp
 <div class="card">
+    <div style="margin-bottom:1rem;">@include('components.logo', ['size' => 'sm', 'textColor' => '#0F172A', 'subColor' => '#B45309'])</div>
     <h1>Acompanhamento do Evento — {{ $pedido->codigo_publico }}</h1>
     @if(session('flash_sucesso'))
         <div class="ok">{{ session('flash_sucesso') }}</div>

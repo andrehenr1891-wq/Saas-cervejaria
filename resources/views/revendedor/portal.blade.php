@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="wrap">
+    <div style="margin-bottom:1rem;">@include('components.logo', ['size' => 'sm', 'textColor' => '#0F172A', 'subColor' => '#B45309'])</div>
     <h1>Portal do Revendedor</h1>
     <p><strong>{{ $revendedor->razao_social }}</strong> ({{ $revendedor->cpf_cnpj }})</p>
     <table>

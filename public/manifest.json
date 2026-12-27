@@ -1,9 +1,16 @@
 {
   "name": "BrewFlow SaaS",
   "short_name": "BrewFlow",
+  "description": "Plataforma SaaS multi-tenant para cervejarias artesanais",
   "start_url": "/gestao/indicadores",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#b45309",
-  "icons": []
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

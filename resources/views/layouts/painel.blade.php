@@ -5,20 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#b45309">
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>@yield('title', config('saas.nome_produto'))</title>
     <style>
-        :root { --primary: #b45309; --primary-dark: #92400e; --bg: #f1f5f9; --dark: #0f172a; --card: #ffffff; --border: #e2e8f0; }
+        :root { --primary: #b45309; --primary-dark: #92400e; --accent: #f59e0b; --bg: #f8fafc; --dark: #0f172a; --dark-2: #1e293b; --card: #ffffff; --border: #e2e8f0; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--dark); display: flex; min-height: 100vh; }
-        aside { width: 260px; background: var(--dark); color: #e2e8f0; padding: 1.25rem 1rem; flex-shrink: 0; display: flex; flex-direction: column; gap: .25rem; }
+        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--dark); display: flex; min-height: 100vh; }
+        aside { width: 264px; background: linear-gradient(180deg, #0f172a 0%, #111827 100%); color: #e2e8f0; padding: 1.25rem 1rem; flex-shrink: 0; display: flex; flex-direction: column; gap: .25rem; border-right: 1px solid #1e293b; }
         .brand { padding-bottom: 1rem; margin-bottom: .5rem; border-bottom: 1px solid #1e293b; }
-        aside a { color: #cbd5e1; text-decoration: none; padding: .55rem .8rem; border-radius: 8px; font-size: .9rem; display: flex; align-items: center; transition: .15s; }
-        aside a:hover, aside a.active { background: #1e293b; color: #fbbf24; }
+        aside a { color: #cbd5e1; text-decoration: none; padding: .6rem .85rem; border-radius: 8px; font-size: .9rem; font-weight: 500; display: flex; align-items: center; transition: .15s; }
+        aside a:hover { background: rgba(255,255,255,.06); color: #fcd34d; }
+        aside a.active { background: rgba(180,83,9,.28); color: #fef3c7; border-left: 3px solid var(--accent); font-weight: 600; }
         .sep { border-top: 1px solid #1e293b; margin: .65rem 0 .25rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; padding: .65rem .4rem .2rem; }
-        main { flex: 1; padding: 1.5rem; max-width: 1320px; width: 100%; overflow-x: hidden; }
-        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; background: var(--card); padding: .9rem 1.25rem; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
-        .badge { background: #fef3c7; color: #92400e; padding: .2rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
-        .card { background: var(--card); padding: 1.25rem; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.05); margin-bottom: 1rem; overflow-x: auto; }
+        main { flex: 1; padding: 1.5rem; max-width: 1360px; width: 100%; overflow-x: hidden; }
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; background: var(--card); padding: .95rem 1.25rem; border-radius: 12px; box-shadow: 0 1px 4px rgba(15,23,42,.05); border: 1px solid var(--border); }
+        .badge { background: #fef3c7; color: #92400e; padding: .22rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+        .card { background: var(--card); padding: 1.25rem; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,23,42,.05); border: 1px solid var(--border); margin-bottom: 1rem; overflow-x: auto; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
         table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .88rem; }
         th { background: #f8fafc; font-weight: 600; color: #475569; }

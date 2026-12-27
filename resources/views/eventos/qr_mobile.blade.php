@@ -16,6 +16,7 @@
 </head>
 <body>
 <div class="box">
+    <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'textColor' => '#0F172A', 'subColor' => '#B45309'])</div>
     <h2>{{ strtoupper($tipo) }}: {{ $ativo->codigo }}</h2>
     <p>Status atual: <strong>{{ $ativo->status }}</strong></p>
 
