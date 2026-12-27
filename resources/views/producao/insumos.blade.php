@@ -2,9 +2,9 @@
 @section('title', 'Estoque Inteligente de Insumos')
 @section('content')
 @if($alertasMinimo->count() > 0)
-    <div class="card" style="background:#fef2f2;border-left:4px solid #dc2626">
-        <strong style="color:#991b1b">Alerta de Ponto de Reposição ({{ $alertasMinimo->count() }} insumos abaixo do mínimo):</strong>
-        <ul style="margin:6px 0 0;padding-left:18px;color:#7f1d1d">
+    <div class="card" style="border-left:4px solid #FFAE22;">
+        <strong style="color:#FFAE22">Alerta de Ponto de Reposição ({{ $alertasMinimo->count() }} insumos abaixo do mínimo):</strong>
+        <ul style="margin:6px 0 0;padding-left:18px;">
             @foreach($alertasMinimo as $al)
                 <li><strong>{{ $al->nome }}</strong>: saldo {{ $al->saldo_atual }} {{ $al->unidade }} (mínimo: {{ $al->estoque_minimo }} {{ $al->unidade }})</li>
             @endforeach

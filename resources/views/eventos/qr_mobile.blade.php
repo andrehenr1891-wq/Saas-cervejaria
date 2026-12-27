@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>QR {{ $ativo->codigo }}</title>
     <style>
-        body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 1rem; }
-        .box { max-width: 440px; margin: 0 auto; background: #fff; padding: 1.25rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        select, input, button { width: 100%; padding: .75rem; margin-top: .5rem; box-sizing: border-box; border-radius: 6px; border: 1px solid #cbd5e1; }
-        button { background: #b45309; color: #fff; border: 0; font-weight: 700; margin-top: .85rem; cursor: pointer; }
-        .btn-cam { background: #0f172a; margin-bottom: .75rem; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #07172E; color: #07172E; margin: 0; padding: 1rem; }
+        .box { max-width: 440px; margin: 0 auto; background: #FFFFFF; padding: 1.25rem; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+        select, input, button { width: 100%; padding: .75rem; margin-top: .5rem; box-sizing: border-box; border-radius: 8px; border: 1px solid #DCE3EC; }
+        button { background: #08C6D1; color: #07172E; border: 0; font-weight: 800; margin-top: .85rem; cursor: pointer; }
+        .btn-cam { background: #07172E; color: #FFFFFF; margin-bottom: .75rem; }
         video { width: 100%; border-radius: 8px; display: none; margin-top: .5rem; background: #000; }
         .ok { background: #dcfce7; color: #166534; padding: .75rem; border-radius: 6px; margin-bottom: .75rem; }
     </style>
 </head>
 <body>
 <div class="box">
-    <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'textColor' => '#0F172A', 'subColor' => '#B45309'])</div>
+    <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'theme' => 'light'])</div>
     <h2>{{ strtoupper($tipo) }}: {{ $ativo->codigo }}</h2>
     <p>Status atual: <strong>{{ $ativo->status }}</strong></p>
 
@@ -86,7 +86,7 @@ async function iniciarScanner() {
     }
 }
 
-const OFFLINE_KEY = 'brewflow_qr_offline_queue';
+const OFFLINE_KEY = 'brewops_qr_offline_queue';
 document.getElementById('qr-form')?.addEventListener('submit', function (e) {
     if (!navigator.onLine) {
         e.preventDefault();

@@ -19,7 +19,7 @@ new Chart(document.getElementById('chartReceitaSaas'), {
     type: 'bar',
     data: {
         labels: @json(array_column($historico6Meses, 'label')),
-        datasets: [{ label: 'Receita (R$)', data: @json(array_column($historico6Meses, 'valor')), backgroundColor: '#b45309' }]
+        datasets: [{ label: 'Receita (R$)', data: @json(array_column($historico6Meses, 'valor')), backgroundColor: '#08C6D1' }]
     },
     options: { responsive: true }
 });
