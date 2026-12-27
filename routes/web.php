@@ -174,6 +174,8 @@ Route::prefix('produtos')->middleware('verificaEmpresa')->group(function () {
 Route::prefix('equipe')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'equipe'])->name('equipe.painel');
     Route::post('/painel', [PainelController::class, 'criarMembroEquipe'])->name('equipe.criar');
+    Route::post('/painel/{id}/toggle', [PainelController::class, 'toggleMembroEquipe'])->name('equipe.toggle');
+    Route::delete('/painel/{id}', [PainelController::class, 'excluirMembroEquipe'])->name('equipe.excluir');
 });
 
 Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {

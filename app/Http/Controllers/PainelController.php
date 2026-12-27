@@ -243,9 +243,20 @@ class PainelController extends Controller
 
     public function equipe()
     {
+        $perfis = PerfilAcesso::orderBy('id')->get();
+        if ($perfis->isEmpty()) {
+            foreach (['dono', 'vendas', 'producao', 'estoque', 'financeiro', 'entregador'] as $nomePerfil) {
+                PerfilAcesso::create([
+                    'nome' => $nomePerfil,
+                    'permissao' => json_encode(['perfil' => $nomePerfil]),
+                ]);
+            }
+            $perfis = PerfilAcesso::orderBy('id')->get();
+        }
+
         return view('equipe.painel', [
             'usuarios' => Usuario::orderByDesc('id')->get(),
-            'perfis' => PerfilAcesso::all(),
+            'perfis' => $perfis,
         ]);
     }
 
@@ -267,10 +278,33 @@ class PainelController extends Controller
             'senha' => PasswordService::hash($dados['senha']),
             'adm' => $dados['perfil_nome'] === 'dono' ? 1 : 0,
             'ativo' => 1,
-            'permissao' => $perfil ? $perfil->permissao : '[]',
+            'permissao' => $perfil ? $perfil->permissao : json_encode(['perfil' => $dados['perfil_nome']]),
         ]);
 
         return back()->with('flash_sucesso', 'Membro adicionado à equipe!');
+    }
+
+    public function toggleMembroEquipe(int $id)
+    {
+        $usuario = Usuario::findOrFail($id);
+        if ((int) $usuario->id === (int) (session('user_logged')['id'] ?? 0)) {
+            return back()->withErrors(['equipe' => 'Você não pode desativar seu próprio usuário.']);
+        }
+        $usuario->ativo = !$usuario->ativo;
+        $usuario->save();
+
+        return back()->with('flash_sucesso', 'Status do membro atualizado.');
+    }
+
+    public function excluirMembroEquipe(int $id)
+    {
+        $usuario = Usuario::findOrFail($id);
+        if ((int) $usuario->id === (int) (session('user_logged')['id'] ?? 0)) {
+            return back()->withErrors(['equipe' => 'Você não pode excluir seu próprio usuário.']);
+        }
+        $usuario->delete();
+
+        return back()->with('flash_sucesso', 'Membro removido da equipe.');
     }
 
     public function dominios()
