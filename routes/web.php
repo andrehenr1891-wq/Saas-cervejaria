@@ -71,6 +71,15 @@ Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'd
 Route::prefix('site')->middleware('verificaEmpresa')->group(function () {
     Route::get('/editor', [SiteEditorController::class, 'edit'])->name('site.editor.edit');
     Route::post('/editor', [SiteEditorController::class, 'update'])->name('site.editor.update');
+    Route::post('/banners', [SiteEditorController::class, 'storeBanner'])->name('site.banners.store');
+    Route::delete('/banners/{id}', [SiteEditorController::class, 'deleteBanner'])->name('site.banners.delete');
+    Route::post('/galerias', [SiteEditorController::class, 'storeGaleria'])->name('site.galerias.store');
+    Route::delete('/galerias/{id}', [SiteEditorController::class, 'deleteGaleria'])->name('site.galerias.delete');
+    Route::post('/pontos-venda', [SiteEditorController::class, 'storePontoVenda'])->name('site.pontos_venda.store');
+    Route::delete('/pontos-venda/{id}', [SiteEditorController::class, 'deletePontoVenda'])->name('site.pontos_venda.delete');
+    Route::post('/depoimentos', [SiteEditorController::class, 'storeDepoimento'])->name('site.depoimentos.store');
+    Route::delete('/depoimentos/{id}', [SiteEditorController::class, 'deleteDepoimento'])->name('site.depoimentos.delete');
+    Route::post('/produtos/{id}', [SiteEditorController::class, 'updateProdutoSite'])->name('site.produtos.update');
 });
 
 Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
