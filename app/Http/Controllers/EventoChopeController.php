@@ -43,6 +43,10 @@ class EventoChopeController extends Controller
             'status' => isset($dados['valor_total']) ? 'orcado' : 'solicitado',
         ]));
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', 'Pedido de evento criado: ' . $pedido->codigo_publico);
+        }
+
         return response()->json($pedido, 201);
     }
 

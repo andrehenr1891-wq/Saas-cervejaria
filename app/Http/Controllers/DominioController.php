@@ -37,6 +37,10 @@ class DominioController extends Controller
 
         AuditService::registrar('dominio_cadastrado', get_id_user(), $empresaId, 'dominios', $dominio->id, ['host' => $dominio->host]);
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', 'Domínio cadastrado! Configure o TXT: _saas-verificacao.' . preg_replace('/^www\./i', '', $dominio->host) . ' = ' . $dominio->token_verificacao);
+        }
+
         return response()->json([
             'dominio' => $dominio,
             'instrucao_dns' => [
@@ -51,6 +55,10 @@ class DominioController extends Controller
     {
         $dominio = Dominio::findOrFail($id);
         $ok = $dns->verificar($dominio);
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', $ok ? 'Domínio verificado com sucesso!' : 'Registro TXT ainda não propagado.');
+        }
 
         return response()->json([
             'verificado' => $ok,

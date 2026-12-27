@@ -1,22 +1,45 @@
 @extends('layouts.painel')
 @section('title', 'Plataforma — Super Admin')
 @section('content')
-<div class="card">
-    <h3>Cervejarias Cadastradas ({{ $empresas->count() }})</h3>
-    <table>
-        <thead><tr><th>ID</th><th>Nome</th><th>CNPJ</th><th>Status</th><th>Fiscal Contador</th></tr></thead>
-        <tbody>
-        @foreach($empresas as $e)
-            <tr>
-                <td>{{ $e->id }}</td>
-                <td>{{ $e->nome_fantasia ?? $e->razao_social }}</td>
-                <td>{{ $e->cpf_cnpj }}</td>
-                <td>{{ $e->status ? 'Ativa' : 'Bloqueada' }}</td>
-                <td>{{ $e->fiscal_validado_contador ? 'Validado' : 'Pendente' }}</td>
-            </tr>
-        @endforeach
-        </tbody>
-    </table>
+<div class="grid">
+    <div class="card">
+        <h3>Cadastrar Nova Cervejaria (Fluxo Completo)</h3>
+        <form method="POST" action="/admin/cervejarias">
+            @csrf
+            <label>Razão Social</label><input type="text" name="razao_social" required>
+            <label>Nome Fantasia</label><input type="text" name="nome_fantasia">
+            <label>CNPJ</label><input type="text" name="cpf_cnpj" required>
+            <label>E-mail da Cervejaria</label><input type="email" name="email" required>
+            <label>Nome do Dono</label><input type="text" name="dono_nome" required>
+            <label>Login do Dono</label><input type="text" name="dono_login" required>
+            <label>Senha do Dono (mín. 8)</label><input type="password" name="dono_senha" minlength="8" required>
+            <label>Plano Inicial</label>
+            <select name="plano_slug">
+                <option value="vitrine">Vitrine</option>
+                <option value="eventos">Eventos</option>
+                <option value="completo">Completo</option>
+            </select>
+            <button type="submit">Criar Cervejaria</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Cervejarias Cadastradas ({{ $empresas->count() }})</h3>
+        <table>
+            <thead><tr><th>ID</th><th>Nome</th><th>CNPJ</th><th>Status</th><th>Fiscal</th></tr></thead>
+            <tbody>
+            @foreach($empresas as $e)
+                <tr>
+                    <td>{{ $e->id }}</td>
+                    <td>{{ $e->nome_fantasia ?? $e->razao_social }}</td>
+                    <td>{{ $e->cpf_cnpj }}</td>
+                    <td>{{ $e->status ? 'Ativa' : 'Bloqueada' }}</td>
+                    <td>{{ $e->fiscal_validado_contador ? 'Validado' : 'Pendente' }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <div class="grid">

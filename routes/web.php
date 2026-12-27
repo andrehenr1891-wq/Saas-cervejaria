@@ -103,6 +103,16 @@ Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro
     Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
 });
 
+Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/painel', [PainelController::class, 'clientes'])->name('clientes.painel');
+    Route::post('/painel', [PainelController::class, 'criarCliente'])->name('clientes.criar');
+});
+
+Route::prefix('produtos')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/painel', [PainelController::class, 'produtos'])->name('produtos.painel');
+    Route::post('/painel', [PainelController::class, 'criarProduto'])->name('produtos.criar');
+});
+
 Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {
     Route::get('/painel', [PainelController::class, 'revendedores'])->name('revendedores.painel');
     Route::post('/tabelas', [PortalRevendedorController::class, 'criarTabela'])->name('revendedores.tabelas.criar');
@@ -114,6 +124,7 @@ Route::post('/revendedor/{token}/pedidos', [PortalRevendedorController::class, '
 
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
+    Route::post('/cervejarias', [PainelController::class, 'adminCriarCervejaria'])->name('admin.cervejarias.criar');
     Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
     Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
     Route::post('/assinaturas', [AdminBillingController::class, 'contratarAssinatura'])->name('admin.assinaturas.contratar');
