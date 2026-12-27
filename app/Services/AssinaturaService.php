@@ -81,7 +81,7 @@ class AssinaturaService
                     ]
                 );
 
-                Empresa::where('id', $assinatura->empresa_id)->update(['status' => 1, 'mensagem_bloqueio' => '']);
+                Empresa::where('id', $assinatura->empresa_id)->update(['status' => true, 'mensagem_bloqueio' => '']);
                 if ($plano) {
                     PlanoEmpresa::updateOrCreate(
                         ['empresa_id' => $assinatura->empresa_id],

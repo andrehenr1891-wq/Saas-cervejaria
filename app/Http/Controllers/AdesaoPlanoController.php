@@ -189,7 +189,7 @@ class AdesaoPlanoController extends Controller
                     $usuario->save();
                 }
             });
-            Empresa::where('id', $pedido->empresa_id)->update(['status' => 1, 'mensagem_bloqueio' => '']);
+            Empresa::where('id', $pedido->empresa_id)->update(['status' => true, 'mensagem_bloqueio' => '']);
         }
 
         $pedido->status = 'ativo';

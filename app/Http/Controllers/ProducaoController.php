@@ -132,7 +132,7 @@ class ProducaoController extends Controller
         $op = OrdemProducao::findOrFail($id);
         $dados = $request->validate([
             'volume_planejado_litros' => ['required', 'numeric', 'min:1'],
-            'estagio_atual' => ['required', 'in:brassagem,fermentacao,maturacao,envase,concluida,cancelada'],
+            'estagio' => ['required', 'in:planejada,brassagem,fermentacao,maturacao,envase,concluida,cancelada'],
         ]);
         $op->update($dados);
         return back()->with('flash_sucesso', 'Ordem de produção atualizada.');

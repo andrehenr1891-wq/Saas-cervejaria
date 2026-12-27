@@ -8,7 +8,9 @@ use App\Models\SaasPedidoAdesao;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AdminSolicitacoesController extends Controller
@@ -25,13 +27,22 @@ class AdminSolicitacoesController extends Controller
         $this->assertSuperAdmin();
 
         $status = (string) $request->query('status', '');
+        if (!Schema::hasTable('saas_pedidos_adesao')) {
+            $pedidos = new LengthAwarePaginator([], 0, 20);
+            $bloqueios = collect();
+            return view('admin.solicitacoes', compact('pedidos', 'status', 'bloqueios'))
+                ->withErrors(['migracao' => 'Tabela saas_pedidos_adesao ainda não migrada no banco. Execute php artisan migrate --force.']);
+        }
+
         $pedidos = SaasPedidoAdesao::with('plano')
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
-        $bloqueios = SaasBloqueioGratuito::orderByDesc('id')->limit(30)->get();
+        $bloqueios = Schema::hasTable('saas_bloqueios_gratuito')
+            ? SaasBloqueioGratuito::orderByDesc('id')->limit(30)->get()
+            : collect();
 
         return view('admin.solicitacoes', compact('pedidos', 'status', 'bloqueios'));
     }

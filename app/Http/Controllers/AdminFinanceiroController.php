@@ -100,7 +100,7 @@ class AdminFinanceiroController extends Controller
         $ass->carencia_ate = now()->addDays((int) $dados['dias'])->toDateString();
         $ass->save();
 
-        Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => 1]);
+        Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => true]);
 
         AuditService::registrar('assinatura_carencia', get_id_user(), $ass->empresa_id, 'assinaturas', $ass->id, ['dias' => $dados['dias']]);
 
@@ -119,7 +119,7 @@ class AdminFinanceiroController extends Controller
         $ass->status = $dados['status'];
         $ass->save();
 
-        $ativoEmpresa = $dados['status'] === 'ativa' ? 1 : 0;
+        $ativoEmpresa = $dados['status'] === 'ativa';
         Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => $ativoEmpresa]);
 
         AuditService::registrar('assinatura_status_alterado', get_id_user(), $ass->empresa_id, 'assinaturas', $ass->id, ['status' => $dados['status']]);
@@ -146,7 +146,7 @@ class AdminFinanceiroController extends Controller
             $ass->status = 'ativa';
             $ass->proxima_cobranca = now()->addMonths($meses)->toDateString();
             $ass->save();
-            Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => 1]);
+            Empresa::where('id', $ass->empresa_id)->where('eh_plataforma', false)->update(['status' => true]);
         }
 
         AuditService::registrar('fatura_paga_manual', get_id_user(), $fatura->empresa_id, 'faturas_assinatura', $fatura->id, ['valor' => $fatura->valor]);

@@ -15,7 +15,7 @@ class GestaoController extends Controller
         $periodo = (string) $request->query('periodo', '30d');
         $indicadores = $service->resumoTenant($periodo);
 
-        $opsAtivas = OrdemProducao::whereIn('status', ['planejada', 'brassagem', 'fermentacao', 'maturacao', 'envase'])->count();
+        $opsAtivas = OrdemProducao::whereIn('estagio', ['planejada', 'brassagem', 'fermentacao', 'maturacao', 'envase'])->count();
         $insumosTotal = InsumoEstoque::count();
         $insumosBaixos = InsumoEstoque::get()->filter->abaixoDoMinimo()->count();
         $eventosProgramados = PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue'])->count();
