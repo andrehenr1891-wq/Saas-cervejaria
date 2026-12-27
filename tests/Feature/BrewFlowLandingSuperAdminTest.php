@@ -26,7 +26,7 @@ class BrewFlowLandingSuperAdminTest extends TestCase
 
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('BrewFlow')
+            ->assertSee('BREWOPS')
             ->assertSee('Eventos Pro');
     }
 
