@@ -103,7 +103,6 @@ new Chart(document.getElementById('chartAdmin'), {
             @endforeach
             </tbody>
         </table>
-        <div style="margin-top:.75rem;">{{ $empresas->links() }}</div>
     </div>
 
     <div class="card">
