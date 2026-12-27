@@ -26,8 +26,15 @@
             @forelse($produtos as $p)
                 <tr>
                     <td>{{ $p->id }}</td>
-                    <td>{{ $p->nome }}</td>
-                    <td>R$ {{ number_format($p->valor_venda, 2, ',', '.') }}</td>
+                    <td colspan="2">
+                        <form method="POST" action="/produtos/painel/{{ $p->id }}" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nome" value="{{ $p->nome }}" required style="width:180px;margin:0;padding:.25rem .45rem;">
+                            <input type="number" step="0.01" name="valor_venda" value="{{ $p->valor_venda }}" required style="width:95px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td>
                         <form method="POST" action="/produtos/painel/{{ $p->id }}" onsubmit="return confirm('Excluir este produto?');" style="display:inline;">
                             @csrf

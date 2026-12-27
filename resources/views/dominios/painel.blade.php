@@ -22,15 +22,20 @@
                     <td>{{ $d->tipo }}</td>
                     <td>{{ $d->situacao }}</td>
                     <td><code>{{ $d->token_verificacao }}</code></td>
-                    <td>
+                    <td style="display:flex;gap:.35rem;flex-wrap:wrap;">
                         @if($d->situacao !== 'verificado')
                             <form method="POST" action="/dominios/{{ $d->id }}/verificar" style="display:inline;">
                                 @csrf
                                 <button type="submit">Verificar DNS</button>
                             </form>
                         @else
-                            Ativo
+                            <span class="badge">Ativo</span>
                         @endif
+                        <form method="POST" action="/dominios/{{ $d->id }}" onsubmit="return confirm('Remover este domínio?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
                     </td>
                 </tr>
             @empty

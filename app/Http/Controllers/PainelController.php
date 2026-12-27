@@ -228,6 +228,19 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Cliente cadastrado com sucesso.');
     }
 
+    public function editarCliente(Request $request, int $id)
+    {
+        $cliente = Cliente::findOrFail($id);
+        $dados = $request->validate([
+            'razao_social' => ['required', 'string', 'max:150'],
+            'nome_fantasia' => ['nullable', 'string', 'max:150'],
+            'cpf_cnpj' => ['nullable', 'string', 'max:20'],
+            'bairro' => ['nullable', 'string', 'max:100'],
+        ]);
+        $cliente->update($dados);
+        return back()->with('flash_sucesso', 'Cliente atualizado com sucesso.');
+    }
+
     public function excluirCliente(int $id)
     {
         $cliente = Cliente::findOrFail($id);
@@ -256,6 +269,17 @@ class PainelController extends Controller
 
         Produto::create(array_merge($dados, ['inativo' => 0]));
         return back()->with('flash_sucesso', 'Produto cadastrado com sucesso.');
+    }
+
+    public function editarProduto(Request $request, int $id)
+    {
+        $produto = Produto::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:150'],
+            'valor_venda' => ['required', 'numeric', 'min:0'],
+        ]);
+        $produto->update($dados);
+        return back()->with('flash_sucesso', 'Produto atualizado com sucesso.');
     }
 
     public function excluirProduto(int $id)
@@ -306,6 +330,24 @@ class PainelController extends Controller
         ]);
 
         return back()->with('flash_sucesso', 'Membro adicionado à equipe!');
+    }
+
+    public function editarMembroEquipe(Request $request, int $id)
+    {
+        $usuario = Usuario::findOrFail($id);
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'perfil_nome' => ['required', 'string'],
+        ]);
+        $perfil = PerfilAcesso::where('nome', $dados['perfil_nome'])->first();
+        $usuario->nome = $dados['nome'];
+        $usuario->email = $dados['email'] ?? $usuario->email;
+        $usuario->adm = $dados['perfil_nome'] === 'dono' ? 1 : 0;
+        $usuario->permissao = $perfil ? $perfil->permissao : json_encode(['perfil' => $dados['perfil_nome']]);
+        $usuario->save();
+
+        return back()->with('flash_sucesso', 'Membro da equipe atualizado.');
     }
 
     public function toggleMembroEquipe(int $id)

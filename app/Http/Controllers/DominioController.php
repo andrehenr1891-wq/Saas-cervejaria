@@ -51,7 +51,7 @@ class DominioController extends Controller
         ], 201);
     }
 
-    public function verificar(int $id, DnsVerificationService $dns)
+    public function verificar(Request $request, int $id, DnsVerificationService $dns)
     {
         $dominio = Dominio::findOrFail($id);
         $ok = $dns->verificar($dominio);
@@ -64,5 +64,12 @@ class DominioController extends Controller
             'verificado' => $ok,
             'situacao' => $dominio->situacao,
         ], $ok ? 200 : 422);
+    }
+
+    public function destroy(int $id)
+    {
+        $dominio = Dominio::findOrFail($id);
+        $dominio->delete();
+        return back()->with('flash_sucesso', 'Domínio removido.');
     }
 }

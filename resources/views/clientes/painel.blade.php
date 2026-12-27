@@ -30,9 +30,16 @@
             @forelse($clientes as $c)
                 <tr>
                     <td>{{ $c->id }}</td>
-                    <td>{{ $c->nome_fantasia ?: $c->razao_social }}</td>
-                    <td>{{ $c->cpf_cnpj }}</td>
-                    <td>{{ $c->bairro }}</td>
+                    <td colspan="3">
+                        <form method="POST" action="/clientes/painel/{{ $c->id }}" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="razao_social" value="{{ $c->razao_social }}" required style="width:150px;margin:0;padding:.25rem .45rem;">
+                            <input type="text" name="cpf_cnpj" value="{{ $c->cpf_cnpj }}" placeholder="CPF/CNPJ" style="width:125px;margin:0;padding:.25rem .45rem;">
+                            <input type="text" name="bairro" value="{{ $c->bairro }}" placeholder="Bairro" style="width:105px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td>
                         <form method="POST" action="/clientes/painel/{{ $c->id }}" onsubmit="return confirm('Excluir este cliente?');" style="display:inline;">
                             @csrf

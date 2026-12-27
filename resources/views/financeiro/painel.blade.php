@@ -79,16 +79,26 @@
             <tbody>
             @forelse($receber as $r)
                 <tr>
-                    <td>{{ $r->referencia }}</td>
-                    <td>{{ $r->data_vencimento }}</td>
-                    <td>R$ {{ number_format($r->valor_integral, 2, ',', '.') }}</td>
+                    <td colspan="3">
+                        <form method="POST" action="/financeiro/receber/{{ $r->id }}" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="referencia" value="{{ $r->referencia }}" required style="width:130px;margin:0;padding:.25rem .45rem;">
+                            <input type="date" name="data_vencimento" value="{{ $r->data_vencimento }}" required style="width:125px;margin:0;padding:.25rem .45rem;">
+                            <input type="number" step="0.01" name="valor_integral" value="{{ $r->valor_integral }}" required style="width:85px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td><span class="badge">{{ $r->status ? 'Pago' : 'Aberto' }}</span></td>
-                    <td>
+                    <td style="display:flex;gap:.3rem;flex-wrap:wrap;">
                         @if(!$r->status)
                             <form method="POST" action="/financeiro/receber/{{ $r->id }}/baixar">@csrf<button type="submit" class="btn-secondary">Receber</button></form>
-                        @else
-                            OK
                         @endif
+                        <form method="POST" action="/financeiro/receber/{{ $r->id }}" onsubmit="return confirm('Excluir conta a receber?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
                     </td>
                 </tr>
             @empty
@@ -106,16 +116,26 @@
             <tbody>
             @forelse($pagar as $p)
                 <tr>
-                    <td>{{ $p->referencia }}</td>
-                    <td>{{ $p->data_vencimento }}</td>
-                    <td>R$ {{ number_format($p->valor_integral, 2, ',', '.') }}</td>
+                    <td colspan="3">
+                        <form method="POST" action="/financeiro/pagar/{{ $p->id }}" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="referencia" value="{{ $p->referencia }}" required style="width:130px;margin:0;padding:.25rem .45rem;">
+                            <input type="date" name="data_vencimento" value="{{ $p->data_vencimento }}" required style="width:125px;margin:0;padding:.25rem .45rem;">
+                            <input type="number" step="0.01" name="valor_integral" value="{{ $p->valor_integral }}" required style="width:85px;margin:0;padding:.25rem .45rem;">
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td><span class="badge">{{ $p->status ? 'Pago' : 'Aberto' }}</span></td>
-                    <td>
+                    <td style="display:flex;gap:.3rem;flex-wrap:wrap;">
                         @if(!$p->status)
                             <form method="POST" action="/financeiro/pagar/{{ $p->id }}/baixar">@csrf<button type="submit" class="btn-secondary">Pagar</button></form>
-                        @else
-                            OK
                         @endif
+                        <form method="POST" action="/financeiro/pagar/{{ $p->id }}" onsubmit="return confirm('Excluir conta a pagar?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
                     </td>
                 </tr>
             @empty

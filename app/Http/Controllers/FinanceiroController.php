@@ -87,6 +87,42 @@ class FinanceiroController extends Controller
         return back()->with('flash_sucesso', 'Pagamento confirmado.');
     }
 
+    public function editarReceber(Request $request, int $id)
+    {
+        $conta = ContaReceber::findOrFail($id);
+        $dados = $request->validate([
+            'referencia' => ['required', 'string', 'max:150'],
+            'valor_integral' => ['required', 'numeric', 'min:0.01'],
+            'data_vencimento' => ['required', 'date'],
+        ]);
+        $conta->update($dados);
+        return back()->with('flash_sucesso', 'Conta a receber atualizada.');
+    }
+
+    public function excluirReceber(int $id)
+    {
+        ContaReceber::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Conta a receber excluída.');
+    }
+
+    public function editarPagar(Request $request, int $id)
+    {
+        $conta = ContaPagar::findOrFail($id);
+        $dados = $request->validate([
+            'referencia' => ['required', 'string', 'max:150'],
+            'valor_integral' => ['required', 'numeric', 'min:0.01'],
+            'data_vencimento' => ['required', 'date'],
+        ]);
+        $conta->update($dados);
+        return back()->with('flash_sucesso', 'Conta a pagar atualizada.');
+    }
+
+    public function excluirPagar(int $id)
+    {
+        ContaPagar::findOrFail($id)->delete();
+        return back()->with('flash_sucesso', 'Conta a pagar excluída.');
+    }
+
     public function conciliar(Request $request, DreService $dre)
     {
         $request->validate(['extrato' => ['required', 'file', 'mimes:csv,txt,ofx', 'max:2048']]);

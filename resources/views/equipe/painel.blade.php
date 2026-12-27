@@ -27,9 +27,20 @@
             @forelse($usuarios as $u)
                 <tr>
                     <td>{{ $u->id }}</td>
-                    <td>{{ $u->nome }}</td>
-                    <td>{{ $u->login }}</td>
-                    <td>{{ $u->adm ? 'Dono / Admin' : 'Operacional' }}</td>
+                    <td colspan="3">
+                        <form method="POST" action="/equipe/painel/{{ $u->id }}" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nome" value="{{ $u->nome }}" required style="width:130px;margin:0;padding:.25rem .45rem;">
+                            <input type="email" name="email" value="{{ $u->email }}" placeholder="E-mail" style="width:140px;margin:0;padding:.25rem .45rem;">
+                            <select name="perfil_nome" style="width:110px;margin:0;padding:.25rem .45rem;">
+                                @foreach($perfis as $pf)
+                                    <option value="{{ $pf->nome }}" @selected($u->adm && $pf->nome === 'dono')>{{ ucfirst($pf->nome) }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn-secondary">Salvar</button>
+                        </form>
+                    </td>
                     <td><span class="badge">{{ $u->ativo ? 'Ativo' : 'Inativo' }}</span></td>
                     <td style="display:flex;gap:6px;flex-wrap:wrap">
                         @if((int)(session('user_logged')['id'] ?? 0) !== (int)$u->id)

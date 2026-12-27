@@ -106,6 +106,7 @@ Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [DominioController::class, 'index'])->name('dominios.index');
     Route::post('/', [DominioController::class, 'store'])->name('dominios.store');
     Route::post('/{id}/verificar', [DominioController::class, 'verificar'])->name('dominios.verificar');
+    Route::delete('/{id}', [DominioController::class, 'destroy'])->name('dominios.excluir');
 });
 
 Route::get('/proposta/{token}', [PropostaPublicaController::class, 'show'])->name('proposta.publica');
@@ -154,8 +155,12 @@ Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro
 Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/painel', [FinanceiroController::class, 'index'])->name('financeiro.painel');
     Route::post('/receber', [FinanceiroController::class, 'criarReceber'])->name('financeiro.receber.criar');
+    Route::put('/receber/{id}', [FinanceiroController::class, 'editarReceber'])->name('financeiro.receber.editar');
+    Route::delete('/receber/{id}', [FinanceiroController::class, 'excluirReceber'])->name('financeiro.receber.excluir');
     Route::post('/receber/{id}/baixar', [FinanceiroController::class, 'baixarReceber'])->name('financeiro.receber.baixar');
     Route::post('/pagar', [FinanceiroController::class, 'criarPagar'])->name('financeiro.pagar.criar');
+    Route::put('/pagar/{id}', [FinanceiroController::class, 'editarPagar'])->name('financeiro.pagar.editar');
+    Route::delete('/pagar/{id}', [FinanceiroController::class, 'excluirPagar'])->name('financeiro.pagar.excluir');
     Route::post('/pagar/{id}/baixar', [FinanceiroController::class, 'baixarPagar'])->name('financeiro.pagar.baixar');
     Route::post('/conciliar', [FinanceiroController::class, 'conciliar'])->name('financeiro.conciliar');
     Route::get('/exportar/csv', [FinanceiroController::class, 'exportarCsv'])->name('financeiro.exportar.csv');
@@ -166,18 +171,21 @@ Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'clientes'])->name('clientes.painel');
     Route::get('/crm', [ClienteCrmController::class, 'index'])->name('clientes.crm');
     Route::post('/painel', [PainelController::class, 'criarCliente'])->name('clientes.criar');
+    Route::put('/painel/{id}', [PainelController::class, 'editarCliente'])->name('clientes.editar');
     Route::delete('/painel/{id}', [PainelController::class, 'excluirCliente'])->name('clientes.excluir');
 });
 
 Route::prefix('produtos')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'produtos'])->name('produtos.painel');
     Route::post('/painel', [PainelController::class, 'criarProduto'])->name('produtos.criar');
+    Route::put('/painel/{id}', [PainelController::class, 'editarProduto'])->name('produtos.editar');
     Route::delete('/painel/{id}', [PainelController::class, 'excluirProduto'])->name('produtos.excluir');
 });
 
 Route::prefix('equipe')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'equipe'])->name('equipe.painel');
     Route::post('/painel', [PainelController::class, 'criarMembroEquipe'])->name('equipe.criar');
+    Route::put('/painel/{id}', [PainelController::class, 'editarMembroEquipe'])->name('equipe.editar');
     Route::post('/painel/{id}/toggle', [PainelController::class, 'toggleMembroEquipe'])->name('equipe.toggle');
     Route::delete('/painel/{id}', [PainelController::class, 'excluirMembroEquipe'])->name('equipe.excluir');
 });
