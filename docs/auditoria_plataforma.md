@@ -19,7 +19,8 @@
 | **Autenticação & Senhas** | `PasswordService` (Bcrypt/Argon2id com rehash automático de legado) + `TwoFactorService` (TOTP) + `AuditLogger` | Aprovado |
 | **Domínios & TLS** | `CaddyAskController` (`/internal/caddy/ask`) autorizando apenas domínios verificados e ativos; redirecionamento `www`/raiz | Aprovado |
 | **Conformidade Fiscal** | `FiscalValidadoMiddleware` bloqueando emissão fiscal enquanto `fiscal_validado_contador = false` | Aprovado |
-| **Proteção Web** | CSRF em formulários, validação rigorosa de entrada e uploads (`mimes:png,jpg,jpeg,webp`, máx. 4MB), escape XSS (`{{ }}`) | Aprovado |
+| **Proteção Web** | CSRF em formulários, validação rigorosa de entrada e uploads (`mimes:png,jpg,jpeg,webp`, máx. 4MB), escape XSS (`{{ }}`, 0 ocorrências de `{!! !!}` nas views) | Aprovado |
+| **Consistência de Rotas** | 100% das rotas em `routes/web.php` validadas contra controllers e métodos existentes; fallback de marca padronizado para `BrewFlow` em `TwoFactorController` | Aprovado |
 
 ---
 
