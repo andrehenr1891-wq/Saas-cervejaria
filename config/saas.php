@@ -23,6 +23,7 @@ return [
                 'site', 'catalogo', 'orcamentos',
                 'barris', 'chopeiras', 'reservas',
                 'producao', 'financeiro', 'revendedores',
+                'taplist', 'precificacao', 'alertas',
             ],
         ],
     ],

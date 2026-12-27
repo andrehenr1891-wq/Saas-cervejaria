@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContaPagar;
+use App\Models\ContaReceber;
 use App\Models\InsumoEstoque;
+use App\Models\Lote;
+use App\Models\ManutencaoChopeira;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
+use App\Services\EventoChopeService;
 use App\Services\IndicadoresService;
 use Illuminate\Http\Request;
 
@@ -32,5 +37,40 @@ class GestaoController extends Controller
         }
 
         return view('gestao.indicadores', compact('indicadores', 'periodo'));
+    }
+
+    public function alertas(EventoChopeService $eventoService)
+    {
+        $hoje = now()->toDateString();
+        $em15Dias = now()->addDays(15)->toDateString();
+        $em7Dias = now()->addDays(7)->toDateString();
+
+        $ativosFora = collect($eventoService->ativosFora());
+        $lotesVencendo = Lote::where('status', 'ativo')
+            ->where('data_validade', '<=', $em15Dias)
+            ->orderBy('data_validade')
+            ->get();
+        $insumosBaixos = InsumoEstoque::get()->filter->abaixoDoMinimo();
+        $manutencoesVencidas = ManutencaoChopeira::whereNotNull('proxima_manutencao')
+            ->where('proxima_manutencao', '<=', $em7Dias)
+            ->orderBy('proxima_manutencao')
+            ->get();
+        $contasReceber = ContaReceber::where('status', 0)
+            ->where('data_vencimento', '<=', $em7Dias)
+            ->orderBy('data_vencimento')
+            ->get();
+        $contasPagar = ContaPagar::where('status', 0)
+            ->where('data_vencimento', '<=', $em7Dias)
+            ->orderBy('data_vencimento')
+            ->get();
+
+        $totalAlertas = $ativosFora->count() + $lotesVencendo->count() + $insumosBaixos->count()
+            + $manutencoesVencidas->count() + $contasReceber->count() + $contasPagar->count();
+
+        return view('gestao.alertas', compact(
+            'ativosFora', 'lotesVencendo', 'insumosBaixos',
+            'manutencoesVencidas', 'contasReceber', 'contasPagar',
+            'totalAlertas', 'hoje'
+        ));
     }
 }

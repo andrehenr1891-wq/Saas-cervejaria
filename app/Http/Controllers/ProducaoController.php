@@ -143,4 +143,43 @@ class ProducaoController extends Controller
         OrdemProducao::findOrFail($id)->delete();
         return back()->with('flash_sucesso', 'Ordem de produção excluída.');
     }
+
+    public function precificacao(Request $request)
+    {
+        $impostoPct = max(0.0, min(50.0, (float) $request->query('imposto_pct', 12)));
+        $margemPct = max(0.0, min(85.0, (float) $request->query('margem_pct', 45)));
+        $margemB2bPct = max(0.0, min(80.0, (float) $request->query('margem_b2b_pct', 30)));
+
+        $ordens = OrdemProducao::with('ficha')
+            ->where('estagio', 'concluida')
+            ->orderByDesc('id')
+            ->limit(25)
+            ->get();
+
+        $simulacoes = $ordens->map(function ($op) use ($impostoPct, $margemPct, $margemB2bPct) {
+            $vol = (float) ($op->volume_envasado_litros > 0 ? $op->volume_envasado_litros : $op->volume_planejado_litros);
+            $custoTotal = (float) ($op->custo_total > 0 ? $op->custo_total : ($op->custo_insumos + $op->custo_operacional));
+            $custoLitro = $op->custo_por_litro > 0
+                ? (float) $op->custo_por_litro
+                : ($vol > 0 ? round($custoTotal / $vol, 4) : 0.0);
+
+            $divisorVenda = max(0.1, 1 - (($impostoPct + $margemPct) / 100));
+            $divisorB2b = max(0.1, 1 - (($impostoPct + $margemB2bPct) / 100));
+
+            $precoLitro = round($custoLitro / $divisorVenda, 2);
+            $precoB2bLitro = round($custoLitro / $divisorB2b, 2);
+
+            return [
+                'op' => $op,
+                'custo_litro' => $custoLitro,
+                'preco_litro' => $precoLitro,
+                'preco_30l' => round($precoLitro * 30, 2),
+                'preco_50l' => round($precoLitro * 50, 2),
+                'preco_b2b_litro' => $precoB2bLitro,
+                'preco_b2b_50l' => round($precoB2bLitro * 50, 2),
+            ];
+        });
+
+        return view('producao.precificacao', compact('simulacoes', 'impostoPct', 'margemPct', 'margemB2bPct'));
+    }
 }

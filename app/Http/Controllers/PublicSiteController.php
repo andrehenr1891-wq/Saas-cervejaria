@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Empresa;
+use App\Models\Lote;
 use App\Models\Produto;
 use App\Models\Scopes\TenantScope;
 use App\Models\SiteBanner;
@@ -188,5 +190,19 @@ class PublicSiteController extends Controller
 
             return view('site_publico.pagina', $data);
         });
+    }
+
+    public function rastreioLote(string $codigoLote)
+    {
+        $lote = Lote::withoutGlobalScope(TenantScope::class)
+            ->where('codigo_lote', $codigoLote)
+            ->firstOrFail();
+
+        $empresa = Empresa::find($lote->empresa_id);
+        $site = SiteConfig::withoutGlobalScope(TenantScope::class)
+            ->where('empresa_id', $lote->empresa_id)
+            ->first();
+
+        return view('site_publico.rastreio', compact('lote', 'empresa', 'site'));
     }
 }

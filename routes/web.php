@@ -25,6 +25,7 @@ use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\QrAtivoController;
 use App\Http\Controllers\SiteEditorController;
 use App\Http\Controllers\SiteSolicitacaoController;
+use App\Http\Controllers\TaplistController;
 use App\Http\Controllers\TenantFileController;
 use App\Http\Controllers\TwoFactorController;
 use Illuminate\Http\Request;
@@ -82,7 +83,9 @@ Route::post('/leads/capturar', [AdminMarketingController::class, 'capturarLead']
 Route::get('/termos-de-uso', fn () => view('landing.legal', ['titulo' => 'Termos de Uso', 'tipo' => 'termos']))->name('legal.termos');
 Route::get('/privacidade-plataforma', fn () => view('landing.legal', ['titulo' => 'Política de Privacidade', 'tipo' => 'privacidade']))->name('legal.privacidade');
 
+Route::get('/s/{slug}/taplist', [TaplistController::class, 'publico'])->name('taplist.publico');
 Route::get('/s/{slug}/{pagina?}', [PublicSiteController::class, 'previewPorSlug'])->name('site.publico.slug');
+Route::get('/rastreio/{codigoLote}', [PublicSiteController::class, 'rastreioLote'])->name('lote.rastreio.publico');
 
 Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'download'])
     ->middleware('verificaEmpresa')
@@ -171,6 +174,7 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
     Route::post('/ordens/{opId}/concluir', [ProducaoController::class, 'concluirEnvase'])->name('producao.ordens.concluir');
     Route::get('/rastreio/{loteFornecedor}', [ProducaoController::class, 'rastrear'])->name('producao.rastreio');
     Route::get('/insumos', [InsumoController::class, 'index'])->name('producao.insumos.index');
+    Route::get('/precificacao', [ProducaoController::class, 'precificacao'])->middleware('planoRecurso:precificacao')->name('producao.precificacao');
     Route::post('/insumos', [InsumoController::class, 'store'])->name('producao.insumos.store');
     Route::put('/insumos/{id}', [InsumoController::class, 'update'])->name('producao.insumos.update');
     Route::delete('/insumos/{id}', [InsumoController::class, 'destroy'])->name('producao.insumos.destroy');
@@ -179,6 +183,14 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
 
 Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
+    Route::get('/alertas', [GestaoController::class, 'alertas'])->middleware('planoRecurso:alertas')->name('gestao.alertas');
+});
+
+Route::prefix('taplist')->middleware(['verificaEmpresa', 'planoRecurso:taplist'])->group(function () {
+    Route::get('/', [TaplistController::class, 'index'])->name('taplist.index');
+    Route::post('/', [TaplistController::class, 'store'])->name('taplist.store');
+    Route::put('/{id}', [TaplistController::class, 'update'])->name('taplist.update');
+    Route::delete('/{id}', [TaplistController::class, 'destroy'])->name('taplist.destroy');
 });
 
 Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {

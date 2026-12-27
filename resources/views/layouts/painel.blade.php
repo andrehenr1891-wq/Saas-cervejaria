@@ -57,10 +57,16 @@
     <div class="brand">@include('components.logo', ['size' => 'md', 'theme' => 'dark'])</div>
 
     <div class="sep">Visão Geral</div>
-    <a href="/gestao/indicadores" class="{{ request()->is('gestao*') ? 'active' : '' }}">
+    <a href="/gestao/indicadores" class="{{ request()->is('gestao/indicadores*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         Indicadores &amp; Operação
     </a>
+    @if(\App\Models\Plano::tenantPermite('alertas'))
+    <a href="/gestao/alertas" class="{{ request()->is('gestao/alertas*') ? 'active' : '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Central de Alertas
+    </a>
+    @endif
 
     @if(\App\Models\Plano::tenantPermite('producao') || \App\Models\Plano::tenantPermite('insumos') || \App\Models\Plano::tenantPermite('produtos'))
     <div class="sep">Produção &amp; Estoque</div>
@@ -74,6 +80,12 @@
     <a href="/producao/insumos" class="{{ request()->is('producao/insumos*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         Estoque de Insumos
+    </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('precificacao'))
+    <a href="/producao/precificacao" class="{{ request()->is('producao/precificacao*') ? 'active' : '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Precificação &amp; Margem
     </a>
     @endif
     @if(\App\Models\Plano::tenantPermite('produtos'))
@@ -97,6 +109,12 @@
     <a href="/eventos/entregas" class="{{ request()->is('eventos/entregas*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         Rota de Entregas &amp; QR
+    </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('taplist'))
+    <a href="/taplist" class="{{ request()->is('taplist*') ? 'active' : '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Taplist Digital &amp; TV
     </a>
     @endif
     @if(\App\Models\Plano::tenantPermite('clientes_crm'))

@@ -18,6 +18,9 @@ class Plano extends Model
         'financeiro' => 'Financeiro, DRE & Conciliação',
         'revendedores' => 'Portal de Revendedores B2B',
         'api_mobile' => 'API Mobile & PWA',
+        'taplist' => 'Taplist Digital & TV',
+        'precificacao' => 'Simulador de Custo & Precificação',
+        'alertas' => 'Central de Alertas Operacionais',
     ];
 
     public const RECURSO_MAP = [
@@ -35,6 +38,9 @@ class Plano extends Model
         'financeiro' => 'financeiro',
         'revendedores' => 'revendedores',
         'api_mobile' => 'api_mobile',
+        'taplist' => 'taplist',
+        'precificacao' => 'precificacao',
+        'alertas' => 'alertas',
     ];
 
     protected $fillable = [
