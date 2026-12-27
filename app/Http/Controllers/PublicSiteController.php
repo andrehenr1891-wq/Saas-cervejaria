@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produto;
+use App\Models\Scopes\TenantScope;
 use App\Models\SiteBanner;
 use App\Models\SiteConfig;
 use App\Models\SiteDepoimento;
@@ -153,5 +154,39 @@ class PublicSiteController extends Controller
         }
 
         return TenantStorage::response($relativePath);
+    }
+
+    public function previewPorSlug(string $slug, string $pagina = 'inicio')
+    {
+        $site = SiteConfig::withoutGlobalScope(TenantScope::class)->where('slug', $slug)->firstOrFail();
+        $donoLogado = (int) (session('user_logged')['empresa'] ?? 0) === (int) $site->empresa_id;
+
+        if (!$site->ativo && !$donoLogado) {
+            abort(404);
+        }
+
+        $paginasPermitidas = ['inicio', 'sobre', 'cervejas', 'chopes', 'eventos', 'orcamento', 'pontos-de-venda', 'contato', 'privacidade'];
+        if (!in_array($pagina, $paginasPermitidas, true)) {
+            abort(404);
+        }
+
+        $paginaView = $pagina === 'pontos-de-venda' ? 'pontos_de_venda' : $pagina;
+
+        return app(TenantContext::class)->runAs((int) $site->empresa_id, function () use ($site, $paginaView) {
+            $data = [
+                'site' => $site,
+                'cfg' => $site->config ?? [],
+                'banners' => SiteBanner::where('ativo', true)->orderBy('ordem')->orderBy('id')->get(),
+                'galeriasCervejaria' => SiteGaleria::where('categoria', 'cervejaria')->orderBy('ordem')->orderBy('id')->get(),
+                'galeriasEventos' => SiteGaleria::where('categoria', 'evento')->orderBy('ordem')->orderBy('id')->get(),
+                'pontosVenda' => SitePontoVenda::where('ativo', true)->orderBy('id')->get(),
+                'depoimentos' => SiteDepoimento::where('ativo', true)->orderBy('id')->get(),
+                'destaques' => Produto::where('inativo', false)->where('destaque', true)->limit(6)->get(),
+                'produtos' => Produto::where('inativo', false)->limit(50)->get(),
+                'pagina' => $paginaView,
+            ];
+
+            return view('site_publico.pagina', $data);
+        });
     }
 }

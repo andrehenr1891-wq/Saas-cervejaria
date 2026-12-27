@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Dominio;
 use App\Models\Produto;
 use App\Models\SiteBanner;
 use App\Models\SiteConfig;
@@ -24,15 +25,50 @@ class SiteEditorController extends Controller
             ['slug' => 'cervejaria-' . $empresaId, 'titulo' => 'Minha Cervejaria', 'modelo' => 'classico', 'ativo' => true]
         );
 
+        $banners = SiteBanner::orderBy('ordem')->orderBy('id')->get();
+        $galerias = SiteGaleria::orderBy('ordem')->orderBy('id')->get();
+        $pontosVenda = SitePontoVenda::orderBy('id')->get();
+        $depoimentos = SiteDepoimento::orderBy('id')->get();
+        $produtos = Produto::where('inativo', false)->orderByDesc('destaque')->orderBy('nome')->get();
+        $dominios = Dominio::orderByDesc('principal')->orderByDesc('id')->get();
+
+        $cfg = $site->config ?? [];
+        $checklist = [
+            'identidade' => !empty($site->titulo) && !empty($cfg['texto_inicio']),
+            'banners_historia' => $banners->count() > 0 || !empty($cfg['texto_sobre']),
+            'catalogo_eventos' => $produtos->count() > 0 || $galerias->count() > 0,
+            'contato_seo' => !empty($cfg['whatsapp']) || !empty($cfg['email_contato']),
+            'publicado' => (bool) $site->ativo,
+        ];
+        $concluidos = collect($checklist)->filter()->count();
+        $progresso = (int) round(($concluidos / count($checklist)) * 100);
+
         return view('site_editor.edit', [
             'site' => $site,
             'modelos' => self::MODELOS,
-            'banners' => SiteBanner::orderBy('ordem')->orderBy('id')->get(),
-            'galerias' => SiteGaleria::orderBy('ordem')->orderBy('id')->get(),
-            'pontosVenda' => SitePontoVenda::orderBy('id')->get(),
-            'depoimentos' => SiteDepoimento::orderBy('id')->get(),
-            'produtos' => Produto::where('inativo', false)->orderByDesc('destaque')->orderBy('nome')->get(),
+            'banners' => $banners,
+            'galerias' => $galerias,
+            'pontosVenda' => $pontosVenda,
+            'depoimentos' => $depoimentos,
+            'produtos' => $produtos,
+            'dominios' => $dominios,
+            'checklist' => $checklist,
+            'progresso' => $progresso,
         ]);
+    }
+
+    public function publicar()
+    {
+        $site = SiteConfig::firstOrFail();
+        $site->ativo = !$site->ativo;
+        $site->save();
+
+        return redirect()->route('site.editor.edit')->with(
+            'flash_sucesso',
+            $site->ativo
+                ? "Site publicado com sucesso! Acesse em /s/{$site->slug}."
+                : 'Site colocado em modo rascunho.'
+        );
     }
 
     public function update(Request $request)

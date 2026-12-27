@@ -82,6 +82,8 @@ Route::post('/leads/capturar', [AdminMarketingController::class, 'capturarLead']
 Route::get('/termos-de-uso', fn () => view('landing.legal', ['titulo' => 'Termos de Uso', 'tipo' => 'termos']))->name('legal.termos');
 Route::get('/privacidade-plataforma', fn () => view('landing.legal', ['titulo' => 'Política de Privacidade', 'tipo' => 'privacidade']))->name('legal.privacidade');
 
+Route::get('/s/{slug}/{pagina?}', [PublicSiteController::class, 'previewPorSlug'])->name('site.publico.slug');
+
 Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'download'])
     ->middleware('verificaEmpresa')
     ->name('tenant.file.download');
@@ -89,6 +91,7 @@ Route::get('/tenant-files/{folder}/{filename}', [TenantFileController::class, 'd
 Route::prefix('site')->middleware('verificaEmpresa')->group(function () {
     Route::get('/editor', [SiteEditorController::class, 'edit'])->name('site.editor.edit');
     Route::post('/editor', [SiteEditorController::class, 'update'])->name('site.editor.update');
+    Route::post('/editor/publicar', [SiteEditorController::class, 'publicar'])->name('site.editor.publicar');
     Route::post('/banners', [SiteEditorController::class, 'storeBanner'])->name('site.banners.store');
     Route::delete('/banners/{id}', [SiteEditorController::class, 'deleteBanner'])->name('site.banners.delete');
     Route::post('/galerias', [SiteEditorController::class, 'storeGaleria'])->name('site.galerias.store');
