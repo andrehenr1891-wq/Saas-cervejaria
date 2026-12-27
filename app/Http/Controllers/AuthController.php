@@ -23,6 +23,12 @@ class AuthController extends Controller
             Artisan::call('migrate', ['--force' => true]);
             Artisan::call('db:seed', ['--force' => true]);
         }
+
+        $bootLogin = trim((string) env('BOOTSTRAP_ADMIN_LOGIN', ''));
+        $bootPass = (string) env('BOOTSTRAP_ADMIN_PASSWORD', '');
+        if ($bootLogin !== '' && strlen($bootPass) >= 8 && !Usuario::withoutGlobalScopes()->where('login', $bootLogin)->exists()) {
+            Artisan::call('saas:criar-admin', ['login' => $bootLogin, 'senha' => $bootPass]);
+        }
     }
 
     public function showLogin()
