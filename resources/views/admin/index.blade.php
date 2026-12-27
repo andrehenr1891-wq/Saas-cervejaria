@@ -24,9 +24,15 @@
     </div>
 
     <div class="card">
-        <h3>Cervejarias Cadastradas ({{ $empresas->count() }})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+            <h3 style="margin:0;">Cervejarias Cadastradas ({{ $empresas->total() }})</h3>
+            <form method="GET" action="/admin" style="display:flex;gap:.4rem;">
+                <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Buscar nome ou CNPJ..." style="margin:0;width:190px;">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
         <table>
-            <thead><tr><th>ID</th><th>Nome</th><th>CNPJ</th><th>Status</th><th>Fiscal</th></tr></thead>
+            <thead><tr><th>ID</th><th>Nome</th><th>CNPJ</th><th>Status</th><th>Fiscal</th><th>Ações</th></tr></thead>
             <tbody>
             @foreach($empresas as $e)
                 <tr>
@@ -35,10 +41,28 @@
                     <td>{{ $e->cpf_cnpj }}</td>
                     <td>{{ $e->status ? 'Ativa' : 'Bloqueada' }}</td>
                     <td>{{ $e->fiscal_validado_contador ? 'Validado' : 'Pendente' }}</td>
+                    <td style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                        <form method="POST" action="/admin/cervejarias/{{ $e->id }}/toggle-status" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-secondary">{{ $e->status ? 'Bloquear' : 'Ativar' }}</button>
+                        </form>
+                        <form method="POST" action="/admin/cervejarias/{{ $e->id }}/validar-fiscal" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-secondary">{{ $e->fiscal_validado_contador ? 'Revogar Fiscal' : 'Validar Fiscal' }}</button>
+                        </form>
+                        @if((int)(session('user_logged')['empresa'] ?? 0) !== (int)$e->id)
+                        <form method="POST" action="/admin/cervejarias/{{ $e->id }}" onsubmit="return confirm('Excluir esta cervejaria e todos os seus dados?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
+                        @endif
+                    </td>
                 </tr>
             @endforeach
             </tbody>
         </table>
+        <div style="margin-top:.75rem;">{{ $empresas->links() }}</div>
     </div>
 </div>
 
@@ -60,6 +84,7 @@
             @endforeach
             </tbody>
         </table>
+        <div style="margin-top:.75rem;">{{ $empresas->links() }}</div>
     </div>
 
     <div class="card">
@@ -88,6 +113,7 @@
             @endforeach
             </tbody>
         </table>
+        <div style="margin-top:.75rem;">{{ $empresas->links() }}</div>
     </div>
 </div>
 @endsection

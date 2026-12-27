@@ -12,35 +12,53 @@ use App\Models\GatewayConfig;
 use App\Models\Lote;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
+use App\Models\PerfilAcesso;
 use App\Models\Plano;
+use App\Models\PlanoEmpresa;
 use App\Models\Produto;
 use App\Models\Revendedor;
+use App\Models\SiteConfig;
 use App\Models\TabelaPrecoRevenda;
+use App\Models\Usuario;
+use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
+use App\Services\EventoChopeService;
+use App\Services\PasswordService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PainelController extends Controller
 {
-    public function admin()
+    private function assertSuper(): void
     {
         $usr = session('user_logged');
         if (!$usr || empty($usr['super'])) {
             abort(403, 'Acesso restrito ao Super Admin.');
         }
+    }
+
+    public function admin(Request $request)
+    {
+        $this->assertSuper();
+        $q = trim((string) $request->query('q', ''));
+        $empresas = Empresa::when($q !== '', fn ($query) => $query->where('razao_social', 'like', "%{$q}%")
+            ->orWhere('nome_fantasia', 'like', "%{$q}%")
+            ->orWhere('cpf_cnpj', 'like', "%{$q}%"))
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.index', [
-            'empresas' => Empresa::orderByDesc('id')->get(),
+            'empresas' => $empresas,
             'planos' => Plano::orderBy('valor')->get(),
             'gateways' => GatewayConfig::all(),
+            'q' => $q,
         ]);
     }
 
     public function adminCriarCervejaria(Request $request, CervejariaOnboardingService $onboarding)
     {
-        $usr = session('user_logged');
-        if (!$usr || empty($usr['super'])) {
-            abort(403);
-        }
+        $this->assertSuper();
 
         $dados = $request->validate([
             'razao_social' => ['required', 'string', 'max:150'],
@@ -58,9 +76,59 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Cervejaria cadastrada com dono, perfis, plano e site inicial!');
     }
 
-    public function clientes()
+    public function adminExcluirCervejaria(int $id)
     {
-        return view('clientes.painel', ['clientes' => Cliente::orderByDesc('id')->get()]);
+        $this->assertSuper();
+        $usr = session('user_logged');
+        if ((int) ($usr['empresa'] ?? 0) === $id) {
+            return back()->withErrors(['empresa' => 'Não é possível excluir a empresa da sessão atual.']);
+        }
+
+        $empresa = Empresa::findOrFail($id);
+
+        DB::transaction(function () use ($empresa) {
+            Usuario::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            PerfilAcesso::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            PlanoEmpresa::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            SiteConfig::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            Dominio::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            Cliente::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            Produto::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            $empresa->delete();
+        });
+
+        AuditService::registrar('cervejaria_excluida', get_id_user(), null, 'empresas', $id);
+        return back()->with('flash_sucesso', 'Cervejaria excluída com sucesso.');
+    }
+
+    public function adminToggleStatusCervejaria(int $id)
+    {
+        $this->assertSuper();
+        $empresa = Empresa::findOrFail($id);
+        $empresa->status = $empresa->status ? 0 : 1;
+        $empresa->save();
+        return back()->with('flash_sucesso', 'Status da cervejaria atualizado.');
+    }
+
+    public function adminValidarFiscal(int $id)
+    {
+        $this->assertSuper();
+        $empresa = Empresa::findOrFail($id);
+        $empresa->fiscal_validado_contador = !$empresa->fiscal_validado_contador;
+        $empresa->save();
+        return back()->with('flash_sucesso', 'Validação fiscal atualizada.');
+    }
+
+    public function clientes(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $clientes = Cliente::when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
+            $sub->where('razao_social', 'like', "%{$q}%")
+                ->orWhere('nome_fantasia', 'like', "%{$q}%")
+                ->orWhere('cpf_cnpj', 'like', "%{$q}%");
+        }))->orderByDesc('id')->paginate(15)->withQueryString();
+
+        return view('clientes.painel', compact('clientes', 'q'));
     }
 
     public function criarCliente(Request $request)
@@ -79,9 +147,22 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Cliente cadastrado com sucesso.');
     }
 
-    public function produtos()
+    public function excluirCliente(int $id)
     {
-        return view('produtos.painel', ['produtos' => Produto::orderByDesc('id')->get()]);
+        $cliente = Cliente::findOrFail($id);
+        $cliente->delete();
+        return back()->with('flash_sucesso', 'Cliente excluído com sucesso.');
+    }
+
+    public function produtos(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $produtos = Produto::when($q !== '', fn ($query) => $query->where('nome', 'like', "%{$q}%"))
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('produtos.painel', compact('produtos', 'q'));
     }
 
     public function criarProduto(Request $request)
@@ -96,19 +177,93 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Produto cadastrado com sucesso.');
     }
 
+    public function excluirProduto(int $id)
+    {
+        $produto = Produto::findOrFail($id);
+        $produto->delete();
+        return back()->with('flash_sucesso', 'Produto excluído com sucesso.');
+    }
+
+    public function equipe()
+    {
+        return view('equipe.painel', [
+            'usuarios' => Usuario::orderByDesc('id')->get(),
+            'perfis' => PerfilAcesso::all(),
+        ]);
+    }
+
+    public function criarMembroEquipe(Request $request)
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:120'],
+            'login' => ['required', 'string', 'max:60', 'unique:usuarios,login'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'senha' => ['required', 'string', 'min:8'],
+            'perfil_nome' => ['required', 'string'],
+        ]);
+
+        $perfil = PerfilAcesso::where('nome', $dados['perfil_nome'])->first();
+        Usuario::create([
+            'nome' => $dados['nome'],
+            'login' => $dados['login'],
+            'email' => $dados['email'] ?? '',
+            'senha' => PasswordService::hash($dados['senha']),
+            'adm' => $dados['perfil_nome'] === 'dono' ? 1 : 0,
+            'ativo' => 1,
+            'permissao' => $perfil ? $perfil->permissao : '[]',
+        ]);
+
+        return back()->with('flash_sucesso', 'Membro adicionado à equipe!');
+    }
+
     public function dominios()
     {
         return view('dominios.painel', ['dominios' => Dominio::orderByDesc('principal')->get()]);
     }
 
-    public function eventos()
+    public function eventos(EventoChopeService $service)
     {
         return view('eventos.painel', [
             'pedidos' => PedidoEvento::orderByDesc('id')->get(),
             'barris' => Barril::all(),
             'chopeiras' => Chopeira::all(),
             'lotes' => Lote::all(),
+            'ativosFora' => $service->ativosFora(),
         ]);
+    }
+
+    public function criarLote(Request $request)
+    {
+        $dados = $request->validate([
+            'codigo_lote' => ['required', 'string', 'max:60'],
+            'estilo' => ['required', 'string', 'max:120'],
+            'volume_inicial_litros' => ['required', 'numeric', 'min:1'],
+            'data_envase' => ['required', 'date'],
+            'data_validade' => ['required', 'date'],
+        ]);
+        Lote::create(array_merge($dados, ['volume_disponivel_litros' => $dados['volume_inicial_litros'], 'status' => 'ativo']));
+        return back()->with('flash_sucesso', 'Lote cadastrado.');
+    }
+
+    public function criarBarril(Request $request)
+    {
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'capacidade_litros' => ['required', 'numeric', 'min:1'],
+        ]);
+        Barril::create(array_merge($dados, ['status' => 'vazio']));
+        return back()->with('flash_sucesso', 'Barril cadastrado.');
+    }
+
+    public function criarChopeira(Request $request)
+    {
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'modelo' => ['required', 'string', 'max:120'],
+            'torneiras' => ['required', 'integer', 'min:1'],
+        ]);
+        Chopeira::create(array_merge($dados, ['status' => 'disponivel']));
+        return back()->with('flash_sucesso', 'Chopeira cadastrada.');
     }
 
     public function producao()
@@ -124,6 +279,7 @@ class PainelController extends Controller
         return view('revendedor.painel', [
             'revendedores' => Revendedor::all(),
             'tabelas' => TabelaPrecoRevenda::all(),
+            'produtos' => Produto::all(),
         ]);
     }
 }

@@ -13,17 +13,35 @@
         </form>
     </div>
     <div class="card">
-        <h3>Produtos Cadastrados ({{ $produtos->count() }})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+            <h3 style="margin:0;">Produtos Cadastrados ({{ $produtos->total() }})</h3>
+            <form method="GET" action="/produtos/painel" style="display:flex;gap:.4rem;">
+                <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Buscar produto..." style="margin:0;width:190px;">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
         <table>
-            <thead><tr><th>ID</th><th>Nome</th><th>Valor</th></tr></thead>
+            <thead><tr><th>ID</th><th>Nome</th><th>Valor</th><th>Ações</th></tr></thead>
             <tbody>
             @forelse($produtos as $p)
-                <tr><td>{{ $p->id }}</td><td>{{ $p->nome }}</td><td>R$ {{ number_format($p->valor_venda, 2, ',', '.') }}</td></tr>
+                <tr>
+                    <td>{{ $p->id }}</td>
+                    <td>{{ $p->nome }}</td>
+                    <td>R$ {{ number_format($p->valor_venda, 2, ',', '.') }}</td>
+                    <td>
+                        <form method="POST" action="/produtos/painel/{{ $p->id }}" onsubmit="return confirm('Excluir este produto?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
             @empty
-                <tr><td colspan="3">Nenhum produto cadastrado.</td></tr>
+                <tr><td colspan="4">Nenhum produto cadastrado.</td></tr>
             @endforelse
             </tbody>
         </table>
+        <div style="margin-top:.75rem;">{{ $produtos->links() }}</div>
     </div>
 </div>
 @endsection

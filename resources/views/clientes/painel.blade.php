@@ -17,17 +17,36 @@
         </form>
     </div>
     <div class="card">
-        <h3>Clientes Cadastrados ({{ $clientes->count() }})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+            <h3 style="margin:0;">Clientes Cadastrados ({{ $clientes->total() }})</h3>
+            <form method="GET" action="/clientes/painel" style="display:flex;gap:.4rem;">
+                <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Buscar nome ou CPF/CNPJ..." style="margin:0;width:210px;">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
         <table>
-            <thead><tr><th>ID</th><th>Nome</th><th>CPF/CNPJ</th><th>Bairro</th></tr></thead>
+            <thead><tr><th>ID</th><th>Nome</th><th>CPF/CNPJ</th><th>Bairro</th><th>Ações</th></tr></thead>
             <tbody>
             @forelse($clientes as $c)
-                <tr><td>{{ $c->id }}</td><td>{{ $c->nome_fantasia ?: $c->razao_social }}</td><td>{{ $c->cpf_cnpj }}</td><td>{{ $c->bairro }}</td></tr>
+                <tr>
+                    <td>{{ $c->id }}</td>
+                    <td>{{ $c->nome_fantasia ?: $c->razao_social }}</td>
+                    <td>{{ $c->cpf_cnpj }}</td>
+                    <td>{{ $c->bairro }}</td>
+                    <td>
+                        <form method="POST" action="/clientes/painel/{{ $c->id }}" onsubmit="return confirm('Excluir este cliente?');" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
             @empty
-                <tr><td colspan="4">Nenhum cliente cadastrado.</td></tr>
+                <tr><td colspan="5">Nenhum cliente cadastrado.</td></tr>
             @endforelse
             </tbody>
         </table>
+        <div style="margin-top:.75rem;">{{ $clientes->links() }}</div>
     </div>
 </div>
 @endsection

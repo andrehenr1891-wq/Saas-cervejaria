@@ -6,9 +6,11 @@
     <title>QR {{ $ativo->codigo }}</title>
     <style>
         body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 1rem; }
-        .box { max-width: 440px; margin: 0 auto; background: #fff; padding: 1.25rem; border-radius: 10px; }
+        .box { max-width: 440px; margin: 0 auto; background: #fff; padding: 1.25rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
         select, input, button { width: 100%; padding: .75rem; margin-top: .5rem; box-sizing: border-box; border-radius: 6px; border: 1px solid #cbd5e1; }
-        button { background: #b45309; color: #fff; border: 0; font-weight: 700; margin-top: 1rem; }
+        button { background: #b45309; color: #fff; border: 0; font-weight: 700; margin-top: .85rem; cursor: pointer; }
+        .btn-cam { background: #0f172a; margin-bottom: .75rem; }
+        video { width: 100%; border-radius: 8px; display: none; margin-top: .5rem; background: #000; }
         .ok { background: #dcfce7; color: #166534; padding: .75rem; border-radius: 6px; margin-bottom: .75rem; }
     </style>
 </head>
@@ -16,11 +18,16 @@
 <div class="box">
     <h2>{{ strtoupper($tipo) }}: {{ $ativo->codigo }}</h2>
     <p>Status atual: <strong>{{ $ativo->status }}</strong></p>
+
+    <button type="button" class="btn-cam" onclick="iniciarScanner()">Escanear Outro QR com a Câmera</button>
+    <video id="qr-video" playsinline></video>
+    <div id="qr-status" style="font-size:.82rem;color:#475569;margin-bottom:.5rem;"></div>
+
     @if(session('flash_sucesso'))
         <div class="ok">{{ session('flash_sucesso') }}</div>
     @endif
 
-    <form method="POST" action="{{ url('/eventos/qr/' . $ativo->codigo) }}">
+    <form method="POST" action="/eventos/qr/{{ $ativo->codigo }}">
         @csrf
         <label>Ação</label>
         <select name="acao" required>
@@ -40,5 +47,41 @@
         <button type="submit">Confirmar</button>
     </form>
 </div>
+<script>
+async function iniciarScanner() {
+    const video = document.getElementById('qr-video');
+    const status = document.getElementById('qr-status');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Câmera indisponível neste navegador.';
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        await video.play();
+        if (!('BarcodeDetector' in window)) {
+            status.textContent = 'Aponte a câmera para o QR (use navegador com BarcodeDetector ou digite o código na URL).';
+            return;
+        }
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        status.textContent = 'Lendo QR Code...';
+        const timer = setInterval(async () => {
+            try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) {
+                    clearInterval(timer);
+                    stream.getTracks().forEach(t => t.stop());
+                    const raw = codes[0].rawValue;
+                    const codigo = raw.includes('/eventos/qr/') ? raw.split('/eventos/qr/').pop() : raw;
+                    window.location.href = '/eventos/qr/' + encodeURIComponent(codigo);
+                }
+            } catch (e) {}
+        }, 400);
+    } catch (err) {
+        status.textContent = 'Permissão de câmera negada ou indisponível.';
+    }
+}
+</script>
 </body>
 </html>
