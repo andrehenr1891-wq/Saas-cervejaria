@@ -1,0 +1,46 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Support\TenantContext;
+use App\Support\TenantStorage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ComercialVercelReadinessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_security_headers_and_legal_pages_are_available(): void
+    {
+        $this->get('/termos-de-uso')
+            ->assertStatus(200)
+            ->assertSee('Termos de Uso')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+
+        $this->get('/privacidade-plataforma')
+            ->assertStatus(200)
+            ->assertSee('Lei nº 13.709/2018');
+    }
+
+    public function test_tenant_storage_supports_s3_disk_for_vercel(): void
+    {
+        Storage::fake('s3');
+        config(['saas.storage_disk' => 's3']);
+
+        $relative = app(TenantContext::class)->runAs(77, function () {
+            return TenantStorage::put('site', 'conteudo-svg', 'logo.svg');
+        });
+
+        Storage::disk('s3')->assertExists('tenants/77/' . $relative);
+
+        $exists = app(TenantContext::class)->runAs(77, fn () => TenantStorage::exists($relative));
+        $this->assertTrue($exists);
+
+        // Outro tenant não enxerga o arquivo no S3
+        $existsOther = app(TenantContext::class)->runAs(88, fn () => TenantStorage::exists($relative));
+        $this->assertFalse($existsOther);
+    }
+}
