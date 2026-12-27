@@ -19,20 +19,34 @@ class CriarAdminCommand extends Command
 
         $u = Usuario::withoutGlobalScopes()->where('login', $login)->first();
         if (!$u) {
-            $res = $onboarding->registrar([
-                'razao_social' => 'BrewFlow Plataforma',
-                'nome_fantasia' => 'BrewFlow Plataforma',
-                'cpf_cnpj' => '00.000.000/0001-00',
-                'email' => 'admin@brewflow.local',
-                'cidade_id' => 1,
-                'dono_nome' => 'Administrador',
-                'dono_login' => $login,
-                'dono_senha' => $senha,
-                'plano_slug' => 'completo',
-            ]);
-            $u = $res['usuarioDono'];
-            $res['empresa']->eh_plataforma = true;
-            $res['empresa']->save();
+            $empresaPlataforma = \App\Models\Empresa::where('eh_plataforma', true)->first();
+            if ($empresaPlataforma) {
+                $u = Usuario::withoutGlobalScopes()->create([
+                    'empresa_id' => $empresaPlataforma->id,
+                    'nome' => 'Administrador',
+                    'login' => $login,
+                    'email' => $login . '@brewops.local',
+                    'senha' => PasswordService::hash($senha),
+                    'adm' => 1,
+                    'ativo' => 1,
+                    'permissao' => '[]',
+                ]);
+            } else {
+                $res = $onboarding->registrar([
+                    'razao_social' => 'BREWOPS Plataforma',
+                    'nome_fantasia' => 'BREWOPS Plataforma',
+                    'cpf_cnpj' => '00.000.000/0001-' . random_int(10, 99),
+                    'email' => 'admin@brewops.local',
+                    'cidade_id' => 1,
+                    'dono_nome' => 'Administrador',
+                    'dono_login' => $login,
+                    'dono_senha' => $senha,
+                    'plano_slug' => 'completo',
+                ]);
+                $u = $res['usuarioDono'];
+                $res['empresa']->eh_plataforma = true;
+                $res['empresa']->save();
+            }
         } else {
             $u->senha = PasswordService::hash($senha);
             $u->ativo = 1;
