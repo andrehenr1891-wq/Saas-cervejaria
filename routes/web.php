@@ -44,6 +44,9 @@ Route::middleware(['resolveTenantHost'])->group(function () {
     Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap']);
 });
 
+Route::get('/setup', [AuthController::class, 'showSetup'])->name('setup');
+Route::post('/setup', [AuthController::class, 'storeSetup'])->name('setup.store');
+
 Route::prefix('login')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/request', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.request');

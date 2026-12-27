@@ -6,6 +6,7 @@ use App\Models\Scopes\TenantScope;
 use App\Models\Usuario;
 use App\Models\UsuarioAcesso;
 use App\Services\AuditService;
+use App\Services\CervejariaOnboardingService;
 use App\Services\PasswordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,7 +15,72 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        if (Usuario::withoutGlobalScopes()->count() === 0) {
+            return redirect('/setup');
+        }
         return view('auth.login');
+    }
+
+    public function showSetup()
+    {
+        if (Usuario::withoutGlobalScopes()->count() > 0) {
+            abort(404);
+        }
+        return view('auth.setup');
+    }
+
+    public function storeSetup(Request $request, CervejariaOnboardingService $onboarding)
+    {
+        if (Usuario::withoutGlobalScopes()->count() > 0) {
+            abort(404);
+        }
+
+        $dados = $request->validate([
+            'nome_fantasia' => ['required', 'string', 'max:150'],
+            'cpf_cnpj' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'max:120'],
+            'dono_nome' => ['required', 'string', 'max:120'],
+            'dono_login' => ['required', 'string', 'max:60'],
+            'dono_senha' => ['required', 'string', 'min:8'],
+        ]);
+
+        $res = $onboarding->registrar(array_merge($dados, [
+            'razao_social' => $dados['nome_fantasia'],
+            'cidade_id' => 1,
+            'plano_slug' => 'completo',
+        ]));
+
+        $usr = $res['usuarioDono'];
+        $envPath = base_path('.env');
+        if (app()->environment('local') && is_file($envPath)) {
+            $envContent = file_get_contents($envPath) ?: '';
+            if (!preg_match('/^USERMASTER=/m', $envContent)) {
+                file_put_contents($envPath, rtrim($envContent) . "\nUSERMASTER={$usr->login}\n");
+            }
+        }
+
+        $hash = Str::random(24);
+        UsuarioAcesso::create([
+            'empresa_id' => $usr->empresa_id,
+            'usuario_id' => $usr->id,
+            'hash' => $hash,
+            'ip_address' => $request->ip(),
+            'status' => 0,
+        ]);
+
+        session(['user_logged' => [
+            'id' => $usr->id,
+            'nome' => $usr->nome,
+            'adm' => 1,
+            'empresa' => $usr->empresa_id,
+            'super' => 1,
+            'hash' => $hash,
+            'login' => $usr->login,
+            'ip_address' => $request->ip(),
+        ]]);
+        $request->session()->regenerate();
+
+        return redirect('/admin')->with('flash_sucesso', 'Plataforma configurada com sucesso!');
     }
 
     public function login(Request $request)
