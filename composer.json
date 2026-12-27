@@ -8,7 +8,6 @@
         "ext-gd": "*",
         "dompdf/dompdf": "^3.0",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^2.10",
         "bacon/bacon-qr-code": "^3.0"
     },
     "require-dev": {
