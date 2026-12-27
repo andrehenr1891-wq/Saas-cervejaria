@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cliente;
 use App\Models\PedidoEvento;
 use App\Models\SiteSolicitacao;
-use App\Support\AuditLogger;
+use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -86,10 +86,17 @@ class SiteSolicitacaoController extends Controller
         $solicitacao->pedido_evento_id = $pedido->id;
         $solicitacao->save();
 
-        AuditLogger::log('site_solicitacao.convertida', 'site_solicitacoes', $solicitacao->id, [
-            'pedido_evento_id' => $pedido->id,
-            'cliente_id' => $cliente->id,
-        ]);
+        AuditService::registrar(
+            'site_solicitacao.convertida',
+            session('user_logged')['id'] ?? null,
+            $solicitacao->empresa_id,
+            'site_solicitacoes',
+            $solicitacao->id,
+            [
+                'pedido_evento_id' => $pedido->id,
+                'cliente_id' => $cliente->id,
+            ]
+        );
 
         return redirect()->route('eventos.painel')->with('flash_sucesso', "Lead convertido no Pedido {$pedido->codigo_publico}!");
     }

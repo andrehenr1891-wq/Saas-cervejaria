@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Usuario;
+use App\Services\AuditService;
 use App\Services\PasswordService;
-use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 
 class PerfilController extends Controller
@@ -53,7 +53,7 @@ class PerfilController extends Controller
         $sess['nome'] = $usuario->nome;
         session(['user_logged' => $sess]);
 
-        AuditLogger::log('usuario.perfil_atualizado', 'usuarios', $usuario->id);
+        AuditService::registrar('usuario.perfil_atualizado', $usuario->id, $usuario->empresa_id, 'usuarios', $usuario->id);
 
         return redirect()->route('perfil.show')->with('flash_sucesso', 'Dados da conta atualizados com sucesso.');
     }
