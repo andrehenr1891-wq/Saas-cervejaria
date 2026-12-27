@@ -12,6 +12,7 @@ use App\Models\GatewayConfig;
 use App\Models\Lote;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
+use App\Models\PedidoRevenda;
 use App\Models\PerfilAcesso;
 use App\Models\Plano;
 use App\Models\PlanoEmpresa;
@@ -24,6 +25,7 @@ use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
 use App\Services\EventoChopeService;
 use App\Services\PasswordService;
+use App\Services\ProducaoCervejeiraService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -221,13 +223,20 @@ class PainelController extends Controller
         return view('dominios.painel', ['dominios' => Dominio::orderByDesc('principal')->get()]);
     }
 
-    public function eventos(EventoChopeService $service)
+    public function eventos(Request $request, EventoChopeService $service)
     {
+        $status = (string) $request->query('status', '');
+        $pedidos = PedidoEvento::when($status !== '', fn ($q) => $q->where('status', $status))
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
         return view('eventos.painel', [
-            'pedidos' => PedidoEvento::orderByDesc('id')->get(),
+            'pedidos' => $pedidos,
+            'status' => $status,
             'barris' => Barril::all(),
             'chopeiras' => Chopeira::all(),
-            'lotes' => Lote::all(),
+            'lotes' => Lote::where('status', 'ativo')->get(),
             'ativosFora' => $service->ativosFora(),
         ]);
     }
@@ -266,11 +275,16 @@ class PainelController extends Controller
         return back()->with('flash_sucesso', 'Chopeira cadastrada.');
     }
 
-    public function producao()
+    public function producao(Request $request, ProducaoCervejeiraService $service)
     {
+        $loteFornecedor = trim((string) $request->query('lote_fornecedor', ''));
+        $rastreio = $loteFornecedor !== '' ? $service->rastrearPorLoteFornecedor($loteFornecedor) : null;
+
         return view('producao.painel', [
             'fichas' => FichaTecnicaCerveja::all(),
-            'ordens' => OrdemProducao::orderByDesc('id')->get(),
+            'ordens' => OrdemProducao::orderByDesc('id')->paginate(15)->withQueryString(),
+            'loteFornecedor' => $loteFornecedor,
+            'rastreio' => $rastreio,
         ]);
     }
 
@@ -278,8 +292,9 @@ class PainelController extends Controller
     {
         return view('revendedor.painel', [
             'revendedores' => Revendedor::all(),
-            'tabelas' => TabelaPrecoRevenda::all(),
+            'tabelas' => TabelaPrecoRevenda::with('itens')->get(),
             'produtos' => Produto::all(),
+            'pedidos' => PedidoRevenda::orderByDesc('id')->paginate(15),
         ]);
     }
 }

@@ -78,6 +78,9 @@ Route::post('/proposta/{token}/aprovar', [PropostaPublicaController::class, 'apr
 
 Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
     Route::get('/painel', [PainelController::class, 'eventos'])->name('eventos.painel');
+    Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
+    Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
+    Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');
     Route::post('/pedidos', [EventoChopeController::class, 'criarPedido'])->name('eventos.pedidos.criar');
     Route::post('/barris/{barrilId}/encher', [EventoChopeController::class, 'encherBarril'])->name('eventos.barris.encher');
     Route::post('/pedidos/{pedidoId}/reservar', [EventoChopeController::class, 'reservar'])->name('eventos.pedidos.reservar');
@@ -106,17 +109,25 @@ Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro
 Route::prefix('clientes')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'clientes'])->name('clientes.painel');
     Route::post('/painel', [PainelController::class, 'criarCliente'])->name('clientes.criar');
+    Route::delete('/painel/{id}', [PainelController::class, 'excluirCliente'])->name('clientes.excluir');
 });
 
 Route::prefix('produtos')->middleware('verificaEmpresa')->group(function () {
     Route::get('/painel', [PainelController::class, 'produtos'])->name('produtos.painel');
     Route::post('/painel', [PainelController::class, 'criarProduto'])->name('produtos.criar');
+    Route::delete('/painel/{id}', [PainelController::class, 'excluirProduto'])->name('produtos.excluir');
+});
+
+Route::prefix('equipe')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/painel', [PainelController::class, 'equipe'])->name('equipe.painel');
+    Route::post('/painel', [PainelController::class, 'criarMembroEquipe'])->name('equipe.criar');
 });
 
 Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {
     Route::get('/painel', [PainelController::class, 'revendedores'])->name('revendedores.painel');
     Route::post('/tabelas', [PortalRevendedorController::class, 'criarTabela'])->name('revendedores.tabelas.criar');
     Route::post('/', [PortalRevendedorController::class, 'criarRevendedor'])->name('revendedores.criar');
+    Route::post('/pedidos/{pedidoId}/status', [PortalRevendedorController::class, 'atualizarStatusPedido'])->name('revendedores.pedidos.status');
 });
 
 Route::get('/revendedor/{token}', [PortalRevendedorController::class, 'portal'])->name('revendedor.portal');
@@ -125,6 +136,9 @@ Route::post('/revendedor/{token}/pedidos', [PortalRevendedorController::class, '
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
     Route::post('/cervejarias', [PainelController::class, 'adminCriarCervejaria'])->name('admin.cervejarias.criar');
+    Route::delete('/cervejarias/{id}', [PainelController::class, 'adminExcluirCervejaria'])->name('admin.cervejarias.excluir');
+    Route::post('/cervejarias/{id}/toggle-status', [PainelController::class, 'adminToggleStatusCervejaria'])->name('admin.cervejarias.toggle');
+    Route::post('/cervejarias/{id}/validar-fiscal', [PainelController::class, 'adminValidarFiscal'])->name('admin.cervejarias.fiscal');
     Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
     Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
     Route::post('/assinaturas', [AdminBillingController::class, 'contratarAssinatura'])->name('admin.assinaturas.contratar');

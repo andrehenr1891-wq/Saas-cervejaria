@@ -34,6 +34,10 @@ class PortalRevendedorController extends Controller
             ]);
         }
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Tabela '{$tabela->nome}' criada.");
+        }
+
         return response()->json($tabela->load('itens'), 201);
     }
 
@@ -52,7 +56,25 @@ class PortalRevendedorController extends Controller
             'ativo' => true,
         ]));
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Revendedor '{$revendedor->razao_social}' cadastrado.");
+        }
+
         return response()->json($revendedor, 201);
+    }
+
+    public function atualizarStatusPedido(Request $request, int $pedidoId)
+    {
+        $dados = $request->validate(['status' => ['required', 'in:aprovado,faturado,entregue,cancelado']]);
+        $pedido = PedidoRevenda::findOrFail($pedidoId);
+        $pedido->status = $dados['status'];
+        $pedido->save();
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Pedido {$pedido->codigo} atualizado para {$pedido->status}.");
+        }
+
+        return response()->json($pedido);
     }
 
     public function portal(string $token)

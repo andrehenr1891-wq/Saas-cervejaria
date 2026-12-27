@@ -26,7 +26,11 @@ class ProducaoController extends Controller
             'validade_dias' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        return response()->json(FichaTecnicaCerveja::create($dados), 201);
+        $ficha = FichaTecnicaCerveja::create($dados);
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Ficha técnica '{$ficha->nome}' criada.");
+        }
+        return response()->json($ficha, 201);
     }
 
     public function criarOrdem(Request $request): JsonResponse
@@ -46,6 +50,10 @@ class ProducaoController extends Controller
             (float) ($dados['custo_operacional'] ?? 0)
         );
 
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Ordem de produção {$op->codigo_op} criada.");
+        }
+
         return response()->json($op, 201);
     }
 
@@ -60,14 +68,18 @@ class ProducaoController extends Controller
         ]);
 
         $op = OrdemProducao::findOrFail($opId);
-        return response()->json($this->service->registrarEtapa(
+        $atualizada = $this->service->registrarEtapa(
             $op,
             $dados['etapa'],
             $dados['temperatura_c'] ?? null,
             $dados['densidade'] ?? null,
             (float) ($dados['perda_litros'] ?? 0),
             $dados['observacao'] ?? null
-        ));
+        );
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Etapa '{$dados['etapa']}' registrada na {$op->codigo_op}.");
+        }
+        return response()->json($atualizada);
     }
 
     public function concluirEnvase(Request $request, int $opId): JsonResponse
@@ -79,6 +91,10 @@ class ProducaoController extends Controller
 
         $op = OrdemProducao::findOrFail($opId);
         $lote = $this->service->concluirEnvase($op, $dados['codigo_lote'] ?? null, (float) ($dados['perda_envase'] ?? 0));
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Envase concluído! Lote {$lote->codigo_lote} gerado.");
+        }
 
         return response()->json([
             'lote' => $lote,

@@ -56,7 +56,20 @@ class EventoChopeController extends Controller
         $barril = Barril::findOrFail($barrilId);
         $lote = Lote::findOrFail((int) $request->input('lote_id'));
 
-        return response()->json($this->service->encherBarril($barril, $lote));
+        try {
+            $atualizado = $this->service->encherBarril($barril, $lote);
+        } catch (\DomainException $e) {
+            if (!$request->wantsJson()) {
+                return back()->withErrors(['barril' => $e->getMessage()]);
+            }
+            throw $e;
+        }
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Barril {$atualizado->codigo} cheio com lote {$lote->codigo_lote}.");
+        }
+
+        return response()->json($atualizado);
     }
 
     public function reservar(Request $request, int $pedidoId): JsonResponse
@@ -69,13 +82,24 @@ class EventoChopeController extends Controller
         ]);
 
         $pedido = PedidoEvento::findOrFail($pedidoId);
-        $reserva = $this->service->reservarAtivo(
-            $pedido,
-            $dados['tipo_ativo'],
-            (int) $dados['ativo_id'],
-            $dados['data_inicio'],
-            $dados['data_fim']
-        );
+        try {
+            $reserva = $this->service->reservarAtivo(
+                $pedido,
+                $dados['tipo_ativo'],
+                (int) $dados['ativo_id'],
+                $dados['data_inicio'],
+                $dados['data_fim']
+            );
+        } catch (\DomainException $e) {
+            if (!$request->wantsJson()) {
+                return back()->withErrors(['reserva' => $e->getMessage()]);
+            }
+            throw $e;
+        }
+
+        if (!$request->wantsJson()) {
+            return back()->with('flash_sucesso', "Ativo reservado para o pedido {$pedido->codigo_publico}.");
+        }
 
         return response()->json($reserva, 201);
     }
