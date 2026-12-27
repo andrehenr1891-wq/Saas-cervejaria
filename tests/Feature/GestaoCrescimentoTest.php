@@ -85,9 +85,11 @@ class GestaoCrescimentoTest extends TestCase
             ]);
         });
 
-        $this->postJson('/revendedor/' . $revendedor->token_portal . '/pedidos', [
-            'itens' => [['produto_id' => 55, 'quantidade' => 10]],
-        ])->assertStatus(201)->assertJsonPath('valor_total', 185);
+        $this->withSession(['_token' => 'test-csrf'])
+            ->withHeader('X-CSRF-TOKEN', 'test-csrf')
+            ->postJson('/revendedor/' . $revendedor->token_portal . '/pedidos', [
+                'itens' => [['produto_id' => 55, 'quantidade' => 10]],
+            ])->assertStatus(201)->assertJsonPath('valor_total', 185);
     }
 
     public function test_recurring_billing_and_webhook_activates_and_blocks_tenant(): void

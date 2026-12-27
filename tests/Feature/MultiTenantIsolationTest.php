@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Models\Receita;
 use App\Models\SiteConfig;
+use App\Models\Usuario;
 use App\Support\TenantCache;
 use App\Support\TenantContext;
 use App\Support\TenantStorage;
@@ -77,10 +79,28 @@ class MultiTenantIsolationTest extends TestCase
 
     public function test_tenant_file_download_returns_404_for_other_tenant(): void
     {
+        $emp1 = Empresa::create([
+            'nome' => 'Cervejaria A',
+            'razao_social' => 'Cervejaria A Ltda',
+            'cpf_cnpj' => '11111111000111',
+            'email' => 'a@teste.com',
+            'status' => 1,
+            'hash' => 'hash-a',
+        ]);
+        $usr = Usuario::withoutGlobalScopes()->create([
+            'empresa_id' => $emp1->id,
+            'nome' => 'User A',
+            'login' => 'user_a',
+            'senha' => 'hash',
+            'adm' => 1,
+            'ativo' => 1,
+        ]);
+
         $context = app(TenantContext::class);
         $context->runAs(2, fn () => TenantStorage::put('logos', 'conteudo-b', 'logo-b.png'));
 
-        session(['user_logged' => ['id' => 99, 'empresa' => 1, 'super' => 0, 'adm' => 1]]);
-        $this->get('/tenant-files/logos/logo-b.png')->assertStatus(404);
+        $this->withSession(['user_logged' => ['id' => $usr->id, 'empresa' => $emp1->id, 'super' => 0, 'adm' => 1]])
+            ->get('/tenant-files/logos/logo-b.png')
+            ->assertStatus(404);
     }
 }

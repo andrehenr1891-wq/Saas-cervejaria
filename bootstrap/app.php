@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/billing/*',
+        ]);
         $middleware->alias([
             'verificaEmpresa' => VerificaEmpresa::class,
             'resolveTenantHost' => ResolveTenantByHost::class,

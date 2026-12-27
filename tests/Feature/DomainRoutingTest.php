@@ -107,12 +107,14 @@ class DomainRoutingTest extends TestCase
     {
         [$empresa] = $this->criarTenantComDominio('www.cervejariapiloto.com.br', 'verificado');
 
-        $this->post('http://www.cervejariapiloto.com.br/orcamento', [
-            'nome' => 'Organizador Evento',
-            'email' => 'evento@teste.com',
-            'telefone' => '31988887777',
-            'mensagem' => 'Quero 3 barris de 50L.',
-        ])->assertRedirect();
+        $this->withSession(['_token' => 'test-csrf'])
+            ->post('http://www.cervejariapiloto.com.br/orcamento', [
+                '_token' => 'test-csrf',
+                'nome' => 'Organizador Evento',
+                'email' => 'evento@teste.com',
+                'telefone' => '31988887777',
+                'mensagem' => 'Quero 3 barris de 50L.',
+            ])->assertRedirect();
 
         $this->assertDatabaseHas('site_solicitacoes', [
             'empresa_id' => $empresa->id,

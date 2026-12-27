@@ -135,7 +135,9 @@ class EventoChopeTest extends TestCase
             ]);
         });
 
-        $this->post('/proposta/token-publico-xyz/aprovar')->assertRedirect();
+        $this->withSession(['_token' => 'test-csrf'])
+            ->post('/proposta/token-publico-xyz/aprovar', ['_token' => 'test-csrf'])
+            ->assertRedirect();
         $this->assertSame('aprovado', $pedido->withoutGlobalScopes()->find($pedido->id)->status);
     }
 }
