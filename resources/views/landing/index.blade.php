@@ -3,210 +3,206 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#b45309">
+    <meta name="theme-color" content="#07172E">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <title>{{ config('saas.nome_produto') }} — Plataforma SaaS para Cervejarias Artesanais</title>
-    <meta name="description" content="Do tanque ao copo, e o barril de volta. Gestão de produção, barris, chopeiras por QR Code, eventos, financeiro e site com domínio próprio.">
+    <title>BREWOPS — Gestão Inteligente para Cervejarias</title>
+    <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. BREWOPS — Gestão inteligente. Cervejarias conectadas.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BREWOPS — Gestão Inteligente para Cervejarias">
+    <meta property="og:description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma.">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.6; }
-        header { position: sticky; top: 0; z-index: 40; background: rgba(15, 23, 42, .96); backdrop-filter: blur(8px); border-bottom: 1px solid #1e293b; }
+        body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #07172E; background: #F5F7FA; line-height: 1.6; }
+        header { position: sticky; top: 0; z-index: 40; background: #07172E; border-bottom: 1px solid #1D355B; }
         .nav { max-width: 1200px; margin: 0 auto; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-        .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
-        .nav-links a { color: #cbd5e1; text-decoration: none; font-size: .92rem; font-weight: 500; }
-        .nav-links a:hover { color: #fbbf24; }
-        .btn { display: inline-block; padding: .65rem 1.2rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: .92rem; transition: .15s; }
-        .btn-primary { background: #b45309; color: #fff; }
-        .btn-primary:hover { background: #92400e; }
-        .btn-outline { border: 1px solid #fbbf24; color: #fef3c7; }
-        .hero { background: radial-gradient(circle at top right, #78350f 0%, #0f172a 65%); color: #f8fafc; padding: 4.5rem 1.25rem; }
+        .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+        .nav-links a { color: #AAB6C5; text-decoration: none; font-size: .9rem; font-weight: 600; }
+        .nav-links a:hover { color: #08C6D1; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: .7rem 1.25rem; border-radius: 8px; font-weight: 800; text-decoration: none; font-size: .92rem; transition: .15s; border: 0; cursor: pointer; }
+        .btn-cyan { background: #08C6D1; color: #07172E; }
+        .btn-cyan:hover { background: #06A9B3; }
+        .btn-amber { background: #FFAE22; color: #07172E; }
+        .btn-outline { border: 1px solid #08C6D1; color: #08C6D1; background: transparent; }
+        .hero { background: #07172E; color: #FFFFFF; padding: 4.5rem 1.25rem; border-bottom: 1px solid #1D355B; }
         .container { max-width: 1200px; margin: 0 auto; }
         .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: center; }
-        .hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.12; margin: 0 0 1rem; color: #fef3c7; }
-        .hero p { font-size: 1.1rem; color: #cbd5e1; margin: 0 0 1.75rem; max-width: 560px; }
-        .mock { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.5rem; box-shadow: 0 24px 48px rgba(0,0,0,.4); }
+        .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; margin: 0 0 1rem; color: #FFFFFF; }
+        .hero p { font-size: 1.08rem; color: #AAB6C5; margin: 0 0 1.75rem; max-width: 580px; }
+        .mock { background: #0D213F; border: 1px solid #1D355B; border-radius: 16px; padding: 1.5rem; box-shadow: 0 24px 48px rgba(0,0,0,.35); }
         .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
-        .mock-card { background: #0f172a; padding: .9rem; border-radius: 10px; border: 1px solid #334155; }
+        .mock-card { background: #07172E; padding: .95rem; border-radius: 10px; border: 1px solid #1D355B; }
         section { padding: 4rem 1.25rem; }
-        .sec-title { text-align: center; font-size: 1.85rem; margin: 0 0 .5rem; }
-        .sec-sub { text-align: center; color: #64748b; max-width: 680px; margin: 0 auto 2.5rem; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+        .sec-white { background: #FFFFFF; border-top: 1px solid #DCE3EC; border-bottom: 1px solid #DCE3EC; }
+        .sec-title { text-align: center; font-size: 1.85rem; margin: 0 0 .5rem; color: #07172E; }
+        .sec-sub { text-align: center; color: #52627A; max-width: 680px; margin: 0 auto 2.5rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
-        .card h3 { margin-top: 0; color: #0f172a; }
-        .badge { display: inline-block; background: #fef3c7; color: #92400e; padding: .25rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .5rem; }
-        .step-num { display: inline-flex; width: 32px; height: 32px; border-radius: 999px; background: #b45309; color: #fff; font-weight: 800; align-items: center; justify-content: center; margin-bottom: .75rem; }
-        footer { background: #0f172a; color: #94a3b8; padding: 2.5rem 1.25rem; text-align: center; font-size: .88rem; }
+        .card { background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(7,23,46,.04); }
+        .card h3 { margin-top: 0; color: #07172E; }
+        .card p { color: #52627A; margin-bottom: 0; }
+        .badge { display: inline-block; background: rgba(8,198,209,.12); color: #08C6D1; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
+        .badge-amber { background: rgba(255,174,34,.16); color: #C97A00; }
+        footer { background: #07172E; color: #AAB6C5; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #1D355B; }
         @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <header>
     <div class="nav">
-        @include('components.logo')
+        @include('components.logo', ['size' => 'md', 'theme' => 'dark'])
         <nav class="nav-links">
-            <a href="#dores">Benefícios</a>
-            <a href="#como-funciona">Como Funciona</a>
-            <a href="#modulos">Módulos</a>
+            <a href="#plataforma">Plataforma</a>
+            <a href="#operacoes">Operações</a>
             <a href="#planos">Planos</a>
             <a href="#faq">FAQ</a>
+            <a href="#contato-saas">Demonstração</a>
             <a href="/login" class="btn btn-outline">Entrar</a>
         </nav>
     </div>
 </header>
 
+<main>
 <section class="hero">
     <div class="container hero-grid">
         <div>
-            <span class="badge">Feito para Cervejarias Artesanais</span>
-            <h1>Do tanque ao copo, e o barril de volta.</h1>
-            <p>Gerencie brassagem, fermentação, lotes, barris e chopeiras com QR Code no celular, evite reservas duplas em eventos, converta orçamentos do site e tenha o site da sua cervejaria com domínio próprio.</p>
+            <span class="badge">Brewery Operations Platform</span>
+            <h1>Sua cervejaria merece uma operação mais inteligente.</h1>
+            <p>Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. Tenha controle sobre seu negócio e tome decisões com mais segurança.</p>
             <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
-                <a href="#planos" class="btn btn-primary">Ver Planos</a>
-                <a href="/login" class="btn btn-outline">Acessar Painel</a>
+                <a href="#contato-saas" class="btn btn-cyan">Solicitar Demonstração</a>
+                <a href="#planos" class="btn btn-outline">Ver Planos</a>
             </div>
         </div>
         <div class="mock">
-            <div style="display:flex;justify-content:space-between;align-items:center;color:#fcd34d;font-weight:700;">
-                <span>Painel {{ config('saas.nome_produto') }}</span>
-                <span style="font-size:.78rem;color:#94a3b8;">Multi-tenant Isolado</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
+                <span style="color:#FFFFFF;">Centro de Operações <span style="color:#08C6D1;">BREWOPS</span></span>
+                <span style="font-size:.75rem;color:#AAB6C5;">Multi-Tenant Isolado</span>
             </div>
             <div class="mock-grid">
-                <div class="mock-card"><div style="font-size:.78rem;color:#94a3b8;">Barris &amp; Chopeiras</div><div style="font-size:1.35rem;font-weight:800;color:#fbbf24;">QR Mobile</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94a3b8;">Reserva Dupla</div><div style="font-size:1.35rem;font-weight:800;color:#34d399;">Bloqueada</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94a3b8;">Rastreabilidade</div><div style="font-size:1.35rem;font-weight:800;color:#f8fafc;">Insumo → Cliente</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94a3b8;">Site Próprio</div><div style="font-size:1.35rem;font-weight:800;color:#38bdf8;">HTTPS Automático</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Produção &amp; Tanques</div><div style="font-size:1.25rem;font-weight:800;color:#FFAE22;">Lotes &amp; OPs</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Barris &amp; Chopeiras</div><div style="font-size:1.25rem;font-weight:800;color:#08C6D1;">QR Code Mobile</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Gestão Financeira</div><div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;">DRE &amp; Fluxo</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Site da Cervejaria</div><div style="font-size:1.25rem;font-weight:800;color:#08C6D1;">Domínio Próprio</div></div>
             </div>
         </div>
     </div>
 </section>
 
-<section id="dores">
+<section id="plataforma">
     <div class="container">
-        <h2 class="sec-title">Problemas reais que eliminamos na sua cervejaria</h2>
-        <p class="sec-sub">Chega de planilhas soltas, barril sumido em evento, reserva conflitante ou orçamento sem margem.</p>
+        <h2 class="sec-title">Plataforma integrada para cervejarias e brewpubs</h2>
+        <p class="sec-sub">Tecnologia, organização e rastreabilidade ponta a ponta para substituir planilhas soltas e reduzir perdas operacionais.</p>
         <div class="grid-4">
-            <div class="card"><h3>Fim do Barril Perdido</h3><p>Ciclo completo (vazio → cheio → reservado → no cliente → a higienizar) com alertas automáticos de barris parados e manutenção preventiva de chopeiras.</p></div>
-            <div class="card"><h3>Zero Reserva Dupla</h3><p>Bloqueio automático de barris e chopeiras para datas sobrepostas, controle de acessórios (CO₂, manômetros) e bloqueio de lote vencido.</p></div>
-            <div class="card"><h3>Rastreio Completo</h3><p>Do lote do malte e lúpulo na brassagem até o evento ou bar revendedor atendido, com custo por litro e mapa visual de tanques.</p></div>
-            <div class="card"><h3>Site com Domínio Próprio</h3><p>Domínio da sua cervejaria com verificação DNS, HTTPS automático, galeria da fábrica/eventos, maioridade 18+ e conformidade LGPD.</p></div>
+            <div class="card"><span class="badge badge-amber">Produção</span><h3>Gestão de Produção</h3><p>Receitas e fichas técnicas, ordens de produção (brassagem a envase), mapa de tanques, registro de perdas e custo real por litro.</p></div>
+            <div class="card"><span class="badge">Logística</span><h3>Controle de Barris</h3><p>Ciclo completo (vazio, cheio, reservado, no cliente, a higienizar), leitor de QR Code no celular e rastreabilidade por lote.</p></div>
+            <div class="card"><span class="badge">Financeiro</span><h3>Gestão Financeira</h3><p>Contas a pagar e receber, conciliação bancária CSV/OFX, DRE gerencial automático e centro de custos por evento.</p></div>
+            <div class="card"><span class="badge badge-amber">Comercial</span><h3>Eventos &amp; Operações</h3><p>Bloqueio de reserva dupla, proposta em PDF, aprovação digital pelo cliente, rota de entregas e portal B2B de revendedores.</p></div>
         </div>
     </div>
 </section>
 
-<section id="como-funciona" style="background:#fff;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
+<section id="operacoes" class="sec-white">
     <div class="container">
-        <h2 class="sec-title">Como o {{ config('saas.nome_produto') }} funciona na prática</h2>
-        <p class="sec-sub">Do primeiro orçamento online à devolução higienizada do barril e fechamento financeiro no DRE.</p>
+        <h2 class="sec-title">Benefícios reais na rotina da operação</h2>
+        <p class="sec-sub">Cada área da sua cervejaria conectada em tempo real com perfis de acesso específicos.</p>
         <div class="grid-3">
             <div class="card">
-                <div class="step-num">1</div>
-                <h3>Vitrine Online &amp; Captação</h3>
-                <p>Sua cervejaria publica banners, rótulos (ABV/IBU), fotos de eventos e calculadora de chope. Os leads entram direto no painel e viram pedidos com 1 clique.</p>
+                <span class="badge badge-amber">Estoque de Insumos</span>
+                <h3>Ponto de Reposição &amp; Lotes</h3>
+                <p>Controle saldo de maltes, lúpulos, leveduras e embalagens com custo médio ponderado e alertas automáticos de estoque mínimo.</p>
             </div>
             <div class="card">
-                <div class="step-num">2</div>
-                <h3>Produção, Reserva &amp; Rota Mobile</h3>
-                <p>Acompanhe tanques e lotes, reserve barris/chopeiras sem conflito, gere proposta em PDF/WhatsApp e faça saída e retorno pelo celular via QR Code.</p>
+                <span class="badge">Vitrine &amp; Leads</span>
+                <h3>Site Próprio com Domínio</h3>
+                <p>Site completo da cervejaria com verificação DNS, HTTPS automático, galeria, catálogo cervejeiro, calculadora de chope e captura de orçamentos.</p>
             </div>
             <div class="card">
-                <div class="step-num">3</div>
-                <h3>Margem Real &amp; Portal B2B</h3>
-                <p>Concilie extratos CSV/OFX, acompanhe DRE por evento e produção, gerencie comissões e ofereça portal de recompra exclusivo para bares revendedores.</p>
+                <span class="badge">Segurança &amp; Escala</span>
+                <h3>Isolamento por Cervejaria</h3>
+                <p>Arquitetura multi-tenant com arquivos, cache e sessões separados, autenticação 2FA TOTP e trilha de auditoria.</p>
             </div>
         </div>
     </div>
 </section>
 
-<section id="modulos">
-    <div class="container">
-        <h2 class="sec-title">Tudo integrado em uma única plataforma</h2>
-        <p class="sec-sub">Cada cervejaria opera em ambiente isolado com equipe por perfis (dono, vendas, produção, estoque, financeiro e entregador).</p>
-        <div class="grid-4">
-            <div class="card"><span class="badge">Vitrine</span><h3>Site &amp; Leads</h3><p>Editor completo com carrossel, galerias, catálogo cervejeiro, pontos de venda, depoimentos e central de orçamentos.</p></div>
-            <div class="card"><span class="badge">Eventos</span><h3>Barris, Chopeiras &amp; QR</h3><p>Rota de entregas mobile, saída e retorno pelo celular, proposta em PDF, link de aprovação digital e avaliação pós-evento.</p></div>
-            <div class="card"><span class="badge">Produção</span><h3>Tanques &amp; Lotes</h3><p>Fichas técnicas, ordens de produção, etapas (brassagem a envase), registro de perdas, custo por litro e mapa de tanques.</p></div>
-            <div class="card"><span class="badge">Gestão</span><h3>Financeiro, DRE &amp; B2B</h3><p>Contas a pagar/receber, conciliação bancária, DRE gerencial, portal de revendedores com tabela própria e API mobile.</p></div>
-        </div>
-    </div>
-</section>
-
-<section id="planos" style="background:#fff;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
+<section id="planos">
     <div class="container">
         <h2 class="sec-title">Planos Comerciais</h2>
-        <p class="sec-sub">Escolha o plano ideal para o momento da sua cervejaria e evolua conforme a operação cresce.</p>
-        <div class="grid-4">
+        <p class="sec-sub">Escolha a estrutura ideal para o momento da sua cervejaria.</p>
+        <div class="grid-3">
             @forelse($planos as $plano)
                 <div class="card">
                     <span class="badge">Plano</span>
                     <h3>{{ $plano->nome }}</h3>
-                    <div style="font-size:1.75rem;font-weight:800;color:#b45309;margin:.5rem 0;">
+                    <div style="font-size:1.75rem;font-weight:800;color:#07172E;margin:.5rem 0;">
                         R$ {{ number_format((float) $plano->valor, 2, ',', '.') }}
-                        <span style="font-size:.85rem;color:#64748b;font-weight:500;">/ {{ $plano->intervalo_dias }} dias</span>
+                        <span style="font-size:.85rem;color:#52627A;font-weight:500;">/ {{ $plano->intervalo_dias }} dias</span>
                     </div>
-                    <p>{{ $plano->descricao }}</p>
-                    <a href="/login" class="btn btn-primary" style="width:100%;text-align:center;">Contratar</a>
+                    <p style="margin-bottom:1.25rem;">{{ $plano->descricao }}</p>
+                    <a href="/login" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
             @empty
                 <div class="card">
                     <span class="badge">Vitrine</span>
                     <h3>Site &amp; Captação</h3>
-                    <p>Site completo com domínio próprio, catálogo de cervejas/chopes, galeria de eventos, calculadora de chope e central de orçamentos.</p>
-                    <a href="/login" class="btn btn-primary" style="width:100%;text-align:center;">Acessar Plataforma</a>
+                    <p style="margin-bottom:1.25rem;">Site profissional com domínio próprio, catálogo de rótulos, galeria de eventos, calculadora de chope e central de orçamentos.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
                 </div>
                 <div class="card">
-                    <span class="badge">Eventos</span>
+                    <span class="badge badge-amber">Eventos</span>
                     <h3>Chope &amp; Logística</h3>
-                    <p>Tudo do plano Vitrine + controle de barris, chopeiras, acessórios, QR Code mobile, rota de entregas e prevenção de reserva dupla.</p>
-                    <a href="/login" class="btn btn-primary" style="width:100%;text-align:center;">Acessar Plataforma</a>
+                    <p style="margin-bottom:1.25rem;">Tudo do Vitrine + controle completo de barris, chopeiras, acessórios, QR Code mobile e prevenção de reserva dupla.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
                 </div>
                 <div class="card">
                     <span class="badge">Completo</span>
-                    <h3>Fábrica, Financeiro &amp; B2B</h3>
-                    <p>Tudo do plano Eventos + gestão de tanques e lotes, rastreabilidade, DRE gerencial, conciliação bancária e portal de revendedores.</p>
-                    <a href="/login" class="btn btn-primary" style="width:100%;text-align:center;">Acessar Plataforma</a>
+                    <h3>Produção, Financeiro &amp; B2B</h3>
+                    <p style="margin-bottom:1.25rem;">Tudo do Eventos + tanques, ordens de produção, estoque de insumos, DRE gerencial, conciliação e portal de revendedores.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
                 </div>
             @endforelse
         </div>
     </div>
 </section>
 
-<section id="faq">
+<section id="faq" class="sec-white">
     <div class="container">
         <h2 class="sec-title">Perguntas Frequentes</h2>
         <div class="grid-4">
-            <div class="card"><h3>Posso usar meu próprio domínio?</h3><p>Sim. Você conecta o domínio da cervejaria via registro TXT no DNS e o certificado HTTPS é emitido automaticamente.</p></div>
-            <div class="card"><h3>Meus dados ficam isolados?</h3><p>Sim. Cada cervejaria possui isolamento lógico estrito, armazenamento de arquivos, cache e sessões separados por tenant, além de 2FA TOTP.</p></div>
-            <div class="card"><h3>Funciona no celular na entrega?</h3><p>Sim. O sistema possui leitor de QR Code por câmera, rota de entregas mobile e suporte PWA para instaladores e entregadores.</p></div>
-            <div class="card"><h3>Como funciona para revendedores?</h3><p>Cada bar ou empório parceiro recebe um link exclusivo com sua tabela de preços e recompra de pedidos em 1 clique.</p></div>
+            <div class="card"><h3>Posso usar meu próprio domínio?</h3><p>Sim. Você conecta o domínio da cervejaria via registro TXT no DNS e o site passa a operar com HTTPS.</p></div>
+            <div class="card"><h3>Os dados ficam isolados?</h3><p>Sim. Cada cervejaria possui isolamento lógico estrito, armazenamento de arquivos separado e suporte a 2FA TOTP.</p></div>
+            <div class="card"><h3>Funciona no celular na entrega?</h3><p>Sim. O sistema possui leitor de QR Code por câmera, rota de entregas mobile e suporte PWA com fila offline.</p></div>
+            <div class="card"><h3>Como funciona para revendedores?</h3><p>Cada bar ou empório parceiro recebe um portal exclusivo com tabela de preços própria e recompra em 1 clique.</p></div>
         </div>
     </div>
 </section>
 
-<section id="contato-saas" style="background:#fff;border-top:1px solid #e2e8f0;">
-    <div class="container" style="max-width:760px;">
-        <h2 class="sec-title">Solicitar Demonstração ou Começar Agora</h2>
-        <p class="sec-sub">Preencha os dados da sua cervejaria e nossa equipe entra em contato para ativar seu ambiente.</p>
+<section id="contato-saas">
+    <div class="container" style="max-width:780px;">
+        <h2 class="sec-title">Solicitar Demonstração ou Cadastro</h2>
+        <p class="sec-sub">Preencha os dados da sua cervejaria e nossa equipe entra em contato para ativar seu ambiente na plataforma BREWOPS.</p>
         @if(session('flash_sucesso'))
-            <div style="background:#dcfce7;color:#166534;padding:.85rem 1rem;border-radius:8px;margin-bottom:1rem;font-weight:600;">{{ session('flash_sucesso') }}</div>
+            <div style="background:rgba(16,185,129,.14);color:#059669;border-left:4px solid #10B981;padding:.85rem 1rem;border-radius:8px;margin-bottom:1rem;font-weight:600;">{{ session('flash_sucesso') }}</div>
         @endif
         <form method="POST" action="/leads/capturar" class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
             @csrf
             <input type="hidden" name="origem_utm" value="{{ request('utm_source', '') }}">
-            <div><label style="font-size:.85rem;font-weight:600;">Nome da Cervejaria</label><input type="text" name="nome_cervejaria" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div><label style="font-size:.85rem;font-weight:600;">Seu Nome</label><input type="text" name="responsavel" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div><label style="font-size:.85rem;font-weight:600;">WhatsApp</label><input type="text" name="whatsapp" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div><label style="font-size:.85rem;font-weight:600;">E-mail</label><input type="email" name="email" required style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div><label style="font-size:.85rem;font-weight:600;">Cidade / UF</label><input type="text" name="cidade_uf" style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div><label style="font-size:.85rem;font-weight:600;">Produção Mensal (Litros)</label><input type="text" name="volume_mensal" placeholder="Ex.: 5.000L/mês" style="width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:8px;margin-top:.25rem;"></div>
-            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary" style="border:0;cursor:pointer;width:100%;">Quero Conhecer o {{ config('saas.nome_produto') }}</button></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Nome da Cervejaria</label><input type="text" name="nome_cervejaria" required style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Seu Nome</label><input type="text" name="responsavel" required style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">WhatsApp</label><input type="text" name="whatsapp" required style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">E-mail</label><input type="email" name="email" required style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Cidade / UF</label><input type="text" name="cidade_uf" style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div><label style="font-size:.85rem;font-weight:600;">Produção Mensal (Litros)</label><input type="text" name="volume_mensal" placeholder="Ex.: 5.000L/mês" style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-cyan" style="width:100%;">Quero Conhecer a BREWOPS</button></div>
         </form>
     </div>
 </section>
+</main>
 
 <footer>
-    <p><strong>{{ config('saas.nome_produto') }}</strong> — Plataforma SaaS para Cervejarias Artesanais · Segurança Multi-Tenant &amp; Conformidade LGPD</p>
-    <p><a href="/termos-de-uso" style="color:#cbd5e1;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#cbd5e1;">Política de Privacidade</a></p>
+    <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'theme' => 'dark'])</div>
+    <p><strong>BREWOPS</strong> — Gestão Inteligente para Cervejarias · Conformidade LGPD</p>
+    <p><a href="/termos-de-uso" style="color:#08C6D1;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#08C6D1;">Política de Privacidade</a></p>
 </footer>
 </body>
 </html>

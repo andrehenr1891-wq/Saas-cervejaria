@@ -3,19 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $titulo }} — {{ config('saas.nome_produto') }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>{{ $titulo }} — BREWOPS</title>
     <style>
-        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.7; }
-        header { background: #0f172a; color: #fff; padding: 1rem 1.25rem; }
-        .wrap { max-width: 860px; margin: 2rem auto; padding: 2rem; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; }
-        a { color: #b45309; font-weight: 600; text-decoration: none; }
+        body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F5F7FA; color: #07172E; line-height: 1.7; }
+        header { background: #07172E; color: #FFFFFF; padding: 1rem 1.25rem; border-bottom: 1px solid #1D355B; }
+        .wrap { max-width: 860px; margin: 2rem auto; padding: 2rem; background: #FFFFFF; border-radius: 12px; border: 1px solid #DCE3EC; }
+        a { color: #08C6D1; font-weight: 600; text-decoration: none; }
     </style>
 </head>
 <body>
 <header>
     <div style="max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
-        <strong>{{ config('saas.nome_produto') }}</strong>
-        <a href="/" style="color:#fcd34d;">Voltar ao início</a>
+        @include('components.logo', ['size' => 'sm', 'theme' => 'dark', 'showSlogan' => false])
+        <a href="/" style="color:#08C6D1;">Voltar ao início</a>
     </div>
 </header>
 <div class="wrap">
