@@ -98,24 +98,61 @@ new Chart(document.getElementById('chartAdmin'), {
         <h3>Planos Comerciais ({{ $planos->count() }})</h3>
         <form method="POST" action="/admin/planos">
             @csrf
-            <label>Nome do Plano</label><input type="text" name="nome" required placeholder="Ex.: Eventos">
-            <label>Valor Mensal (R$)</label><input type="number" step="0.01" name="valor" required>
-            <label>Intervalo (dias)</label><input type="number" name="intervalo_dias" value="30" required>
+            <label>Nome do Plano</label><input type="text" name="nome" required placeholder="Ex.: Básico, Eventos, Completo">
+            <div class="grid">
+                <div><label>Valor Mensal (R$)</label><input type="number" step="0.01" name="valor" required></div>
+                <div><label>Intervalo (dias)</label><input type="number" name="intervalo_dias" value="30" required></div>
+                <div>
+                    <label>Modo de Liberação</label>
+                    <select name="modo_liberacao">
+                        <option value="automatico_pagamento">Automático após Pagamento</option>
+                        <option value="aprovacao_admin">Aprovação Manual do Super Admin</option>
+                    </select>
+                </div>
+            </div>
+            <label>Descrição</label><input type="text" name="descricao" placeholder="Resumo comercial do plano">
+            <label style="margin-top:.35rem;display:block;">Funções Liberadas neste Plano:</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.35rem;margin:.35rem 0 .85rem;">
+                @foreach(\App\Models\Plano::MODULOS_DISPONIVEIS as $chave => $rotulo)
+                    <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;font-size:.82rem;">
+                        <input type="checkbox" name="modulos[{{ $chave }}]" value="1" checked style="width:auto;margin:0;">
+                        {{ $rotulo }}
+                    </label>
+                @endforeach
+            </div>
             <button type="submit">Criar Plano</button>
         </form>
         <table>
-            <thead><tr><th>Plano</th><th>Valor</th><th>Dias</th><th>Visível</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Plano</th><th>Valor</th><th>Liberação</th><th>Visível</th><th>Ações</th></tr></thead>
             <tbody>
             @foreach($planos as $p)
                 <tr>
                     <td colspan="3">
-                        <form method="POST" action="/admin/planos/{{ $p->id }}" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;">
+                        <form method="POST" action="/admin/planos/{{ $p->id }}">
                             @csrf
                             @method('PUT')
-                            <input type="text" name="nome" value="{{ $p->nome }}" required style="width:120px;margin:0;padding:.25rem .45rem;">
-                            <input type="number" step="0.01" name="valor" value="{{ $p->valor }}" required style="width:85px;margin:0;padding:.25rem .45rem;">
-                            <input type="number" name="intervalo_dias" value="{{ $p->intervalo_dias }}" required style="width:65px;margin:0;padding:.25rem .45rem;">
-                            <button type="submit" class="btn-secondary">Salvar</button>
+                            <input type="hidden" name="modulos_presentes" value="1">
+                            <div style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;">
+                                <input type="text" name="nome" value="{{ $p->nome }}" required style="width:120px;margin:0;padding:.25rem .45rem;">
+                                <input type="number" step="0.01" name="valor" value="{{ $p->valor }}" required style="width:85px;margin:0;padding:.25rem .45rem;">
+                                <input type="number" name="intervalo_dias" value="{{ $p->intervalo_dias }}" required style="width:60px;margin:0;padding:.25rem .45rem;">
+                                <select name="modo_liberacao" style="width:165px;margin:0;padding:.25rem .45rem;">
+                                    <option value="automatico_pagamento" @selected(($p->modo_liberacao ?? 'automatico_pagamento') === 'automatico_pagamento')>Automático (Pgto)</option>
+                                    <option value="aprovacao_admin" @selected(($p->modo_liberacao ?? '') === 'aprovacao_admin')>Aprovação Admin</option>
+                                </select>
+                                <button type="submit" class="btn-secondary">Salvar</button>
+                            </div>
+                            <details style="margin-top:.35rem;">
+                                <summary style="cursor:pointer;font-size:.8rem;">Seletor de Funções ({{ count($p->modulosAtivosNomes()) }})</summary>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.25rem;padding:.4rem 0;">
+                                    @foreach(\App\Models\Plano::MODULOS_DISPONIVEIS as $chave => $rotulo)
+                                        <label style="display:flex;align-items:center;gap:.35rem;font-size:.78rem;">
+                                            <input type="checkbox" name="modulos[{{ $chave }}]" value="1" @checked($p->permiteRecurso($chave)) style="width:auto;margin:0;">
+                                            {{ $rotulo }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </details>
                         </form>
                     </td>
                     <td>{{ $p->visivel ? 'Sim' : 'Não' }}</td>

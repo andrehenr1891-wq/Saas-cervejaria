@@ -7,10 +7,97 @@ use Illuminate\Database\Eloquent\Model;
 class Plano extends Model
 {
     protected $table = 'planos';
+
+    public const MODULOS_DISPONIVEIS = [
+        'site_publico' => 'Site Público & Domínio Próprio',
+        'clientes_crm' => 'Clientes & CRM',
+        'produtos' => 'Produtos & Catálogo',
+        'eventos_barris' => 'Chope, Barris, Chopeiras & Eventos',
+        'producao' => 'Produção, Tanques & Lotes',
+        'insumos' => 'Estoque de Insumos',
+        'financeiro' => 'Financeiro, DRE & Conciliação',
+        'revendedores' => 'Portal de Revendedores B2B',
+        'api_mobile' => 'API Mobile & PWA',
+    ];
+
+    public const RECURSO_MAP = [
+        'site' => 'site_publico',
+        'orcamentos' => 'site_publico',
+        'clientes' => 'clientes_crm',
+        'catalogo' => 'produtos',
+        'produtos' => 'produtos',
+        'barris' => 'eventos_barris',
+        'chopeiras' => 'eventos_barris',
+        'reservas' => 'eventos_barris',
+        'eventos_barris' => 'eventos_barris',
+        'producao' => 'producao',
+        'insumos' => 'insumos',
+        'financeiro' => 'financeiro',
+        'revendedores' => 'revendedores',
+        'api_mobile' => 'api_mobile',
+    ];
+
     protected $fillable = [
-        'nome', 'valor', 'maximo_clientes', 'maximo_produtos', 'maximo_fornecedores',
+        'nome', 'slug', 'valor', 'maximo_clientes', 'maximo_produtos', 'maximo_fornecedores',
         'maximo_nfes', 'maximo_nfces', 'maximo_cte', 'maximo_mdfe', 'maximo_evento',
         'maximo_usuario', 'delivery', 'perfil_id', 'descricao', 'img', 'intervalo_dias',
-        'visivel', 'maximo_usuario_simultaneo', 'armazenamento', 'api_sieg',
+        'visivel', 'modo_liberacao', 'config', 'maximo_usuario_simultaneo', 'armazenamento', 'api_sieg',
     ];
+
+    protected $casts = [
+        'visivel' => 'boolean',
+        'config' => 'array',
+    ];
+
+    public function permiteRecurso(string $recurso): bool
+    {
+        $modulos = $this->config['modulos'] ?? null;
+        if (!is_array($modulos)) {
+            return true;
+        }
+
+        $chave = self::RECURSO_MAP[$recurso] ?? $recurso;
+        return !empty($modulos[$chave]);
+    }
+
+    public function modulosAtivosNomes(): array
+    {
+        $modulos = $this->config['modulos'] ?? null;
+        if (!is_array($modulos)) {
+            return array_values(self::MODULOS_DISPONIVEIS);
+        }
+
+        $ativos = [];
+        foreach (self::MODULOS_DISPONIVEIS as $chave => $label) {
+            if (!empty($modulos[$chave])) {
+                $ativos[] = $label;
+            }
+        }
+        return $ativos;
+    }
+
+    public static function tenantPermite(string $recurso): bool
+    {
+        if (!empty(session('user_logged')['super']) && !session('impersonator_user_logged')) {
+            return true;
+        }
+
+        $planoEmpresa = PlanoEmpresa::orderByDesc('id')->first();
+        if ($planoEmpresa) {
+            $plano = self::find($planoEmpresa->plano_id);
+            if ($plano && is_array($plano->config['modulos'] ?? null)) {
+                return $plano->permiteRecurso($recurso);
+            }
+        }
+
+        $site = SiteConfig::first();
+        $planoSlug = $site->config['plano_slug'] ?? 'completo';
+        $recursos = config("saas.planos.{$planoSlug}.recursos", []);
+        if (in_array($recurso, $recursos, true)) {
+            return true;
+        }
+
+        $chave = self::RECURSO_MAP[$recurso] ?? $recurso;
+        return in_array($chave, $recursos, true);
+    }
 }

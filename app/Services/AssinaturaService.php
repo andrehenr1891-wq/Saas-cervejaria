@@ -8,6 +8,7 @@ use App\Models\FaturaAssinatura;
 use App\Models\GatewayConfig;
 use App\Models\Plano;
 use App\Models\PlanoEmpresa;
+use App\Models\SaasPedidoAdesao;
 use App\Services\Billing\PaymentGatewayManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,16 @@ class AssinaturaService
 
         $assinatura = Assinatura::where('provedor', $provedor)
             ->where('assinatura_externa_id', $dados['assinatura_externa_id'])
-            ->firstOrFail();
+            ->first();
+
+        if (!$assinatura) {
+            $pedidoAdesao = SaasPedidoAdesao::where('gateway_referencia', $dados['assinatura_externa_id'])->firstOrFail();
+            if ($dados['evento'] === 'pagamento_confirmado' && $pedidoAdesao->status === 'aguardando_pagamento') {
+                $pedidoAdesao->status = 'pagamento_confirmado';
+                $pedidoAdesao->save();
+            }
+            return;
+        }
 
         DB::transaction(function () use ($assinatura, $dados) {
             if ($dados['evento'] === 'pagamento_confirmado') {

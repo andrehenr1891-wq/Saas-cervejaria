@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdesaoPlanoController;
 use App\Http\Controllers\AdminBillingController;
 use App\Http\Controllers\AdminFinanceiroController;
 use App\Http\Controllers\AdminMarketingController;
+use App\Http\Controllers\AdminSolicitacoesController;
 use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
@@ -43,6 +45,11 @@ Route::middleware(['resolveTenantHost'])->group(function () {
     Route::get('/eventos', [PublicSiteController::class, 'eventos']);
     Route::get('/orcamento', [PublicSiteController::class, 'orcamento']);
     Route::post('/orcamento', [PublicSiteController::class, 'enviarOrcamento']);
+    Route::get('/contratar/status/{token}', [AdesaoPlanoController::class, 'status'])->name('adesao.status');
+    Route::get('/contratar/{slug}', [AdesaoPlanoController::class, 'form'])->name('adesao.form');
+    Route::post('/contratar/{slug}', [AdesaoPlanoController::class, 'enviar'])->name('adesao.enviar');
+    Route::get('/ativar-conta/{token}', [AdesaoPlanoController::class, 'formAtivar'])->name('adesao.ativar.form');
+    Route::post('/ativar-conta/{token}', [AdesaoPlanoController::class, 'ativar'])->name('adesao.ativar');
     Route::get('/pontos-de-venda', [PublicSiteController::class, 'pontosDeVenda']);
     Route::get('/contato', [PublicSiteController::class, 'contato']);
     Route::post('/contato', [PublicSiteController::class, 'enviarContato']);
@@ -256,6 +263,12 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/marketing/campanhas', [AdminMarketingController::class, 'criarCampanha'])->name('admin.marketing.campanhas.criar');
     Route::post('/marketing/campanhas/{id}/disparar', [AdminMarketingController::class, 'dispararCampanha'])->name('admin.marketing.campanhas.disparar');
     Route::delete('/marketing/campanhas/{id}', [AdminMarketingController::class, 'excluirCampanha'])->name('admin.marketing.campanhas.excluir');
+
+    Route::get('/solicitacoes', [AdminSolicitacoesController::class, 'index'])->name('admin.solicitacoes.index');
+    Route::post('/solicitacoes/{id}/aprovar', [AdminSolicitacoesController::class, 'aprovar'])->name('admin.solicitacoes.aprovar');
+    Route::post('/solicitacoes/{id}/confirmar-pagamento', [AdminSolicitacoesController::class, 'confirmarPagamento'])->name('admin.solicitacoes.confirmar_pagamento');
+    Route::post('/solicitacoes/{id}/recusar', [AdminSolicitacoesController::class, 'recusar'])->name('admin.solicitacoes.recusar');
+    Route::delete('/solicitacoes/{id}', [AdminSolicitacoesController::class, 'excluir'])->name('admin.solicitacoes.excluir');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

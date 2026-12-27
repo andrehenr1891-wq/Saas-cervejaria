@@ -132,14 +132,21 @@
         <div class="grid-3">
             @forelse($planos as $plano)
                 <div class="card">
-                    <span class="badge">Plano</span>
+                    <span class="badge">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Aprovação Admin' : 'Liberação Automática' }}</span>
                     <h3>{{ $plano->nome }}</h3>
                     <div style="font-size:1.75rem;font-weight:800;color:#07172E;margin:.5rem 0;">
                         R$ {{ number_format((float) $plano->valor, 2, ',', '.') }}
                         <span style="font-size:.85rem;color:#52627A;font-weight:500;">/ {{ $plano->intervalo_dias }} dias</span>
                     </div>
-                    <p style="margin-bottom:1.25rem;">{{ $plano->descricao }}</p>
-                    <a href="/login" class="btn btn-cyan" style="width:100%;">Contratar</a>
+                    <p style="margin-bottom:.75rem;">{{ $plano->descricao }}</p>
+                    <ul style="padding-left:1.1rem;margin:0 0 1.25rem;font-size:.85rem;color:#52627A;">
+                        @foreach($plano->modulosAtivosNomes() as $modNome)
+                            <li>{{ $modNome }}</li>
+                        @endforeach
+                    </ul>
+                    <a href="/contratar/{{ $plano->slug ?: $plano->id }}" class="btn btn-cyan" style="width:100%;">
+                        {{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Solicitar Plano' : 'Contratar Plano' }}
+                    </a>
                 </div>
             @empty
                 <div class="card">

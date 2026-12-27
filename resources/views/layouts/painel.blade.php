@@ -62,21 +62,30 @@
         Indicadores &amp; Operação
     </a>
 
+    @if(\App\Models\Plano::tenantPermite('producao') || \App\Models\Plano::tenantPermite('insumos') || \App\Models\Plano::tenantPermite('produtos'))
     <div class="sep">Produção &amp; Estoque</div>
+    @if(\App\Models\Plano::tenantPermite('producao'))
     <a href="/producao/painel" class="{{ request()->is('producao/painel*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6l4-6V3z"/></svg>
         Tanques, Receitas &amp; Lotes
     </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('insumos'))
     <a href="/producao/insumos" class="{{ request()->is('producao/insumos*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         Estoque de Insumos
     </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('produtos'))
     <a href="/produtos/painel" class="{{ request()->is('produtos*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
         Produtos &amp; Catálogo
     </a>
+    @endif
+    @endif
 
     <div class="sep">Barris, Eventos &amp; Comercial</div>
+    @if(\App\Models\Plano::tenantPermite('eventos_barris'))
     <a href="/eventos/painel" class="{{ request()->is('eventos/painel*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/></svg>
         Barris, Chope &amp; Eventos
@@ -89,6 +98,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         Rota de Entregas &amp; QR
     </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('clientes_crm'))
     <a href="/clientes/painel" class="{{ request()->is('clientes/painel*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         Clientes
@@ -97,17 +108,23 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         CRM &amp; Recompra
     </a>
+    @endif
+    @if(\App\Models\Plano::tenantPermite('revendedores'))
     <a href="/revendedores/painel" class="{{ request()->is('revendedores*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         Revendedores B2B
     </a>
+    @endif
 
+    @if(\App\Models\Plano::tenantPermite('financeiro'))
     <div class="sep">Financeiro &amp; Relatórios</div>
     <a href="/financeiro/painel" class="{{ request()->is('financeiro*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Financeiro, DRE &amp; Caixa
     </a>
+    @endif
 
+    @if(\App\Models\Plano::tenantPermite('site_publico'))
     <div class="sep">Site da Cervejaria</div>
     <a href="/site/editor" class="{{ request()->is('site/editor*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -121,10 +138,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/></svg>
         Domínios Próprios
     </a>
+    @endif
 
     @if(!empty(session('user_logged')['super']))
         <div class="sep">Plataforma (Super Admin)</div>
         <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
+        <a href="/admin/solicitacoes" class="{{ request()->is('admin/solicitacoes*') ? 'active' : '' }}">Solicitações &amp; Compras</a>
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
         <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
     @endif

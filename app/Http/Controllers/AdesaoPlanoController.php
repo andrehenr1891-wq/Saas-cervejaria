@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Assinatura;
+use App\Models\Empresa;
+use App\Models\GatewayConfig;
+use App\Models\Plano;
+use App\Models\SaasCupom;
+use App\Models\SaasPedidoAdesao;
+use App\Models\Usuario;
+use App\Services\CervejariaOnboardingService;
+use App\Services\PasswordService;
+use App\Support\TenantContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class AdesaoPlanoController extends Controller
+{
+    private function resolverPlano(string $slug): Plano
+    {
+        return Plano::where('visivel', true)
+            ->where(function ($q) use ($slug) {
+                $q->where('slug', $slug);
+                if (is_numeric($slug)) {
+                    $q->orWhere('id', (int) $slug);
+                }
+            })
+            ->firstOrFail();
+    }
+
+    public function form(string $slug)
+    {
+        $plano = $this->resolverPlano($slug);
+        return view('adesao.contratar', compact('plano'));
+    }
+
+    public function enviar(Request $request, string $slug)
+    {
+        $plano = $this->resolverPlano($slug);
+
+        $dados = $request->validate([
+            'razao_social' => ['required', 'string', 'max:150'],
+            'nome_fantasia' => ['nullable', 'string', 'max:150'],
+            'cpf_cnpj' => ['required', 'string', 'max:25'],
+            'email' => ['required', 'email', 'max:150'],
+            'whatsapp' => ['required', 'string', 'max:30'],
+            'cidade_uf' => ['nullable', 'string', 'max:120'],
+            'cupom_codigo' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $valorFinal = (float) $plano->valor;
+        $cupomId = null;
+
+        if (!empty($dados['cupom_codigo'])) {
+            $cupom = SaasCupom::where('codigo', strtoupper(trim($dados['cupom_codigo'])))
+                ->where('ativo', true)
+                ->first();
+            if ($cupom && ($cupom->limite_usos <= 0 || $cupom->usos_realizados < $cupom->limite_usos)) {
+                $cupomId = $cupom->id;
+                $valorFinal = $cupom->tipo === 'percentual'
+                    ? max(0, round($valorFinal * (1 - ($cupom->valor / 100)), 2))
+                    : max(0, round($valorFinal - $cupom->valor, 2));
+                $cupom->increment('usos_realizados');
+            }
+        }
+
+        $requerAprovacao = ($plano->modo_liberacao === 'aprovacao_admin') || ($valorFinal <= 0 && $plano->modo_liberacao !== 'automatico_pagamento');
+        $gateway = GatewayConfig::where('ativo', true)->first();
+
+        $pedido = SaasPedidoAdesao::create([
+            'plano_id' => $plano->id,
+            'cupom_id' => $cupomId,
+            'razao_social' => $dados['razao_social'],
+            'nome_fantasia' => $dados['nome_fantasia'] ?: $dados['razao_social'],
+            'cpf_cnpj' => $dados['cpf_cnpj'],
+            'email' => $dados['email'],
+            'whatsapp' => $dados['whatsapp'],
+            'cidade_uf' => $dados['cidade_uf'] ?? null,
+            'valor_final' => $valorFinal,
+            'status' => $requerAprovacao ? 'aguardando_aprovacao' : 'aguardando_pagamento',
+            'token_ativacao' => Str::random(48),
+            'gateway_provedor' => $requerAprovacao ? null : ($gateway?->provedor),
+            'gateway_referencia' => $requerAprovacao ? null : ('adesao_' . Str::random(16)),
+        ]);
+
+        return redirect()->route('adesao.status', ['token' => $pedido->token_ativacao]);
+    }
+
+    public function status(string $token)
+    {
+        $pedido = SaasPedidoAdesao::with('plano')->where('token_ativacao', $token)->firstOrFail();
+        return view('adesao.status', compact('pedido'));
+    }
+
+    public function formAtivar(string $token)
+    {
+        $pedido = SaasPedidoAdesao::with('plano')
+            ->where('token_ativacao', $token)
+            ->whereNull('ativado_em')
+            ->firstOrFail();
+
+        if ($pedido->status !== 'pagamento_confirmado') {
+            return redirect()->route('adesao.status', ['token' => $token])
+                ->withErrors(['adesao' => 'Este pedido ainda aguarda confirmação de pagamento ou aprovação.']);
+        }
+
+        return view('adesao.ativar', compact('pedido'));
+    }
+
+    public function ativar(Request $request, string $token, CervejariaOnboardingService $onboarding)
+    {
+        $pedido = SaasPedidoAdesao::with('plano')
+            ->where('token_ativacao', $token)
+            ->whereNull('ativado_em')
+            ->firstOrFail();
+
+        if ($pedido->status !== 'pagamento_confirmado') {
+            return redirect()->route('adesao.status', ['token' => $token])
+                ->withErrors(['adesao' => 'Pagamento ainda não confirmado para ativação.']);
+        }
+
+        $dados = $request->validate([
+            'login' => ['required', 'string', 'min:3', 'max:60', 'unique:usuarios,login'],
+            'senha' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (!$pedido->empresa_id) {
+            $res = $onboarding->registrar([
+                'razao_social' => $pedido->razao_social,
+                'nome_fantasia' => $pedido->nome_fantasia ?? $pedido->razao_social,
+                'cpf_cnpj' => $pedido->cpf_cnpj,
+                'email' => $pedido->email,
+                'telefone' => $pedido->whatsapp,
+                'cidade_id' => 1,
+                'dono_nome' => $pedido->nome_fantasia ?? $pedido->razao_social,
+                'dono_login' => $dados['login'],
+                'dono_email' => $pedido->email,
+                'dono_senha' => $dados['senha'],
+                'plano_id' => $pedido->plano_id,
+                'plano_slug' => $pedido->plano?->slug ?? 'basico',
+            ]);
+
+            $pedido->empresa_id = $res['empresa']->id;
+            if ($pedido->gateway_provedor) {
+                Assinatura::create([
+                    'empresa_id' => $res['empresa']->id,
+                    'plano_id' => $pedido->plano_id,
+                    'provedor' => $pedido->gateway_provedor,
+                    'assinatura_externa_id' => $pedido->gateway_referencia ?: ('sub_' . $pedido->id),
+                    'status' => 'ativa',
+                    'valor_cobrado' => $pedido->valor_final,
+                    'proxima_cobranca' => now()->addDays($pedido->plano?->intervalo_dias ?: 30)->toDateString(),
+                ]);
+            }
+        } else {
+            app(TenantContext::class)->runAs((int) $pedido->empresa_id, function () use ($dados, $pedido) {
+                $usuario = Usuario::withoutGlobalScopes()
+                    ->where('empresa_id', $pedido->empresa_id)
+                    ->where('adm', 1)
+                    ->first();
+                if ($usuario) {
+                    $usuario->login = $dados['login'];
+                    $usuario->senha = PasswordService::hash($dados['senha']);
+                    $usuario->ativo = 1;
+                    $usuario->save();
+                }
+            });
+            Empresa::where('id', $pedido->empresa_id)->update(['status' => 1, 'mensagem_bloqueio' => '']);
+        }
+
+        $pedido->status = 'ativo';
+        $pedido->ativado_em = now();
+        $pedido->save();
+
+        return redirect('/login')->with('flash_sucesso', 'Conta ativada! Faça login com o usuário e senha que você acabou de criar.');
+    }
+}

@@ -53,13 +53,30 @@ class AdminBillingController extends Controller
 
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:100'],
+            'slug' => ['nullable', 'string', 'max:100'],
             'valor' => ['required', 'numeric', 'min:0'],
             'intervalo_dias' => ['required', 'integer', 'min:1'],
             'descricao' => ['nullable', 'string'],
             'visivel' => ['nullable', 'boolean'],
+            'modo_liberacao' => ['nullable', 'in:automatico_pagamento,aprovacao_admin'],
+            'modulos' => ['nullable', 'array'],
+            'max_usuarios' => ['nullable', 'integer', 'min:-1'],
         ]);
 
-        $plano = Plano::create(array_merge([
+        $modulosMap = [];
+        foreach (array_keys(Plano::MODULOS_DISPONIVEIS) as $chave) {
+            $modulosMap[$chave] = !empty($dados['modulos'][$chave]);
+        }
+        $slug = \Illuminate\Support\Str::slug($dados['slug'] ?? $dados['nome']);
+        if ($slug !== '' && Plano::where('slug', $slug)->exists()) {
+            $slug .= '-' . \Illuminate\Support\Str::random(4);
+        }
+
+        $plano = Plano::create([
+            'nome' => $dados['nome'],
+            'slug' => $slug ?: null,
+            'valor' => $dados['valor'],
+            'intervalo_dias' => $dados['intervalo_dias'],
             'maximo_clientes' => -1,
             'maximo_produtos' => -1,
             'maximo_fornecedores' => -1,
@@ -68,16 +85,21 @@ class AdminBillingController extends Controller
             'maximo_cte' => 0,
             'maximo_mdfe' => 0,
             'maximo_evento' => -1,
-            'maximo_usuario' => -1,
+            'maximo_usuario' => (int) ($dados['max_usuarios'] ?? -1),
             'delivery' => false,
             'perfil_id' => 1,
             'descricao' => $dados['descricao'] ?? $dados['nome'],
             'img' => '',
             'visivel' => (bool) ($dados['visivel'] ?? true),
+            'modo_liberacao' => $dados['modo_liberacao'] ?? ((float) $dados['valor'] <= 0 ? 'aprovacao_admin' : 'automatico_pagamento'),
+            'config' => [
+                'modulos' => $modulosMap,
+                'max_usuarios' => (int) ($dados['max_usuarios'] ?? -1),
+            ],
             'maximo_usuario_simultaneo' => -1,
             'armazenamento' => 5000,
             'api_sieg' => false,
-        ], $dados));
+        ]);
 
         if (!$request->wantsJson()) {
             return back()->with('flash_sucesso', 'Plano criado com sucesso.');
@@ -96,13 +118,30 @@ class AdminBillingController extends Controller
             'valor' => ['required', 'numeric', 'min:0'],
             'intervalo_dias' => ['required', 'integer', 'min:1'],
             'descricao' => ['nullable', 'string'],
+            'modo_liberacao' => ['nullable', 'in:automatico_pagamento,aprovacao_admin'],
+            'modulos' => ['nullable', 'array'],
+            'max_usuarios' => ['nullable', 'integer', 'min:-1'],
         ]);
+
+        $configAtual = $plano->config ?? [];
+        if ($request->has('modulos_presentes')) {
+            $modulosMap = [];
+            foreach (array_keys(Plano::MODULOS_DISPONIVEIS) as $chave) {
+                $modulosMap[$chave] = !empty($dados['modulos'][$chave]);
+            }
+            $configAtual['modulos'] = $modulosMap;
+        }
+        if (isset($dados['max_usuarios'])) {
+            $configAtual['max_usuarios'] = (int) $dados['max_usuarios'];
+        }
 
         $plano->update([
             'nome' => $dados['nome'],
             'valor' => $dados['valor'],
             'intervalo_dias' => $dados['intervalo_dias'],
             'descricao' => $dados['descricao'] ?? $plano->descricao,
+            'modo_liberacao' => $dados['modo_liberacao'] ?? $plano->modo_liberacao,
+            'config' => $configAtual,
         ]);
 
         AuditService::registrar('plano_atualizado', get_id_user(), null, 'planos', $plano->id);
