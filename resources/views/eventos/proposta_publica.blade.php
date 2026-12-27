@@ -46,6 +46,23 @@
             <button type="submit">Aprovar Proposta</button>
         </form>
     @endif
+
+    @if(in_array($pedido->status, ['retornado', 'finalizado'], true) && !$pedido->avaliacao_nota)
+        <hr style="margin:1.25rem 0;border:0;border-top:1px solid #e2e8f0;">
+        <h3>Avaliar Atendimento &amp; Chope</h3>
+        <form method="POST" action="/proposta/{{ $pedido->token_aprovacao }}/avaliar">
+            @csrf
+            <select name="avaliacao_nota" required style="width:100%;padding:.6rem;margin-bottom:.6rem;border-radius:6px;border:1px solid #cbd5e1;">
+                <option value="5">5 estrelas — Excelente</option>
+                <option value="4">4 estrelas — Muito bom</option>
+                <option value="3">3 estrelas — Bom</option>
+                <option value="2">2 estrelas — Regular</option>
+                <option value="1">1 estrela — Ruim</option>
+            </select>
+            <textarea name="avaliacao_comentario" rows="3" placeholder="Comentário sobre o evento..." style="width:100%;padding:.6rem;margin-bottom:.6rem;border-radius:6px;border:1px solid #cbd5e1;"></textarea>
+            <button type="submit" style="background:#b45309;">Enviar Avaliação</button>
+        </form>
+    @endif
 </div>
 </body>
 </html>

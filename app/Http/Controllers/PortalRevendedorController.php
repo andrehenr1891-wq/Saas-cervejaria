@@ -137,4 +137,27 @@ class PortalRevendedorController extends Controller
 
         return response()->json($pedido, 201);
     }
+
+    public function recomprar(string $token, int $pedidoId)
+    {
+        $revendedor = Revendedor::withoutGlobalScope(TenantScope::class)
+            ->where('token_portal', $token)
+            ->where('ativo', true)
+            ->firstOrFail();
+
+        $novo = app(TenantContext::class)->runAs((int) $revendedor->empresa_id, function () use ($revendedor, $pedidoId) {
+            $orig = PedidoRevenda::where('revendedor_id', $revendedor->id)->findOrFail($pedidoId);
+            return PedidoRevenda::create([
+                'revendedor_id' => $revendedor->id,
+                'codigo' => 'REV-' . strtoupper(Str::random(6)),
+                'status' => 'solicitado',
+                'valor_total' => $orig->valor_total,
+                'itens' => $orig->itens,
+            ]);
+        });
+
+        return request()->wantsJson()
+            ? response()->json($novo, 201)
+            : back()->with('flash_sucesso', "Pedido {$novo->codigo} repetido com sucesso!");
+    }
 }

@@ -81,12 +81,14 @@ Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
 
 Route::get('/proposta/{token}', [PropostaPublicaController::class, 'show'])->name('proposta.publica');
 Route::post('/proposta/{token}/aprovar', [PropostaPublicaController::class, 'aprovar'])->name('proposta.aprovar');
+Route::post('/proposta/{token}/avaliar', [PropostaPublicaController::class, 'avaliar'])->name('proposta.avaliar');
 
 Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
     Route::get('/painel', [PainelController::class, 'eventos'])->name('eventos.painel');
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
     Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
     Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');
+    Route::post('/acessorios', [PainelController::class, 'criarAcessorio'])->name('eventos.acessorios.criar');
     Route::post('/chopeiras/{chopeiraId}/manutencao', [PainelController::class, 'registrarManutencao'])->name('eventos.chopeiras.manutencao');
     Route::post('/pedidos/{pedidoId}/comissoes', [PainelController::class, 'registrarComissao'])->name('eventos.pedidos.comissao');
     Route::post('/pedidos', [EventoChopeController::class, 'criarPedido'])->name('eventos.pedidos.criar');
@@ -103,6 +105,7 @@ Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])
 
 Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao'])->group(function () {
     Route::get('/painel', [PainelController::class, 'producao'])->name('producao.painel');
+    Route::post('/tanques', [PainelController::class, 'criarTanque'])->name('producao.tanques.criar');
     Route::post('/fichas', [ProducaoController::class, 'criarFicha'])->name('producao.fichas.criar');
     Route::post('/ordens', [ProducaoController::class, 'criarOrdem'])->name('producao.ordens.criar');
     Route::post('/ordens/{opId}/etapa', [ProducaoController::class, 'registrarEtapa'])->name('producao.ordens.etapa');
@@ -151,6 +154,7 @@ Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:reve
 
 Route::get('/revendedor/{token}', [PortalRevendedorController::class, 'portal'])->name('revendedor.portal');
 Route::post('/revendedor/{token}/pedidos', [PortalRevendedorController::class, 'fazerPedido'])->name('revendedor.pedidos.criar');
+Route::post('/revendedor/{token}/recomprar/{pedidoId}', [PortalRevendedorController::class, 'recomprar'])->name('revendedor.recomprar');
 
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');

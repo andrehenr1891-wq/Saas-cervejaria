@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcessorioEvento;
 use App\Models\Assinatura;
 use App\Models\AuditLog;
 use App\Models\Barril;
@@ -24,6 +25,7 @@ use App\Models\Produto;
 use App\Models\Revendedor;
 use App\Models\SiteConfig;
 use App\Models\TabelaPrecoRevenda;
+use App\Models\TanqueProducao;
 use App\Models\Usuario;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
@@ -360,6 +362,28 @@ class PainelController extends Controller
         ]));
 
         return back()->with('flash_sucesso', "Comissão de R$ {$valor} registrada.");
+    }
+
+    public function criarAcessorio(Request $request)
+    {
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:50'],
+            'nome' => ['required', 'string', 'max:120'],
+            'tipo' => ['required', 'in:cilindro_co2,manometro,pingadeira,outro'],
+        ]);
+        AcessorioEvento::create(array_merge($dados, ['status' => 'disponivel']));
+        return back()->with('flash_sucesso', 'Acessório cadastrado.');
+    }
+
+    public function criarTanque(Request $request)
+    {
+        $dados = $request->validate([
+            'codigo' => ['required', 'string', 'max:40'],
+            'capacidade_litros' => ['required', 'numeric', 'min:1'],
+            'status' => ['required', 'in:livre,ocupado,limpeza,manutencao'],
+        ]);
+        TanqueProducao::create($dados);
+        return back()->with('flash_sucesso', 'Tanque cadastrado.');
     }
 
     public function producao(Request $request, ProducaoCervejeiraService $service)
