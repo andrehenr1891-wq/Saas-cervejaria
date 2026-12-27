@@ -9,17 +9,31 @@ use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
 use App\Services\PasswordService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    private function ensureSchemaMigrated(): void
+    {
+        DB::connection()->getPdo();
+        if (!Schema::hasTable('usuarios')) {
+            Artisan::call('migrate', ['--force' => true]);
+            Artisan::call('db:seed', ['--force' => true]);
+        }
+    }
+
     public function showLogin()
     {
         try {
+            $this->ensureSchemaMigrated();
             if (Usuario::withoutGlobalScopes()->count() === 0) {
                 return redirect('/setup');
             }
         } catch (\Throwable $e) {
+            error_log('AuthController::showLogin DB error: ' . $e->getMessage());
             return view('auth.login')->withErrors([
                 'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
             ]);
@@ -30,6 +44,13 @@ class AuthController extends Controller
 
     public function showSetup()
     {
+        try {
+            $this->ensureSchemaMigrated();
+        } catch (\Throwable $e) {
+            error_log('AuthController::showSetup DB error: ' . $e->getMessage());
+            abort(503, 'Banco de dados indisponível.');
+        }
+
         if (Usuario::withoutGlobalScopes()->count() > 0) {
             abort(404);
         }
