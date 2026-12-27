@@ -7,9 +7,13 @@ chmod -R 777 bootstrap/cache storage
 if [ ! -f .env ]; then
   cp .env.example .env
   sed -i "s/DB_PASSWORD=CHANGE_ME_IN_ENV/DB_PASSWORD=dev_only_change_me/" .env
+fi
+
+if ! grep -q '^APP_KEY=base64:' .env; then
   php artisan key:generate --force
 fi
 
+php artisan optimize:clear
 php artisan package:discover --ansi
 php artisan migrate --force
 php artisan db:seed --force
