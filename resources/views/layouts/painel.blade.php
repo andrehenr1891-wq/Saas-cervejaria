@@ -54,17 +54,20 @@
     <a href="/financeiro/painel" class="{{ request()->is('financeiro*') ? 'active' : '' }}">Financeiro &amp; Caixa</a>
     <a href="/clientes/painel" class="{{ request()->is('clientes*') ? 'active' : '' }}">Clientes</a>
     <a href="/produtos/painel" class="{{ request()->is('produtos*') ? 'active' : '' }}">Produtos &amp; Catálogo</a>
-    <a href="/eventos/painel" class="{{ request()->is('eventos*') ? 'active' : '' }}">Chope &amp; Eventos</a>
+    <a href="/eventos/painel" class="{{ request()->is('eventos/painel*') ? 'active' : '' }}">Chope &amp; Eventos</a>
+    <a href="/eventos/entregas" class="{{ request()->is('eventos/entregas*') ? 'active' : '' }}">Rota de Entregas</a>
     <a href="/producao/painel" class="{{ request()->is('producao*') ? 'active' : '' }}">Produção Cervejeira</a>
     <a href="/revendedores/painel" class="{{ request()->is('revendedores*') ? 'active' : '' }}">Revendedores</a>
     <a href="/equipe/painel" class="{{ request()->is('equipe*') ? 'active' : '' }}">Equipe &amp; Perfis</a>
-    <a href="/site/editor" class="{{ request()->is('site*') ? 'active' : '' }}">Editor do Site</a>
+    <a href="/site/editor" class="{{ request()->is('site/editor*') ? 'active' : '' }}">Editor do Site</a>
+    <a href="/site/solicitacoes" class="{{ request()->is('site/solicitacoes*') ? 'active' : '' }}">Leads &amp; Orçamentos</a>
     <a href="/dominios/painel" class="{{ request()->is('dominios*') ? 'active' : '' }}">Domínios Próprios</a>
     @if(!empty(session('user_logged')['super']))
         <div class="sep">Plataforma (Super Admin)</div>
         <a href="/admin" class="{{ request()->is('admin*') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
     @endif
     <div class="sep">Conta</div>
+    <a href="/perfil" class="{{ request()->is('perfil*') ? 'active' : '' }}">Minha Conta &amp; 2FA</a>
     <a href="/login/logoff">Sair</a>
 </aside>
 <main>

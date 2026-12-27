@@ -11,12 +11,14 @@ use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\GestaoController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PainelController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PortalRevendedorController;
 use App\Http\Controllers\ProducaoController;
 use App\Http\Controllers\PropostaPublicaController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\QrAtivoController;
 use App\Http\Controllers\SiteEditorController;
+use App\Http\Controllers\SiteSolicitacaoController;
 use App\Http\Controllers\TenantFileController;
 use App\Http\Controllers\TwoFactorController;
 use Illuminate\Http\Request;
@@ -80,6 +82,14 @@ Route::prefix('site')->middleware('verificaEmpresa')->group(function () {
     Route::post('/depoimentos', [SiteEditorController::class, 'storeDepoimento'])->name('site.depoimentos.store');
     Route::delete('/depoimentos/{id}', [SiteEditorController::class, 'deleteDepoimento'])->name('site.depoimentos.delete');
     Route::post('/produtos/{id}', [SiteEditorController::class, 'updateProdutoSite'])->name('site.produtos.update');
+    Route::get('/solicitacoes', [SiteSolicitacaoController::class, 'index'])->name('site.solicitacoes.index');
+    Route::post('/solicitacoes/{id}/status', [SiteSolicitacaoController::class, 'atualizarStatus'])->name('site.solicitacoes.status');
+    Route::post('/solicitacoes/{id}/converter', [SiteSolicitacaoController::class, 'converterPedido'])->name('site.solicitacoes.converter');
+});
+
+Route::prefix('perfil')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/', [PerfilController::class, 'show'])->name('perfil.show');
+    Route::post('/', [PerfilController::class, 'update'])->name('perfil.update');
 });
 
 Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
@@ -95,6 +105,7 @@ Route::post('/proposta/{token}/avaliar', [PropostaPublicaController::class, 'ava
 
 Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
     Route::get('/painel', [PainelController::class, 'eventos'])->name('eventos.painel');
+    Route::get('/entregas', [EventoChopeController::class, 'entregas'])->name('eventos.entregas');
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
     Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
     Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');

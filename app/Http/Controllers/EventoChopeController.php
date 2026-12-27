@@ -155,4 +155,14 @@ class EventoChopeController extends Controller
             'Content-Type' => 'image/svg+xml',
         ]);
     }
+
+    public function entregas()
+    {
+        $pedidos = PedidoEvento::with('reservas')
+            ->whereIn('status', ['aprovado', 'em_entrega', 'entregue'])
+            ->orderBy('data_evento')
+            ->get();
+
+        return view('eventos.entregas', compact('pedidos'));
+    }
 }
