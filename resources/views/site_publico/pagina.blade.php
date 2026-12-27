@@ -90,10 +90,20 @@
             <label>E-mail</label><input type="email" name="email" required>
             <label>Telefone / WhatsApp</label><input type="text" name="telefone">
             <label>Data do Evento</label><input type="date" name="data_evento">
-            <label>Público Estimado</label><input type="number" name="publico_estimado" min="1">
+            <label>Público Estimado (pessoas)</label><input type="number" id="pub-est" name="publico_estimado" min="1" oninput="calcOrc()">
+            <div id="pub-sug" style="font-size:.88rem;font-weight:700;color:var(--primaria);margin-bottom:.75rem;"></div>
             <label>Detalhes do Pedido</label><textarea name="mensagem" rows="4" required></textarea>
             <button type="submit">Enviar Pedido de Orçamento</button>
         </form>
+        <script>
+        function calcOrc() {
+            const p = Number(document.getElementById('pub-est').value || 0);
+            if (p > 0) {
+                const l = Math.ceil(p * 1.5);
+                document.getElementById('pub-sug').textContent = `Sugestão estimada para 5h de evento: ~${l} litros de chope (${Math.ceil(l / 50)} barris de 50L).`;
+            }
+        }
+        </script>
     @elseif($pagina === 'pontos_de_venda')
         <h1>Pontos de Venda</h1>
         <p>{{ $cfg['pontos_venda'] ?? 'Consulte nossos parceiros e pontos de venda autorizados.' }}</p>

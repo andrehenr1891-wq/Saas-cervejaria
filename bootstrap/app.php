@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApiTokenAuth;
 use App\Http\Middleware\RelativeLocalRedirect;
 use App\Http\Middleware\ResolveTenantByHost;
 use App\Http\Middleware\VerificaEmpresa;
@@ -21,8 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/billing/*',
+            'api/v1/*',
         ]);
         $middleware->alias([
+            'apiToken' => ApiTokenAuth::class,
             'verificaEmpresa' => VerificaEmpresa::class,
             'resolveTenantHost' => ResolveTenantByHost::class,
             'planoRecurso' => VerificaPlanoRecurso::class,

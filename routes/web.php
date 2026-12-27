@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminBillingController;
+use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
 use App\Http\Controllers\CervejariaOnboardingController;
@@ -82,6 +83,8 @@ Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
     Route::post('/barris', [PainelController::class, 'criarBarril'])->name('eventos.barris.criar');
     Route::post('/chopeiras', [PainelController::class, 'criarChopeira'])->name('eventos.chopeiras.criar');
+    Route::post('/chopeiras/{chopeiraId}/manutencao', [PainelController::class, 'registrarManutencao'])->name('eventos.chopeiras.manutencao');
+    Route::post('/pedidos/{pedidoId}/comissoes', [PainelController::class, 'registrarComissao'])->name('eventos.pedidos.comissao');
     Route::post('/pedidos', [EventoChopeController::class, 'criarPedido'])->name('eventos.pedidos.criar');
     Route::post('/barris/{barrilId}/encher', [EventoChopeController::class, 'encherBarril'])->name('eventos.barris.encher');
     Route::post('/pedidos/{pedidoId}/reservar', [EventoChopeController::class, 'reservar'])->name('eventos.pedidos.reservar');
@@ -147,6 +150,8 @@ Route::post('/revendedor/{token}/pedidos', [PortalRevendedorController::class, '
 
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
+    Route::post('/impersonar/{empresaId}', [PainelController::class, 'adminImpersonar'])->name('admin.impersonar');
+    Route::post('/sair-impersonacao', [PainelController::class, 'adminSairImpersonacao'])->name('admin.sair_impersonacao');
     Route::post('/cervejarias', [PainelController::class, 'adminCriarCervejaria'])->name('admin.cervejarias.criar');
     Route::delete('/cervejarias/{id}', [PainelController::class, 'adminExcluirCervejaria'])->name('admin.cervejarias.excluir');
     Route::post('/cervejarias/{id}/toggle-status', [PainelController::class, 'adminToggleStatusCervejaria'])->name('admin.cervejarias.toggle');
@@ -157,3 +162,8 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');
+
+Route::prefix('api/v1')->middleware('apiToken')->group(function () {
+    Route::get('/ativos-fora', [ApiMobileController::class, 'ativosFora']);
+    Route::post('/qr/{codigo}', [ApiMobileController::class, 'movimentarQr']);
+});

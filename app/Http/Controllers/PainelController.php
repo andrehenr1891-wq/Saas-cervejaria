@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assinatura;
+use App\Models\AuditLog;
 use App\Models\Barril;
 use App\Models\Chopeira;
 use App\Models\Cliente;
+use App\Models\ComissaoEvento;
 use App\Models\Dominio;
 use App\Models\Empresa;
 use App\Models\FichaTecnicaCerveja;
 use App\Models\GatewayConfig;
 use App\Models\Lote;
+use App\Models\ManutencaoChopeira;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
 use App\Models\PedidoRevenda;
@@ -44,6 +47,7 @@ class PainelController extends Controller
     {
         $this->assertSuper();
         $q = trim((string) $request->query('q', ''));
+        $auditQ = trim((string) $request->query('audit_q', ''));
         $empresas = Empresa::when($q !== '', fn ($query) => $query->where('razao_social', 'like', "%{$q}%")
             ->orWhere('nome_fantasia', 'like', "%{$q}%")
             ->orWhere('cpf_cnpj', 'like', "%{$q}%"))
@@ -51,15 +55,57 @@ class PainelController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $totalAssinaturas = Assinatura::count();
+        $canceladas = Assinatura::where('status', 'cancelada')->count();
+        $inadimplentes = Assinatura::where('status', 'inadimplente')->count();
+        $churn = $totalAssinaturas > 0 ? round(($canceladas / $totalAssinaturas) * 100, 1) : 0.0;
+
+        $auditLogs = AuditLog::when($auditQ !== '', fn ($query) => $query->where('acao', 'like', "%{$auditQ}%")
+            ->orWhere('entidade', 'like', "%{$auditQ}%"))
+            ->orderByDesc('id')
+            ->limit(25)
+            ->get();
+
         return view('admin.index', [
             'empresas' => $empresas,
             'planos' => Plano::orderBy('valor')->get(),
             'gateways' => GatewayConfig::all(),
             'q' => $q,
+            'auditQ' => $auditQ,
+            'auditLogs' => $auditLogs,
             'mrr' => (float) Assinatura::where('status', 'ativa')->sum('valor_cobrado'),
             'ativas' => Empresa::where('status', 1)->count(),
             'bloqueadas' => Empresa::where('status', 0)->count(),
+            'inadimplentes' => $inadimplentes,
+            'churn' => $churn,
         ]);
+    }
+
+    public function adminImpersonar(int $empresaId)
+    {
+        $this->assertSuper();
+        $empresa = Empresa::findOrFail($empresaId);
+        $atual = session('user_logged');
+
+        if (!session('impersonator_user_logged')) {
+            session(['impersonator_user_logged' => $atual]);
+        }
+
+        $atual['empresa'] = $empresa->id;
+        session(['user_logged' => $atual]);
+
+        AuditService::registrar('super_impersonou_tenant', get_id_user(), $empresa->id, 'empresas', $empresa->id);
+        return redirect('/gestao/indicadores')->with('flash_sucesso', "Visualizando tenant: {$empresa->razao_social}");
+    }
+
+    public function adminSairImpersonacao()
+    {
+        $orig = session('impersonator_user_logged');
+        if ($orig) {
+            session(['user_logged' => $orig]);
+            session()->forget('impersonator_user_logged');
+        }
+        return redirect('/admin')->with('flash_sucesso', 'Retornou ao contexto Super Admin.');
     }
 
     public function adminCriarCervejaria(Request $request, CervejariaOnboardingService $onboarding)
@@ -277,6 +323,40 @@ class PainelController extends Controller
         ]);
         Chopeira::create(array_merge($dados, ['status' => 'disponivel']));
         return back()->with('flash_sucesso', 'Chopeira cadastrada.');
+    }
+
+    public function registrarManutencao(Request $request, int $chopeiraId)
+    {
+        $chopeira = Chopeira::findOrFail($chopeiraId);
+        $dados = $request->validate([
+            'tipo' => ['required', 'in:preventiva,corretiva'],
+            'descricao' => ['required', 'string', 'max:255'],
+            'custo' => ['required', 'numeric', 'min:0'],
+            'realizada_em' => ['required', 'date'],
+            'proxima_manutencao' => ['nullable', 'date'],
+        ]);
+
+        ManutencaoChopeira::create(array_merge($dados, ['chopeira_id' => $chopeira->id]));
+        return back()->with('flash_sucesso', "Manutenção registrada para chopeira {$chopeira->codigo}.");
+    }
+
+    public function registrarComissao(Request $request, int $pedidoId)
+    {
+        $pedido = PedidoEvento::findOrFail($pedidoId);
+        $dados = $request->validate([
+            'responsavel_nome' => ['required', 'string', 'max:120'],
+            'papel' => ['required', 'in:vendedor,entregador'],
+            'percentual' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        $valor = round(((float) $pedido->valor_total * (float) $dados['percentual']) / 100, 2);
+        ComissaoEvento::create(array_merge($dados, [
+            'pedido_evento_id' => $pedido->id,
+            'valor' => $valor,
+            'pago' => false,
+        ]));
+
+        return back()->with('flash_sucesso', "Comissão de R$ {$valor} registrada.");
     }
 
     public function producao(Request $request, ProducaoCervejeiraService $service)

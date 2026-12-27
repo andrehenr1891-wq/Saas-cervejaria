@@ -3,6 +3,7 @@
 @section('content')
 <div class="grid">
     <div class="card"><div>MRR (Assinaturas Ativas)</div><h2 style="color:#15803d;">R$ {{ number_format($mrr ?? 0, 2, ',', '.') }}</h2></div>
+    <div class="card"><div>Inadimplentes / Churn</div><h2 style="color:#dc2626;">{{ $inadimplentes ?? 0 }} / {{ $churn ?? 0 }}%</h2></div>
     <div class="card"><div>Cervejarias Ativas</div><h2 style="color:#b45309;">{{ $ativas ?? 0 }}</h2></div>
     <div class="card"><div>Cervejarias Bloqueadas</div><h2 style="color:#dc2626;">{{ $bloqueadas ?? 0 }}</h2></div>
     <div class="card"><canvas id="chartAdmin" height="110"></canvas></div>
@@ -63,6 +64,10 @@ new Chart(document.getElementById('chartAdmin'), {
                         <form method="POST" action="/admin/cervejarias/{{ $e->id }}/validar-fiscal" style="display:inline;">
                             @csrf
                             <button type="submit" class="btn-secondary">{{ $e->fiscal_validado_contador ? 'Revogar Fiscal' : 'Validar Fiscal' }}</button>
+                        </form>
+                        <form method="POST" action="/admin/impersonar/{{ $e->id }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-secondary">Impersonar</button>
                         </form>
                         @if((int)(session('user_logged')['empresa'] ?? 0) !== (int)$e->id)
                         <form method="POST" action="/admin/cervejarias/{{ $e->id }}" onsubmit="return confirm('Excluir esta cervejaria e todos os seus dados?');" style="display:inline;">
@@ -127,7 +132,26 @@ new Chart(document.getElementById('chartAdmin'), {
             @endforeach
             </tbody>
         </table>
-        <div style="margin-top:.75rem;">{{ $empresas->links() }}</div>
     </div>
+</div>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+        <h3 style="margin:0;">Logs de Auditoria</h3>
+        <form method="GET" action="/admin" style="display:flex;gap:.4rem;">
+            <input type="text" name="audit_q" value="{{ $auditQ ?? '' }}" placeholder="Filtrar ação ou entidade..." style="margin:0;width:200px;">
+            <button type="submit">Filtrar Logs</button>
+        </form>
+    </div>
+    <table>
+        <thead><tr><th>Data</th><th>Ação</th><th>Entidade</th><th>Empresa</th><th>IP</th></tr></thead>
+        <tbody>
+        @forelse($auditLogs ?? [] as $log)
+            <tr><td>{{ $log->created_at }}</td><td><code>{{ $log->acao }}</code></td><td>{{ $log->entidade }}</td><td>{{ $log->empresa_id }}</td><td>{{ $log->ip }}</td></tr>
+        @empty
+            <tr><td colspan="5">Nenhum log encontrado.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
 </div>
 @endsection

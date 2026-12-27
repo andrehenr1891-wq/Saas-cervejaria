@@ -75,6 +75,12 @@
             @endif
         </div>
     </div>
+    @if(session('impersonator_user_logged'))
+        <div class="card" style="background:#fef3c7;border-left:4px solid #b45309;display:flex;justify-content:space-between;align-items:center;">
+            <span><strong>Modo Impersonação:</strong> Visualizando empresa #{{ session('user_logged')['empresa'] ?? '' }}.</span>
+            <form method="POST" action="/admin/sair-impersonacao">@csrf<button type="submit" class="btn-secondary">Voltar ao Super Admin</button></form>
+        </div>
+    @endif
     @if(session('flash_sucesso'))
         <div class="ok">{{ session('flash_sucesso') }}</div>
     @endif
