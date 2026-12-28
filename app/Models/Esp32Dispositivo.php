@@ -29,6 +29,7 @@ class Esp32Dispositivo extends Model
         'ultimo_heartbeat_em',
         'rssi_wifi',
         'ip_local',
+        'hardware_config',
         'ativo',
     ];
 
@@ -40,6 +41,7 @@ class Esp32Dispositivo extends Model
         'ultimo_heartbeat_em' => 'datetime',
         'pareamento_expira_em' => 'datetime',
         'rssi_wifi' => 'integer',
+        'hardware_config' => 'array',
         'ativo' => 'boolean',
     ];
 }

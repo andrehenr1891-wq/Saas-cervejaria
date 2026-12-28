@@ -67,6 +67,7 @@ class Esp32IotController extends Controller
             ->first();
 
         $autorizado = (bool) ($disp->valvula_aberta && $sessao);
+        $hw = $disp->hardware_config ?? [];
 
         return response()->json([
             'autorizado' => $autorizado,
@@ -74,6 +75,17 @@ class Esp32IotController extends Controller
             'limite_ml' => (int) ($sessao?->ml_autorizados ?: $disp->limite_ml_autorizado),
             'pulsos_por_litro' => (float) $disp->pulsos_por_litro,
             'preco_por_100ml' => (float) $disp->preco_por_100ml,
+            'config' => [
+                'sensor_modelo' => $hw['sensor_modelo'] ?? 'yf_s201',
+                'acionamento' => $hw['acionamento'] ?? 'mosfet_irlz44n',
+                'usar_oled' => (bool) ($hw['usar_oled'] ?? false),
+                'usar_rfid' => (bool) ($hw['usar_rfid'] ?? false),
+                'pino_sensor' => (int) ($hw['pino_sensor'] ?? 27),
+                'pino_valvula' => (int) ($hw['pino_valvula'] ?? 26),
+                'modo_cobranca' => $disp->modo_cobranca,
+                'pulsos_por_litro' => (float) $disp->pulsos_por_litro,
+                'preco_por_100ml' => (float) $disp->preco_por_100ml,
+            ],
         ]);
     }
 

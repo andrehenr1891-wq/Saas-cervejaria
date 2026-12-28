@@ -208,6 +208,9 @@ Route::prefix('taplist')->middleware(['verificaEmpresa', 'planoRecurso:taplist']
 Route::prefix('tap-iot')->middleware(['verificaEmpresa', 'planoRecurso:tap_iot'])->group(function () {
     Route::get('/', [TapIotController::class, 'index'])->name('tap_iot.index');
     Route::get('/conectar', [TapIotController::class, 'conectar'])->name('tap_iot.conectar');
+    Route::get('/montagem', [TapIotController::class, 'montagem'])->name('tap_iot.montagem');
+    Route::post('/{id}/montagem', [TapIotController::class, 'salvarMontagem'])->name('tap_iot.montagem.salvar');
+    Route::post('/{id}/firmware', [TapIotController::class, 'baixarFirmware'])->name('tap_iot.firmware');
     Route::post('/', [TapIotController::class, 'store'])->name('tap_iot.store');
     Route::put('/{id}', [TapIotController::class, 'update'])->name('tap_iot.update');
     Route::post('/{id}/rotacionar-token', [TapIotController::class, 'rotacionarToken'])->name('tap_iot.rotacionar');

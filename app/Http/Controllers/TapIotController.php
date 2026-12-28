@@ -8,6 +8,7 @@ use App\Models\GatewayConfig;
 use App\Models\Lote;
 use App\Models\Scopes\TenantScope;
 use App\Models\TaplistTorneira;
+use App\Services\Esp32FirmwareService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -236,5 +237,79 @@ class TapIotController extends Controller
         $disp->save();
 
         return back()->with('flash_sucesso', "Calibração atualizada para {$disp->pulsos_por_litro} pulsos/litro.");
+    }
+
+    public function montagem(Request $request, Esp32FirmwareService $fwService)
+    {
+        $dispositivos = Schema::hasTable('esp32_dispositivos')
+            ? Esp32Dispositivo::orderByDesc('id')->get()
+            : collect();
+
+        $selId = (int) $request->query('dispositivo_id', $dispositivos->first()?->id ?? 0);
+        $selecionado = $dispositivos->firstWhere('id', $selId) ?? $dispositivos->first();
+        $sensores = Esp32FirmwareService::SENSORES;
+        $firmwareCodigo = $selecionado ? $fwService->gerarSketch($selecionado, [
+            'api_base' => url('/api/iot/v1'),
+        ]) : '';
+
+        return view('tap_iot.montagem', compact('dispositivos', 'selecionado', 'sensores', 'firmwareCodigo'));
+    }
+
+    public function salvarMontagem(Request $request, int $id, Esp32FirmwareService $fwService)
+    {
+        $disp = Esp32Dispositivo::findOrFail($id);
+        $dados = $request->validate([
+            'sensor_modelo' => ['required', 'in:yf_s201,yf_b1,dmfit_3_8'],
+            'acionamento' => ['required', 'in:rele_5v,mosfet_irlz44n'],
+            'usar_oled' => ['nullable', 'boolean'],
+            'usar_rfid' => ['nullable', 'boolean'],
+            'pino_sensor' => ['required', 'integer', 'min:1', 'max:39'],
+            'pino_valvula' => ['required', 'integer', 'min:1', 'max:39'],
+            'modo_cobranca' => ['required', 'in:pix_prepago,cartao_pospago,comanda_rfid'],
+            'preco_por_100ml' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $preset = $fwService->presetSensor($dados['sensor_modelo']);
+        $disp->hardware_config = [
+            'sensor_modelo' => $dados['sensor_modelo'],
+            'acionamento' => $dados['acionamento'],
+            'usar_oled' => $request->boolean('usar_oled'),
+            'usar_rfid' => $request->boolean('usar_rfid'),
+            'pino_sensor' => (int) $dados['pino_sensor'],
+            'pino_valvula' => (int) $dados['pino_valvula'],
+        ];
+        $disp->pulsos_por_litro = $preset['pulsos'];
+        $disp->modo_cobranca = $dados['modo_cobranca'];
+        $disp->preco_por_100ml = (float) $dados['preco_por_100ml'];
+        $disp->save();
+
+        return redirect()->route('tap_iot.montagem', ['dispositivo_id' => $disp->id])
+            ->with('flash_sucesso', 'Configuração de montagem salva e sincronizada para o ESP32!');
+    }
+
+    public function baixarFirmware(Request $request, int $id, Esp32FirmwareService $fwService)
+    {
+        $disp = Esp32Dispositivo::findOrFail($id);
+        $opts = $request->validate([
+            'ssid' => ['nullable', 'string', 'max:80'],
+            'wifi_pass' => ['nullable', 'string', 'max:80'],
+            'device_token' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        if ($request->boolean('gerar_novo_token') || empty($opts['device_token'])) {
+            $plain = 'iot_' . Str::random(36);
+            $disp->token_hash = hash('sha256', $plain);
+            $disp->save();
+            $opts['device_token'] = $plain;
+        }
+        $opts['api_base'] = url('/api/iot/v1');
+
+        $sketch = $fwService->gerarSketch($disp, $opts);
+        $filename = 'brewops_tap_' . Str::slug($disp->codigo_hardware, '_') . '.ino';
+
+        return response($sketch, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
     }
 }
