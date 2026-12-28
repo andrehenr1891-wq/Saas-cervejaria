@@ -207,9 +207,13 @@ Route::prefix('taplist')->middleware(['verificaEmpresa', 'planoRecurso:taplist']
 
 Route::prefix('tap-iot')->middleware(['verificaEmpresa', 'planoRecurso:tap_iot'])->group(function () {
     Route::get('/', [TapIotController::class, 'index'])->name('tap_iot.index');
+    Route::get('/conectar', [TapIotController::class, 'conectar'])->name('tap_iot.conectar');
     Route::post('/', [TapIotController::class, 'store'])->name('tap_iot.store');
     Route::put('/{id}', [TapIotController::class, 'update'])->name('tap_iot.update');
     Route::post('/{id}/rotacionar-token', [TapIotController::class, 'rotacionarToken'])->name('tap_iot.rotacionar');
+    Route::post('/{id}/codigo-pareamento', [TapIotController::class, 'gerarCodigoPareamento'])->name('tap_iot.pareamento');
+    Route::get('/{id}/ping-status', [TapIotController::class, 'pingStatus'])->name('tap_iot.ping');
+    Route::post('/{id}/calibrar', [TapIotController::class, 'calibrar'])->name('tap_iot.calibrar');
     Route::post('/{id}/liberar', [TapIotController::class, 'liberarManual'])->name('tap_iot.liberar');
     Route::post('/{id}/bloquear', [TapIotController::class, 'bloquearEmergencia'])->name('tap_iot.bloquear');
     Route::delete('/{id}', [TapIotController::class, 'destroy'])->name('tap_iot.destroy');
@@ -323,6 +327,8 @@ Route::prefix('api/v1')->middleware('apiToken')->group(function () {
     Route::get('/ativos-fora', [ApiMobileController::class, 'ativosFora']);
     Route::post('/qr/{codigo}', [ApiMobileController::class, 'movimentarQr']);
 });
+
+Route::post('/api/iot/v1/parear', [Esp32IotController::class, 'parear']);
 
 Route::prefix('api/iot/v1')->middleware('esp32Device')->group(function () {
     Route::get('/status', [Esp32IotController::class, 'status']);

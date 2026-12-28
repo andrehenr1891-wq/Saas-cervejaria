@@ -6,19 +6,59 @@ use App\Models\ContaReceber;
 use App\Models\Esp32Dispositivo;
 use App\Models\Esp32SessaoConsumo;
 use App\Models\Lote;
+use App\Models\Scopes\TenantScope;
 use App\Models\TenantAlerta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Esp32IotController extends Controller
 {
+    public function parear(Request $request): JsonResponse
+    {
+        $dados = $request->validate([
+            'codigo_hardware' => ['required', 'string', 'max:60'],
+            'codigo_pareamento' => ['required', 'string', 'max:10'],
+        ]);
+
+        $disp = Esp32Dispositivo::withoutGlobalScope(TenantScope::class)
+            ->where('codigo_hardware', $dados['codigo_hardware'])
+            ->where('codigo_pareamento', strtoupper(trim($dados['codigo_pareamento'])))
+            ->where('ativo', true)
+            ->first();
+
+        if (!$disp || !$disp->pareamento_expira_em || $disp->pareamento_expira_em->isPast()) {
+            return response()->json(['erro' => 'Código de pareamento inválido ou expirado.'], 401);
+        }
+
+        $plainToken = 'iot_' . Str::random(36);
+        $disp->token_hash = hash('sha256', $plainToken);
+        $disp->codigo_pareamento = null;
+        $disp->pareamento_expira_em = null;
+        $disp->ultimo_heartbeat_em = now();
+        $disp->save();
+
+        return response()->json([
+            'ok' => true,
+            'device_token' => $plainToken,
+            'nome' => $disp->nome,
+            'pulsos_por_litro' => (float) $disp->pulsos_por_litro,
+        ]);
+    }
+
     public function status(Request $request): JsonResponse
     {
         /** @var Esp32Dispositivo $disp */
         $disp = $request->attributes->get('esp32_dispositivo');
         $disp->ultimo_heartbeat_em = now();
+        if ($request->filled('rssi')) {
+            $disp->rssi_wifi = (int) $request->query('rssi');
+        }
+        if ($request->filled('ip')) {
+            $disp->ip_local = mb_substr((string) $request->query('ip'), 0, 45);
+        }
         $disp->save();
 
         $sessao = Esp32SessaoConsumo::where('dispositivo_id', $disp->id)

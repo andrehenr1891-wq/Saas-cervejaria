@@ -19,12 +19,16 @@ class Esp32Dispositivo extends Model
         'lote_id',
         'barril_id',
         'token_hash',
+        'codigo_pareamento',
+        'pareamento_expira_em',
         'pulsos_por_litro',
         'preco_por_100ml',
         'modo_cobranca',
         'valvula_aberta',
         'limite_ml_autorizado',
         'ultimo_heartbeat_em',
+        'rssi_wifi',
+        'ip_local',
         'ativo',
     ];
 
@@ -34,6 +38,8 @@ class Esp32Dispositivo extends Model
         'valvula_aberta' => 'boolean',
         'limite_ml_autorizado' => 'integer',
         'ultimo_heartbeat_em' => 'datetime',
+        'pareamento_expira_em' => 'datetime',
+        'rssi_wifi' => 'integer',
         'ativo' => 'boolean',
     ];
 }

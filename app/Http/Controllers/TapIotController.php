@@ -180,4 +180,61 @@ class TapIotController extends Controller
 
         return view('tap_iot.autoatendimento', compact('disp', 'sessao'));
     }
+
+    public function conectar()
+    {
+        $dispositivos = Schema::hasTable('esp32_dispositivos')
+            ? Esp32Dispositivo::orderByDesc('id')->get()
+            : collect();
+
+        return view('tap_iot.conectar', compact('dispositivos'));
+    }
+
+    public function gerarCodigoPareamento(int $id)
+    {
+        $disp = Esp32Dispositivo::findOrFail($id);
+        $codigo = strtoupper(Str::random(6));
+        $disp->codigo_pareamento = $codigo;
+        $disp->pareamento_expira_em = now()->addMinutes(15);
+        $disp->save();
+
+        return back()->with('flash_sucesso', "Código de pareamento para {$disp->nome}: {$codigo} (válido por 15 min).");
+    }
+
+    public function pingStatus(int $id)
+    {
+        $disp = Esp32Dispositivo::findOrFail($id);
+        $online = $disp->ultimo_heartbeat_em && $disp->ultimo_heartbeat_em->gt(now()->subSeconds(30));
+
+        return response()->json([
+            'online' => (bool) $online,
+            'rssi_wifi' => $disp->rssi_wifi,
+            'ip_local' => $disp->ip_local,
+            'ultimo_heartbeat' => $disp->ultimo_heartbeat_em?->format('d/m/Y H:i:s'),
+        ]);
+    }
+
+    public function calibrar(Request $request, int $id)
+    {
+        $disp = Esp32Dispositivo::findOrFail($id);
+        $dados = $request->validate([
+            'ml_real_medido' => ['required', 'numeric', 'min:50', 'max:5000'],
+            'pulsos_medidos' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $pulsos = $dados['pulsos_medidos'] ?? null;
+        if (!$pulsos) {
+            $ultima = Esp32SessaoConsumo::where('dispositivo_id', $disp->id)
+                ->where('pulsos_registrados', '>', 0)
+                ->orderByDesc('id')
+                ->first();
+            $pulsos = $ultima ? $ultima->pulsos_registrados : (int) round((float) $disp->pulsos_por_litro / 2);
+        }
+
+        $novoFator = round(((int) $pulsos / (float) $dados['ml_real_medido']) * 1000, 2);
+        $disp->pulsos_por_litro = max(10.0, $novoFator);
+        $disp->save();
+
+        return back()->with('flash_sucesso', "Calibração atualizada para {$disp->pulsos_por_litro} pulsos/litro.");
+    }
 }
