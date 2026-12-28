@@ -4,11 +4,14 @@ namespace App\Services;
 
 use App\Models\Assinatura;
 use App\Models\Empresa;
+use App\Models\Esp32Dispositivo;
+use App\Models\Esp32SessaoConsumo;
 use App\Models\FaturaAssinatura;
 use App\Models\GatewayConfig;
 use App\Models\Plano;
 use App\Models\PlanoEmpresa;
 use App\Models\SaasPedidoAdesao;
+use App\Models\Scopes\TenantScope;
 use App\Services\Billing\PaymentGatewayManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,10 +51,27 @@ class AssinaturaService
             ->first();
 
         if (!$assinatura) {
-            $pedidoAdesao = SaasPedidoAdesao::where('gateway_referencia', $dados['assinatura_externa_id'])->firstOrFail();
-            if ($dados['evento'] === 'pagamento_confirmado' && $pedidoAdesao->status === 'aguardando_pagamento') {
-                $pedidoAdesao->status = 'pagamento_confirmado';
-                $pedidoAdesao->save();
+            $pedidoAdesao = SaasPedidoAdesao::where('gateway_referencia', $dados['assinatura_externa_id'])->first();
+            if ($pedidoAdesao) {
+                if ($dados['evento'] === 'pagamento_confirmado' && $pedidoAdesao->status === 'aguardando_pagamento') {
+                    $pedidoAdesao->status = 'pagamento_confirmado';
+                    $pedidoAdesao->save();
+                }
+                return;
+            }
+
+            $sessaoTap = Esp32SessaoConsumo::withoutGlobalScope(TenantScope::class)
+                ->where('gateway_cobranca_id', $dados['assinatura_externa_id'])
+                ->firstOrFail();
+            if ($dados['evento'] === 'pagamento_confirmado') {
+                $sessaoTap->status = 'autorizada';
+                $sessaoTap->save();
+                Esp32Dispositivo::withoutGlobalScope(TenantScope::class)
+                    ->where('id', $sessaoTap->dispositivo_id)
+                    ->update([
+                        'valvula_aberta' => true,
+                        'limite_ml_autorizado' => $sessaoTap->ml_autorizados,
+                    ]);
             }
             return;
         }

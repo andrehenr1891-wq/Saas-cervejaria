@@ -19,6 +19,7 @@ class Plano extends Model
         'revendedores' => 'Portal de Revendedores B2B',
         'api_mobile' => 'API Mobile & PWA',
         'taplist' => 'Taplist Digital & TV',
+        'tap_iot' => 'Chopeira ESP32 & IoT',
         'precificacao' => 'Simulador de Custo & Precificação',
         'alertas' => 'Central de Alertas Operacionais',
     ];
@@ -39,6 +40,7 @@ class Plano extends Model
         'revendedores' => 'revendedores',
         'api_mobile' => 'api_mobile',
         'taplist' => 'taplist',
+        'tap_iot' => 'tap_iot',
         'precificacao' => 'precificacao',
         'alertas' => 'alertas',
     ];

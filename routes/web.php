@@ -11,7 +11,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
 use App\Http\Controllers\CervejariaOnboardingController;
 use App\Http\Controllers\ClienteCrmController;
+use App\Http\Controllers\DomainController;
 use App\Http\Controllers\DominioController;
+use App\Http\Controllers\Esp32IotController;
 use App\Http\Controllers\EventoChopeController;
 use App\Http\Controllers\FinanceiroController;
 use App\Http\Controllers\GestaoController;
@@ -26,6 +28,7 @@ use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\QrAtivoController;
 use App\Http\Controllers\SiteEditorController;
 use App\Http\Controllers\SiteSolicitacaoController;
+use App\Http\Controllers\TapIotController;
 use App\Http\Controllers\TaplistController;
 use App\Http\Controllers\TenantFileController;
 use App\Http\Controllers\TwoFactorController;
@@ -201,6 +204,20 @@ Route::prefix('taplist')->middleware(['verificaEmpresa', 'planoRecurso:taplist']
     Route::delete('/{id}', [TaplistController::class, 'destroy'])->name('taplist.destroy');
 });
 
+Route::prefix('tap-iot')->middleware(['verificaEmpresa', 'planoRecurso:tap_iot'])->group(function () {
+    Route::get('/', [TapIotController::class, 'index'])->name('tap_iot.index');
+    Route::post('/', [TapIotController::class, 'store'])->name('tap_iot.store');
+    Route::put('/{id}', [TapIotController::class, 'update'])->name('tap_iot.update');
+    Route::post('/{id}/rotacionar-token', [TapIotController::class, 'rotacionarToken'])->name('tap_iot.rotacionar');
+    Route::post('/{id}/liberar', [TapIotController::class, 'liberarManual'])->name('tap_iot.liberar');
+    Route::post('/{id}/bloquear', [TapIotController::class, 'bloquearEmergencia'])->name('tap_iot.bloquear');
+    Route::delete('/{id}', [TapIotController::class, 'destroy'])->name('tap_iot.destroy');
+});
+
+Route::get('/autoatendimento/{codigoHardware}', [TapIotController::class, 'autoatendimento'])->name('tap_iot.autoatendimento');
+Route::post('/autoatendimento/{codigoHardware}', [TapIotController::class, 'iniciarAutoatendimento'])->name('tap_iot.iniciar');
+Route::get('/autoatendimento/sessao/{codigoSessao}', [TapIotController::class, 'statusSessao'])->name('tap_iot.sessao.status');
+
 Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/painel', [FinanceiroController::class, 'index'])->name('financeiro.painel');
     Route::post('/receber', [FinanceiroController::class, 'criarReceber'])->name('financeiro.receber.criar');
@@ -301,4 +318,9 @@ Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'web
 Route::prefix('api/v1')->middleware('apiToken')->group(function () {
     Route::get('/ativos-fora', [ApiMobileController::class, 'ativosFora']);
     Route::post('/qr/{codigo}', [ApiMobileController::class, 'movimentarQr']);
+});
+
+Route::prefix('api/iot/v1')->middleware('esp32Device')->group(function () {
+    Route::get('/status', [Esp32IotController::class, 'status']);
+    Route::post('/consumo', [Esp32IotController::class, 'consumo']);
 });

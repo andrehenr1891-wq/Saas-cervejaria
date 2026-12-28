@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApiTokenAuth;
+use App\Http\Middleware\Esp32DeviceAuth;
 use App\Http\Middleware\RelativeLocalRedirect;
 use App\Http\Middleware\ResolveTenantByHost;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -26,9 +27,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'webhooks/billing/*',
             'api/v1/*',
+            'api/iot/*',
         ]);
         $middleware->alias([
             'apiToken' => ApiTokenAuth::class,
+            'esp32Device' => Esp32DeviceAuth::class,
             'verificaEmpresa' => VerificaEmpresa::class,
             'resolveTenantHost' => ResolveTenantByHost::class,
             'planoRecurso' => VerificaPlanoRecurso::class,

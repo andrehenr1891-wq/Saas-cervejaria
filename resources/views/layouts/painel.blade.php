@@ -117,6 +117,12 @@
         Taplist Digital &amp; TV
     </a>
     @endif
+    @if(\App\Models\Plano::tenantPermite('tap_iot'))
+    <a href="/tap-iot" class="{{ request()->is('tap-iot*') ? 'active' : '' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        Chopeira ESP32 &amp; IoT
+    </a>
+    @endif
     @if(\App\Models\Plano::tenantPermite('clientes_crm'))
     <a href="/clientes/painel" class="{{ request()->is('clientes/painel*') ? 'active' : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
