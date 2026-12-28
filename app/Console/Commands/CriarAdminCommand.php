@@ -25,7 +25,7 @@ class CriarAdminCommand extends Command
                     'empresa_id' => $empresaPlataforma->id,
                     'nome' => 'Administrador',
                     'login' => $login,
-                    'email' => $login . '@maltaris.local',
+                    'email' => $login . '@lughbier.local',
                     'senha' => PasswordService::hash($senha),
                     'adm' => 1,
                     'ativo' => 1,
@@ -33,10 +33,10 @@ class CriarAdminCommand extends Command
                 ]);
             } else {
                 $res = $onboarding->registrar([
-                    'razao_social' => 'Maltaris Plataforma',
-                    'nome_fantasia' => 'Maltaris Plataforma',
+                    'razao_social' => 'LughBier Plataforma',
+                    'nome_fantasia' => 'LughBier Plataforma',
                     'cpf_cnpj' => '00.000.000/0001-' . random_int(10, 99),
-                    'email' => 'admin@maltaris.local',
+                    'email' => 'admin@lughbier.local',
                     'cidade_id' => 1,
                     'dono_nome' => 'Administrador',
                     'dono_login' => $login,

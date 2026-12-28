@@ -1,14 +1,14 @@
 {
-  "name": "Maltaris",
-  "short_name": "Maltaris",
-  "description": "Maltaris — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
+  "name": "LughBier",
+  "short_name": "LughBier",
+  "description": "LughBier — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
   "start_url": "/gestao/indicadores",
   "display": "standalone",
   "background_color": "#0B1320",
   "theme_color": "#F5A623",
   "icons": [
     {
-      "src": "/images/maltaris-logo.jpg",
+      "src": "/images/lughbier-logo.jpg",
       "sizes": "1024x1024",
       "type": "image/jpeg",
       "purpose": "any"

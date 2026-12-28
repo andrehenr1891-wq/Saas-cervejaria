@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'nome_produto' => env('NOME_PRODUTO', 'Maltaris'),
+    'nome_produto' => env('NOME_PRODUTO', 'LughBier'),
     'categoria' => 'Brewery Operations Platform',
     'slogan' => 'Gestão inteligente. Cervejarias conectadas.',
     'dominio_plataforma' => env('DOMINIO_PLATAFORMA', 'localhost'),

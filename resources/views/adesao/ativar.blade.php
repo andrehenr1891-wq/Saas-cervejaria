@@ -17,7 +17,7 @@
 <body>
 <div class="wrap">
     <h2 style="margin-top:0;">Ativar Conta — {{ $pedido->razao_social }}</h2>
-    <p style="color:#52627A;">Pagamento confirmado! Defina seu usuário e senha para acessar a Maltaris.</p>
+    <p style="color:#52627A;">Pagamento confirmado! Defina seu usuário e senha para acessar a LughBier.</p>
     @if($errors->any())
         <div class="err">{{ $errors->first() }}</div>
     @endif

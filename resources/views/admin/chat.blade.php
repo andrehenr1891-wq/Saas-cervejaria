@@ -81,7 +81,7 @@
                 </div>
                 <div style="display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;">
                     @if($ativa->whatsapp)
-                        <a href="https://wa.me/{{ preg_replace('/\D/', '', $ativa->whatsapp) }}?text={{ rawurlencode('Olá ' . $ativa->nome_contato . ', recebemos sua solicitação na Maltaris!') }}"
+                        <a href="https://wa.me/{{ preg_replace('/\D/', '', $ativa->whatsapp) }}?text={{ rawurlencode('Olá ' . $ativa->nome_contato . ', recebemos sua solicitação na LughBier!') }}"
                            target="_blank" rel="noopener" class="btn btn-hop" style="text-decoration:none;">Chamar no WhatsApp</a>
                     @endif
                     @if($ativa->tipo === 'plano_gratuito')

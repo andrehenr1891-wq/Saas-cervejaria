@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0B1320">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" href="/images/maltaris-logo.jpg">
+    <link rel="apple-touch-icon" href="/images/lughbier-logo.jpg">
     <link rel="stylesheet" href="/css/brewops-ds.css">
     <title>@yield('title', config('saas.nome_produto')) — {{ config('saas.nome_produto') }}</title>
     <style>
@@ -42,7 +42,7 @@
     </style>
     <script>
         (function () {
-            const saved = localStorage.getItem('maltaris_theme') || localStorage.getItem('brewops_theme');
+            const saved = localStorage.getItem('lughbier_theme') || localStorage.getItem('maltaris_theme') || localStorage.getItem('brewops_theme');
             if (saved === 'dark' || saved === 'light') {
                 document.documentElement.setAttribute('data-theme', saved);
             }
@@ -251,7 +251,7 @@ function toggleBrewOpsTheme() {
     const cur = document.documentElement.getAttribute('data-theme') || 'light';
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('maltaris_theme', next);
+    localStorage.setItem('lughbier_theme', next);
     updateThemeBtn();
 }
 updateThemeBtn();

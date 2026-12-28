@@ -79,7 +79,7 @@ class TwoFactorController extends Controller
         $usr->save();
 
         $uri = $this->twoFactor->getProvisioningUri(
-            config('saas.nome_produto', 'Maltaris'),
+            config('saas.nome_produto', 'LughBier'),
             $usr->login,
             $secret
         );

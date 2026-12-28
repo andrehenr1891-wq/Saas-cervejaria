@@ -90,7 +90,7 @@
                         <a href="/eventos/agenda/{{ $it['compromisso_id'] }}/ics" class="btn-secondary" style="text-decoration:none;padding:4px 8px;border-radius:6px;">.ICS</a>
                     @endif
                     @if(!empty($it['whatsapp']))
-                        <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/\D/', '', $it['whatsapp']) }}&text={{ rawurlencode('Lembrete Maltaris: ' . $it['titulo']) }}" target="_blank" class="btn-secondary" style="text-decoration:none;padding:4px 8px;border-radius:6px;">WhatsApp</a>
+                        <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/\D/', '', $it['whatsapp']) }}&text={{ rawurlencode('Lembrete LughBier: ' . $it['titulo']) }}" target="_blank" class="btn-secondary" style="text-decoration:none;padding:4px 8px;border-radius:6px;">WhatsApp</a>
                     @endif
                 </td>
             </tr>

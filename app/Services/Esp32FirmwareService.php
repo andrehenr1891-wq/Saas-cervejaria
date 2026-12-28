@@ -34,7 +34,7 @@ class Esp32FirmwareService
         $pulsosDefault = (float) ($disp?->pulsos_por_litro ?? $this->presetSensor((string) ($hw['sensor_modelo'] ?? 'yf_s201'))['pulsos']);
 
         return <<<INO
-// Maltaris Smart Tap — Firmware ESP32 Personalizado (Wi-Fi Plug & Play + Web Serial + Sync)
+// LughBier Smart Tap — Firmware ESP32 Personalizado (Wi-Fi Plug & Play + Web Serial + Sync)
 #define USAR_OLED {$usarOled}
 #define USAR_RFID {$usarRfid}
 
@@ -86,10 +86,10 @@ void IRAM_ATTR contarPulso() {
 void iniciarPortalCaptivo() {
   modoPortal = true;
   WiFi.mode(WIFI_AP);
-  WiFi.softAP("MALTARIS-TAP-SETUP");
+  WiFi.softAP("LUGHBIER-TAP-SETUP");
   dns.start(53, "*", WiFi.softAPIP());
   server.on("/", []() {
-    String html = "<html><body style='font-family:sans-serif;padding:20px'><h2>Maltaris Wi-Fi &amp; Pareamento</h2>"
+    String html = "<html><body style='font-family:sans-serif;padding:20px'><h2>LughBier Wi-Fi &amp; Pareamento</h2>"
       "<form method='POST' action='/salvar'>"
       "Wi-Fi Principal:<br><input name='ssid' required><br>"
       "Senha Wi-Fi:<br><input name='pass' type='password'><br>"

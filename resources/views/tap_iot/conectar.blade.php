@@ -4,7 +4,7 @@
 <div class="grid" style="margin-bottom:1rem;">
     <div class="card">
         <h3>Passo 1 — Ligar e Acessar a Rede da Chopeira</h3>
-        <p class="muted">1. Ligue a chopeira ESP32 na tomada. Se ainda não estiver no Wi-Fi (ou segure o botão Config por 3s), ela criará a rede <code>MALTARIS-TAP-XXXX</code>.</p>
+        <p class="muted">1. Ligue a chopeira ESP32 na tomada. Se ainda não estiver no Wi-Fi (ou segure o botão Config por 3s), ela criará a rede <code>LUGHBIER-TAP-XXXX</code>.</p>
         <p class="muted">2. Conecte seu celular nessa rede Wi-Fi e acesse <code>http://192.168.4.1</code>.</p>
     </div>
 

@@ -94,7 +94,7 @@
 
 <div class="card">
     <h3>Firmware Base ESP32 (Arduino C++ — Sensor Hall + Solenoide 12V)</h3>
-    <pre style="background:#0B1320;color:#E2E8F0;padding:1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;"><code>// Maltaris Smart Tap ESP32 Sketch
+    <pre style="background:#0B1320;color:#E2E8F0;padding:1rem;border-radius:10px;overflow-x:auto;font-size:.8rem;"><code>// LughBier Smart Tap ESP32 Sketch
 #include &lt;WiFi.h&gt;
 #include &lt;HTTPClient.h&gt;
 

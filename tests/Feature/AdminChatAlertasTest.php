@@ -21,9 +21,9 @@ class AdminChatAlertasTest extends TestCase
 
         $onb = app(CervejariaOnboardingService::class);
         $plat = $onb->registrar([
-            'razao_social' => 'Maltaris Plataforma',
+            'razao_social' => 'LughBier Plataforma',
             'cpf_cnpj' => '91000000000192',
-            'email' => 'plat_chat@maltaris.test',
+            'email' => 'plat_chat@lughbier.test',
             'cidade_id' => 1,
             'dono_nome' => 'Super',
             'dono_login' => 'super_chat',
@@ -35,7 +35,7 @@ class AdminChatAlertasTest extends TestCase
         $cli = $onb->registrar([
             'razao_social' => 'Cervejaria Comum',
             'cpf_cnpj' => '22000000000122',
-            'email' => 'cli_chat@maltaris.test',
+            'email' => 'cli_chat@lughbier.test',
             'cidade_id' => 1,
             'dono_nome' => 'Cli',
             'dono_login' => 'cli_chat',

@@ -83,7 +83,7 @@ class AdminSolicitacoesController extends Controller
 
         Mail::to($pedido->email)->send(new CredenciaisAcessoMail(
             $pedido->razao_social,
-            $pedido->plano?->nome ?? 'Maltaris',
+            $pedido->plano?->nome ?? 'LughBier',
             $login,
             $senhaTemporaria,
             url('/login'),
