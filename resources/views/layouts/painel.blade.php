@@ -31,12 +31,12 @@
             border-radius: 12px; box-shadow: var(--bo-shadow); border: 1px solid var(--bo-border);
         }
         .mobile-toggle { display: none; background: #07172E; color: #FFFFFF; padding: .75rem 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #1D355B; }
-        @media (max-width: 900px) {
-            body { flex-direction: column; }
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow-x: hidden; }
             .mobile-toggle { display: flex; }
             aside { width: 100%; display: none; }
             aside.open { display: flex; }
-            main { padding: 1rem .75rem; }
+            main { padding: .9rem .75rem; }
         }
     </style>
     <script>
@@ -230,6 +230,16 @@ function toggleBrewOpsTheme() {
     updateThemeBtn();
 }
 updateThemeBtn();
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('table').forEach(function (tbl) {
+        if (!tbl.parentElement.classList.contains('table-wrap')) {
+            const w = document.createElement('div');
+            w.className = 'table-wrap';
+            tbl.parentNode.insertBefore(w, tbl);
+            w.appendChild(tbl);
+        }
+    });
+});
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
 </script>
 </body>

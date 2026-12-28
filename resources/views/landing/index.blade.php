@@ -43,15 +43,29 @@
         .badge { display: inline-block; background: rgba(8,198,209,.12); color: #08C6D1; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
         .badge-amber { background: rgba(255,174,34,.16); color: #C97A00; }
         footer { background: #07172E; color: #AAB6C5; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #1D355B; }
-        @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+        .nav-toggle { display: none; background: transparent; border: 1px solid #08C6D1; color: #08C6D1; padding: .45rem .8rem; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 40px; }
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .nav-toggle { display: inline-flex; align-items: center; }
+            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: .75rem; border-top: 1px solid #1D355B; }
+            .nav-links.open { display: flex; }
+        }
+        @media (max-width: 640px) {
+            .hero { padding: 3rem 1rem; }
+            section { padding: 2.75rem 1rem; }
+            .mock-grid { grid-template-columns: 1fr; }
+            .btn { width: 100%; min-height: 44px; }
+        }
     </style>
 </head>
 <body>
 <header>
     <div class="nav">
         @include('components.logo', ['size' => 'md', 'theme' => 'dark'])
-        <nav class="nav-links">
-            <a href="#plataforma">Plataforma</a>
+        <button type="button" class="nav-toggle" onclick="document.getElementById('landing-nav').classList.toggle('open')">Menu</button>
+        <nav id="landing-nav" class="nav-links">
+            <a href="#plataforma">Funcionalidades</a>
+            <a href="#como-funciona">Como Funciona</a>
             <a href="#operacoes">Operações</a>
             <a href="#planos">Planos</a>
             <a href="#faq">FAQ</a>
@@ -90,13 +104,29 @@
 
 <section id="plataforma">
     <div class="container">
-        <h2 class="sec-title">Plataforma integrada para cervejarias e brewpubs</h2>
-        <p class="sec-sub">Tecnologia, organização e rastreabilidade ponta a ponta para substituir planilhas soltas e reduzir perdas operacionais.</p>
+        <h2 class="sec-title">Plataforma completa para cervejarias e brewpubs</h2>
+        <p class="sec-sub">Tecnologia, organização e rastreabilidade ponta a ponta para substituir planilhas soltas e operar do tanque ao copo em qualquer tela.</p>
         <div class="grid-4">
-            <div class="card"><span class="badge badge-amber">Produção</span><h3>Gestão de Produção</h3><p>Receitas e fichas técnicas, ordens de produção (brassagem a envase), mapa de tanques, registro de perdas e custo real por litro.</p></div>
-            <div class="card"><span class="badge">Logística</span><h3>Controle de Barris</h3><p>Ciclo completo (vazio, cheio, reservado, no cliente, a higienizar), leitor de QR Code no celular e rastreabilidade por lote.</p></div>
-            <div class="card"><span class="badge">Financeiro</span><h3>Gestão Financeira</h3><p>Contas a pagar e receber, conciliação bancária CSV/OFX, DRE gerencial automático e centro de custos por evento.</p></div>
-            <div class="card"><span class="badge badge-amber">Comercial</span><h3>Eventos &amp; Operações</h3><p>Bloqueio de reserva dupla, proposta em PDF, aprovação digital pelo cliente, rota de entregas e portal B2B de revendedores.</p></div>
+            <div class="card"><span class="badge badge-amber">Produção &amp; Preço</span><h3>Produção, Tanques &amp; Precificação Real</h3><p>Receitas e fichas técnicas, ordens de produção (brassagem a envase), perdas, custo real por litro e simulador de preço para eventos e B2B.</p></div>
+            <div class="card"><span class="badge">Logística</span><h3>Eventos, Barris, Chopeiras &amp; QR Code</h3><p>Ciclo completo do barril, fim da reserva dupla, proposta em PDF, aprovação digital pelo cliente, rota de entregas e leitura QR no celular.</p></div>
+            <div class="card"><span class="badge">Taproom &amp; TV</span><h3>Taplist Digital &amp; Modo TV</h3><p>Cardápio ao vivo para a TV do taproom e QR Code de mesa, mostrando estilos, ABV, IBU, preços e disponibilidade em tempo real.</p></div>
+            <div class="card"><span class="badge badge-amber">IoT &amp; Pagamento</span><h3>Chopeira Inteligente ESP32 (PIX &amp; Cartão)</h3><p>Autoatendimento na torneira com sensor de fluxo, liberação automática após PIX/Cartão, baixa no lote e conexão Wi-Fi Plug &amp; Play.</p></div>
+            <div class="card"><span class="badge">Tempo Real</span><h3>Agenda Unificada &amp; Alertas</h3><p>Pedidos do site entram direto na agenda com sininho de alertas, radar de conflitos no dia, exportação .ics e lembretes via WhatsApp.</p></div>
+            <div class="card"><span class="badge badge-amber">Presença Digital</span><h3>Site Próprio em 5 Passos &amp; Domínio</h3><p>Construtor guiado com hospedagem instantânea, banners, galeria, catálogo cervejeiro, calculadora de chope e conexão de domínio próprio.</p></div>
+            <div class="card"><span class="badge">Financeiro</span><h3>Financeiro, DRE &amp; Insumos</h3><p>Contas a pagar/receber, conciliação OFX/CSV, DRE gerencial automática, centro de custos por evento e alertas de estoque mínimo.</p></div>
+            <div class="card"><span class="badge badge-amber">Vendas B2B</span><h3>Portal de Revendedores B2B</h3><p>Tabela de preços exclusiva para bares e empórios parceiros, acompanhamento de entregas e recompra em 1 clique.</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="como-funciona" class="sec-white">
+    <div class="container">
+        <h2 class="sec-title">Como Funciona na Prática</h2>
+        <p class="sec-sub">Comece em minutos, no celular, tablet ou computador.</p>
+        <div class="grid-3">
+            <div class="card"><span class="badge">Passo 1</span><h3>1. Escolha seu plano</h3><p>Selecione o plano ideal para o momento da sua cervejaria e faça sua solicitação ou contratação online.</p></div>
+            <div class="card"><span class="badge badge-amber">Passo 2</span><h3>2. Configure sua cervejaria e site</h3><p>Defina sua equipe, cadastre produtos, personalize seu site em 5 passos e conecte seu domínio próprio.</p></div>
+            <div class="card"><span class="badge">Passo 3</span><h3>3. Opere em qualquer tela</h3><p>Controle tanques, barris, eventos, taplist, ESP32 e financeiro no celular, tablet ou computador com dados isolados.</p></div>
         </div>
     </div>
 </section>

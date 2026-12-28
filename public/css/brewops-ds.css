@@ -48,11 +48,11 @@ body {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 1rem;
 }
 
-.table-wrap { width: 100%; overflow-x: auto; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .88rem; }
 th {
     background: var(--bo-surface-alt);
@@ -146,3 +146,19 @@ button:hover, .btn:hover { background: var(--bo-cyan-hover); }
     border-radius: 10px;
 }
 .muted { color: var(--bo-muted); font-size: .86rem; }
+
+@media (max-width: 640px) {
+    body { font-size: clamp(0.92rem, 2.5vw, 1rem); }
+    .card { padding: 1rem .85rem; border-radius: 10px; }
+    button, .btn, input, select, textarea { min-height: 44px; font-size: 16px; }
+    th, td { padding: .55rem .6rem; font-size: .82rem; white-space: nowrap; }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+    button, .btn { min-height: 42px; }
+}
+
+@media (min-width: 1441px) {
+    main { max-width: 1600px; }
+}
