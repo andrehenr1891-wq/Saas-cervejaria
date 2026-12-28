@@ -173,8 +173,19 @@
     @endif
 
     @if(!empty(session('user_logged')['super']))
+        @php
+            $chatNaoLidas = \Illuminate\Support\Facades\Schema::hasTable('saas_chat_conversas')
+                ? \App\Models\SaasChatConversa::sum('nao_lidas_admin')
+                : 0;
+        @endphp
         <div class="sep">Plataforma (Super Admin)</div>
         <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
+        <a href="/admin/chat" class="{{ request()->is('admin/chat*') ? 'active' : '' }}">
+            <span>Chat &amp; Solicitações</span>
+            @if($chatNaoLidas > 0)
+                <span class="badge" style="background:#dc2626;color:#fff;margin-left:auto;">{{ $chatNaoLidas }}</span>
+            @endif
+        </a>
         <a href="/admin/solicitacoes" class="{{ request()->is('admin/solicitacoes*') ? 'active' : '' }}">Solicitações &amp; Compras</a>
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
         <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
@@ -190,6 +201,15 @@
     <div class="topbar">
         <strong style="font-size:1.1rem;">@yield('title', 'Centro de Operações')</strong>
         <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+            @if(!empty(session('user_logged')['super']) && \Illuminate\Support\Facades\Schema::hasTable('saas_admin_alertas'))
+                @php $adminAlertas = \App\Models\SaasAdminAlerta::where('lido', false)->count(); @endphp
+                <a href="/admin/chat" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
+                    Chat &amp; Alertas
+                    @if($adminAlertas > 0)
+                        <span class="badge" style="background:#dc2626;color:#fff;">{{ $adminAlertas }}</span>
+                    @endif
+                </a>
+            @endif
             @if(\App\Models\Plano::tenantPermite('alertas') && app(\App\Support\TenantContext::class)->hasTenant() && \Illuminate\Support\Facades\Schema::hasTable('tenant_alertas'))
                 @php $naoLidos = \App\Models\TenantAlerta::where('lido', false)->count(); @endphp
                 <a href="/gestao/alertas" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">

@@ -12,6 +12,7 @@ use App\Models\Usuario;
 use App\Services\CervejariaOnboardingService;
 use App\Services\GratuitoAntiAbuseService;
 use App\Services\PasswordService;
+use App\Services\SaasChatService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -36,7 +37,7 @@ class AdesaoPlanoController extends Controller
         return view('adesao.contratar', compact('plano'));
     }
 
-    public function enviar(Request $request, string $slug, GratuitoAntiAbuseService $antiAbuse)
+    public function enviar(Request $request, string $slug, GratuitoAntiAbuseService $antiAbuse, SaasChatService $chat)
     {
         $plano = $this->resolverPlano($slug);
 
@@ -104,6 +105,29 @@ class AdesaoPlanoController extends Controller
             'gateway_provedor' => $requerAprovacao ? null : ($gateway?->provedor),
             'gateway_referencia' => $requerAprovacao ? null : ('adesao_' . Str::random(16)),
         ]);
+
+        if ($plano->ehGratuito() || $requerAprovacao) {
+            $msg = "Nova solicitação de acesso ao plano {$plano->nome}:\n"
+                . "Razão Social: {$pedido->razao_social}\n"
+                . "Nome Fantasia: {$pedido->nome_fantasia}\n"
+                . "CPF/CNPJ: {$pedido->cpf_cnpj}\n"
+                . "WhatsApp: {$pedido->whatsapp}\n"
+                . "E-mail: {$pedido->email}\n"
+                . (!empty($pedido->cidade_uf) ? "Cidade/UF: {$pedido->cidade_uf}" : '');
+
+            $chat->registrarSolicitacao([
+                'tipo' => $plano->ehGratuito() ? 'plano_gratuito' : 'plano_pago',
+                'referencia_id' => $pedido->id,
+                'nome_cervejaria' => $pedido->nome_fantasia ?: $pedido->razao_social,
+                'nome_contato' => $pedido->razao_social,
+                'email' => $pedido->email,
+                'whatsapp' => $pedido->whatsapp,
+                'cidade_uf' => $pedido->cidade_uf,
+                'assunto' => 'Solicitação de Plano: ' . $plano->nome,
+                'alerta_titulo' => ($plano->ehGratuito() ? 'Solicitação Plano Gratuito: ' : 'Solicitação de Plano: ') . ($pedido->nome_fantasia ?: $pedido->razao_social),
+                'mensagem' => trim($msg),
+            ]);
+        }
 
         return redirect()->route('adesao.status', ['token' => $pedido->token_ativacao]);
     }

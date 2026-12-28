@@ -10,6 +10,7 @@ use App\Models\SaasCupom;
 use App\Models\SaasLead;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
+use App\Services\SaasChatService;
 use Illuminate\Http\Request;
 
 class AdminMarketingController extends Controller
@@ -22,7 +23,7 @@ class AdminMarketingController extends Controller
         }
     }
 
-    public function capturarLead(Request $request)
+    public function capturarLead(Request $request, SaasChatService $chat)
     {
         $dados = $request->validate([
             'nome_cervejaria' => ['required', 'string', 'max:150'],
@@ -34,7 +35,29 @@ class AdminMarketingController extends Controller
             'origem_utm' => ['nullable', 'string', 'max:120'],
         ]);
 
-        SaasLead::create(array_merge($dados, ['status' => 'novo']));
+        $lead = SaasLead::create(array_merge($dados, ['status' => 'novo']));
+
+        $msg = "Nova solicitação de demonstração/cadastro pela Landing Page:\n"
+            . "Cervejaria: {$dados['nome_cervejaria']}\n"
+            . "Responsável: {$dados['responsavel']}\n"
+            . "WhatsApp: {$dados['whatsapp']}\n"
+            . "E-mail: {$dados['email']}\n"
+            . (!empty($dados['cidade_uf']) ? "Cidade/UF: {$dados['cidade_uf']}\n" : '')
+            . (!empty($dados['volume_mensal']) ? "Volume mensal: {$dados['volume_mensal']}\n" : '')
+            . (!empty($dados['origem_utm']) ? "Origem UTM: {$dados['origem_utm']}" : '');
+
+        $chat->registrarSolicitacao([
+            'tipo' => 'demonstracao',
+            'referencia_id' => $lead->id,
+            'nome_cervejaria' => $dados['nome_cervejaria'],
+            'nome_contato' => $dados['responsavel'],
+            'email' => $dados['email'],
+            'whatsapp' => $dados['whatsapp'],
+            'cidade_uf' => $dados['cidade_uf'] ?? null,
+            'assunto' => 'Solicitação de Demonstração / Cadastro',
+            'alerta_titulo' => 'Nova Demonstração / Cadastro: ' . $dados['nome_cervejaria'],
+            'mensagem' => trim($msg),
+        ]);
 
         return redirect('/#contato-saas')->with('flash_sucesso', 'Recebemos seu interesse! Nossa equipe entrará em contato pelo WhatsApp em breve.');
     }

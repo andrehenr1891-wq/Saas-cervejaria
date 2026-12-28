@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdesaoPlanoController;
 use App\Http\Controllers\AdminBillingController;
+use App\Http\Controllers\AdminChatController;
 use App\Http\Controllers\AdminFinanceiroController;
 use App\Http\Controllers\AdminHardwareIotController;
 use App\Http\Controllers\AdminMarketingController;
@@ -324,6 +325,12 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
 
     Route::get('/iot-hardware', [AdminHardwareIotController::class, 'index'])->name('admin.iot_hardware.index');
     Route::post('/iot-hardware/firmware', [AdminHardwareIotController::class, 'gerarFirmware'])->name('admin.iot_hardware.firmware');
+
+    Route::get('/chat', [AdminChatController::class, 'index'])->name('admin.chat.index');
+    Route::post('/chat/{id}/responder', [AdminChatController::class, 'responder'])->name('admin.chat.responder');
+    Route::post('/chat/{id}/status', [AdminChatController::class, 'alterarStatus'])->name('admin.chat.status');
+    Route::post('/chat/alertas/ler-todos', [AdminChatController::class, 'lerTodosAlertas'])->name('admin.chat.alertas.ler_todos');
+    Route::delete('/chat/{id}', [AdminChatController::class, 'excluir'])->name('admin.chat.excluir');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');

@@ -24,6 +24,7 @@ class AuthController extends Controller
             || !Schema::hasTable('saas_pedidos_adesao')
             || !Schema::hasTable('esp32_dispositivos')
             || !Schema::hasTable('tenant_alertas')
+            || !Schema::hasTable('saas_chat_conversas')
             || !Schema::hasColumn('esp32_dispositivos', 'hardware_config')
         ) {
             Artisan::call('migrate', ['--force' => true]);
