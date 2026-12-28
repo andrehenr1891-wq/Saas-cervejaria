@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0B1320">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/maltaris-logo.jpg">
     <link rel="stylesheet" href="/css/brewops-ds.css">
     <title>@yield('title', config('saas.nome_produto')) — {{ config('saas.nome_produto') }}</title>
     <style>

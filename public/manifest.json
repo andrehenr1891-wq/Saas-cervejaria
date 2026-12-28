@@ -8,6 +8,12 @@
   "theme_color": "#F5A623",
   "icons": [
     {
+      "src": "/images/maltaris-logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
       "src": "/icon-app.svg",
       "sizes": "any",
       "type": "image/svg+xml",

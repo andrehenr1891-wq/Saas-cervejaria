@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1320">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/maltaris-logo.jpg">
     <title>Acesso — {{ config('saas.nome_produto') }}</title>
     <style>
         * { box-sizing: border-box; }

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B1320">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/images/maltaris-logo.jpg">
+    <meta property="og:image" content="/images/maltaris-logo.jpg">
     <title>Maltaris — Gestão Inteligente para Cervejarias</title>
     <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. Maltaris — Gestão inteligente. Cervejarias conectadas.">
     <meta property="og:type" content="website">
