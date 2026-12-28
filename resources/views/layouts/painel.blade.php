@@ -175,6 +175,15 @@
     <div class="topbar">
         <strong style="font-size:1.1rem;">@yield('title', 'Centro de Operações')</strong>
         <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+            @if(\App\Models\Plano::tenantPermite('alertas') && app(\App\Support\TenantContext::class)->hasTenant() && \Illuminate\Support\Facades\Schema::hasTable('tenant_alertas'))
+                @php $naoLidos = \App\Models\TenantAlerta::where('lido', false)->count(); @endphp
+                <a href="/gestao/alertas" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
+                    Alertas
+                    @if($naoLidos > 0)
+                        <span class="badge" style="background:#dc2626;color:#fff;">{{ $naoLidos }}</span>
+                    @endif
+                </a>
+            @endif
             <button type="button" class="btn-secondary" onclick="toggleBrewOpsTheme()" id="theme-btn">Tema Escuro</button>
             <span style="font-weight:600;font-size:.9rem;">{{ session('user_logged')['nome'] ?? '' }}</span>
             @if(!empty(session('user_logged')['super']))

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AgendaCompromisso;
 use App\Models\Empresa;
 use App\Models\Lote;
 use App\Models\Produto;
@@ -12,10 +13,12 @@ use App\Models\SiteDepoimento;
 use App\Models\SiteGaleria;
 use App\Models\SitePontoVenda;
 use App\Models\SiteSolicitacao;
+use App\Models\TenantAlerta;
 use App\Support\TenantContext;
 use App\Support\TenantStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Schema;
 
 class PublicSiteController extends Controller
 {
@@ -82,7 +85,31 @@ class PublicSiteController extends Controller
             'mensagem' => ['required', 'string', 'max:2000'],
         ]);
 
-        SiteSolicitacao::create(array_merge($dados, ['tipo' => 'orcamento']));
+        $solicitacao = SiteSolicitacao::create(array_merge($dados, ['tipo' => 'orcamento']));
+
+        if (Schema::hasTable('tenant_alertas')) {
+            TenantAlerta::create([
+                'categoria' => 'pedido_site',
+                'titulo' => "Novo pedido de orçamento no site: {$dados['nome']}",
+                'mensagem' => mb_substr($dados['mensagem'], 0, 200),
+                'nivel' => 'urgente',
+                'url_destino' => '/site/solicitacoes',
+                'lido' => false,
+            ]);
+        }
+
+        if (!empty($dados['data_evento']) && Schema::hasTable('agenda_compromissos')) {
+            AgendaCompromisso::create([
+                'titulo' => "Orçamento Site: {$dados['nome']}",
+                'tipo' => 'comercial',
+                'data_hora_inicio' => $dados['data_evento'] . ' 09:00:00',
+                'prioridade' => 'alta',
+                'status' => 'pendente',
+                'observacoes' => $dados['mensagem'],
+                'referencia_tipo' => 'site_solicitacao',
+                'referencia_id' => $solicitacao->id,
+            ]);
+        }
 
         return back()->with('flash_sucesso', 'Pedido de orçamento enviado! Em breve entraremos em contato.');
     }
@@ -108,6 +135,17 @@ class PublicSiteController extends Controller
         ]);
 
         SiteSolicitacao::create(array_merge($dados, ['tipo' => 'contato']));
+
+        if (Schema::hasTable('tenant_alertas')) {
+            TenantAlerta::create([
+                'categoria' => 'pedido_site',
+                'titulo' => "Novo contato no site: {$dados['nome']}",
+                'mensagem' => mb_substr($dados['mensagem'], 0, 200),
+                'nivel' => 'atencao',
+                'url_destino' => '/site/solicitacoes',
+                'lido' => false,
+            ]);
+        }
 
         return back()->with('flash_sucesso', 'Mensagem enviada com sucesso!');
     }

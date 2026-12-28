@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminBillingController;
 use App\Http\Controllers\AdminFinanceiroController;
 use App\Http\Controllers\AdminMarketingController;
 use App\Http\Controllers\AdminSolicitacoesController;
+use App\Http\Controllers\AgendaUnificadaController;
 use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaddyAskController;
@@ -130,7 +131,12 @@ Route::post('/proposta/{token}/avaliar', [PropostaPublicaController::class, 'ava
 Route::prefix('eventos')->middleware(['verificaEmpresa', 'planoRecurso:barris'])->group(function () {
     Route::get('/painel', [PainelController::class, 'eventos'])->name('eventos.painel');
     Route::get('/entregas', [EventoChopeController::class, 'entregas'])->name('eventos.entregas');
-    Route::get('/agenda', [EventoChopeController::class, 'agenda'])->name('eventos.agenda');
+    Route::get('/agenda', [AgendaUnificadaController::class, 'index'])->name('eventos.agenda');
+    Route::post('/agenda', [AgendaUnificadaController::class, 'store'])->name('eventos.agenda.store');
+    Route::put('/agenda/{id}', [AgendaUnificadaController::class, 'update'])->name('eventos.agenda.update');
+    Route::post('/agenda/{id}/concluir', [AgendaUnificadaController::class, 'concluir'])->name('eventos.agenda.concluir');
+    Route::delete('/agenda/{id}', [AgendaUnificadaController::class, 'destroy'])->name('eventos.agenda.destroy');
+    Route::get('/agenda/{id}/ics', [AgendaUnificadaController::class, 'exportarIcs'])->name('eventos.agenda.ics');
     Route::post('/lotes', [PainelController::class, 'criarLote'])->name('eventos.lotes.criar');
     Route::put('/lotes/{id}', [PainelController::class, 'editarLote'])->name('eventos.lotes.editar');
     Route::delete('/lotes/{id}', [PainelController::class, 'excluirLote'])->name('eventos.lotes.excluir');
@@ -184,6 +190,8 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
 Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
     Route::get('/alertas', [GestaoController::class, 'alertas'])->middleware('planoRecurso:alertas')->name('gestao.alertas');
+    Route::post('/alertas/{id}/lido', [GestaoController::class, 'marcarAlertaLido'])->middleware('planoRecurso:alertas')->name('gestao.alertas.lido');
+    Route::post('/alertas/ler-todos', [GestaoController::class, 'marcarTodosAlertasLidos'])->middleware('planoRecurso:alertas')->name('gestao.alertas.ler_todos');
 });
 
 Route::prefix('taplist')->middleware(['verificaEmpresa', 'planoRecurso:taplist'])->group(function () {
