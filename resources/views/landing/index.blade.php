@@ -253,6 +253,11 @@
 <footer>
     <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'theme' => 'dark'])</div>
     <p><strong>Maltaris</strong> — Gestão Inteligente para Cervejarias · Conformidade LGPD</p>
+    <p style="margin:.45rem 0;color:#CBD5E1;display:flex;justify-content:center;flex-wrap:wrap;gap:.65rem 1.25rem;">
+        <span>CNPJ: 58.453.955/0001-84</span>
+        <span>E-mail: <a href="mailto:contato@maltaris.com.br" style="color:#F5A623;text-decoration:none;">contato@maltaris.com.br</a></span>
+        <span>Telefone / WhatsApp: <a href="https://wa.me/5531996373847" target="_blank" rel="noopener" style="color:#10B981;text-decoration:none;font-weight:700;">(31) 99637-3847</a></span>
+    </p>
     <p><a href="/termos-de-uso" style="color:#F5A623;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#F5A623;">Política de Privacidade</a></p>
 </footer>
 </body>
