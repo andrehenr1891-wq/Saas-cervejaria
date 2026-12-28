@@ -12,6 +12,7 @@
     { "src": "/manifest.json", "dest": "/public/manifest.json" },
     { "src": "/sw.js", "dest": "/public/sw.js" },
     { "src": "/css/(.*)", "dest": "/public/css/$1" },
+    { "src": "/images/(.*)", "dest": "/public/images/$1" },
     { "src": "/robots.txt", "dest": "/api/index.php" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],
