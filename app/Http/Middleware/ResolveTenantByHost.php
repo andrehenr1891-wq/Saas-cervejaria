@@ -14,11 +14,20 @@ class ResolveTenantByHost
     {
         $host = strtolower($request->getHost());
         $plataformaHost = strtolower((string) config('saas.dominio_plataforma', 'localhost'));
+        $basePlataforma = preg_replace('/^www\./', '', $plataformaHost);
 
         // Host do painel administrativo/plataforma (e preview do Codespaces/Vercel) não resolve como site público
         $isCodespacesPreview = app()->environment('local') && str_ends_with($host, '.app.github.dev');
-        $isVercelPreview = str_ends_with($plataformaHost, '.vercel.app') && str_ends_with($host, '.vercel.app');
-        if ($isCodespacesPreview || $isVercelPreview || in_array($host, [$plataformaHost, "app.{$plataformaHost}", 'localhost', '127.0.0.1'], true)) {
+        $isVercelPreview = (getenv('VERCEL') || str_ends_with($plataformaHost, '.vercel.app')) && str_ends_with($host, '.vercel.app');
+        $plataformaHosts = array_unique([
+            $plataformaHost,
+            $basePlataforma,
+            "www.{$basePlataforma}",
+            "app.{$basePlataforma}",
+            'localhost',
+            '127.0.0.1',
+        ]);
+        if ($isCodespacesPreview || $isVercelPreview || in_array($host, $plataformaHosts, true)) {
             return $next($request);
         }
 
