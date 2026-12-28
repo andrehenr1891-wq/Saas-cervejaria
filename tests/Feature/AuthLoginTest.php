@@ -22,6 +22,8 @@ class AuthLoginTest extends TestCase
                 'login' => 'admin',
                 'senha' => 'Trocar@12345',
             ])
-            ->assertRedirect();
+            ->assertRedirect('/admin');
+
+        $this->get('/admin')->assertStatus(200);
     }
 }

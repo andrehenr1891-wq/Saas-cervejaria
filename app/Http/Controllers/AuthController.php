@@ -19,7 +19,13 @@ class AuthController extends Controller
     private function ensureSchemaMigrated(): void
     {
         DB::connection()->getPdo();
-        if (!Schema::hasTable('usuarios') || !Schema::hasTable('saas_pedidos_adesao') || !Schema::hasTable('esp32_dispositivos')) {
+        if (
+            !Schema::hasTable('usuarios')
+            || !Schema::hasTable('saas_pedidos_adesao')
+            || !Schema::hasTable('esp32_dispositivos')
+            || !Schema::hasTable('tenant_alertas')
+            || !Schema::hasColumn('esp32_dispositivos', 'hardware_config')
+        ) {
             Artisan::call('migrate', ['--force' => true]);
             if (Schema::hasTable('cidades') && DB::table('cidades')->count() === 0) {
                 Artisan::call('db:seed', ['--force' => true]);
