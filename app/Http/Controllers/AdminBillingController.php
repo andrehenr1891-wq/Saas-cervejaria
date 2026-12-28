@@ -203,6 +203,16 @@ class AdminBillingController extends Controller
         return back()->with('flash_sucesso', 'Plano excluído.');
     }
 
+    public function seedPlanosPadrao()
+    {
+        $this->assertSuperAdmin();
+
+        (new \Database\Seeders\PlanosPadraoSeeder())->run();
+        AuditService::registrar('planos_padrao_criados', get_id_user(), null, 'planos', null);
+
+        return back()->with('flash_sucesso', '4 planos padrão verificados/criados com sucesso!');
+    }
+
     public function excluirGateway(int $id)
     {
         $this->assertSuperAdmin();

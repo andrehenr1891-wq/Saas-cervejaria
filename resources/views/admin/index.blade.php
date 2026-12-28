@@ -105,7 +105,13 @@ new Chart(document.getElementById('chartAdmin'), {
 
 <div class="grid">
     <div class="card">
-        <h3>Planos Comerciais ({{ $planos->count() }})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;">
+            <h3 style="margin:0;">Planos Comerciais ({{ $planos->count() }})</h3>
+            <form method="POST" action="/admin/planos/seed-padrao" style="margin:0;">
+                @csrf
+                <button type="submit" class="btn-secondary">Gerar 4 Planos Padrão</button>
+            </form>
+        </div>
         <form method="POST" action="/admin/planos">
             @csrf
             <label>Nome do Plano</label><input type="text" name="nome" required placeholder="Ex.: Básico, Eventos, Completo">

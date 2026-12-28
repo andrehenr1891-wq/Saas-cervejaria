@@ -292,6 +292,7 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/gateways', [AdminBillingController::class, 'salvarGateway'])->name('admin.gateways.salvar');
     Route::delete('/gateways/{id}', [AdminBillingController::class, 'excluirGateway'])->name('admin.gateways.excluir');
     Route::post('/planos', [AdminBillingController::class, 'salvarPlano'])->name('admin.planos.salvar');
+    Route::post('/planos/seed-padrao', [AdminBillingController::class, 'seedPlanosPadrao'])->name('admin.planos.seed');
     Route::put('/planos/{id}', [AdminBillingController::class, 'editarPlano'])->name('admin.planos.editar');
     Route::post('/planos/{id}/toggle', [AdminBillingController::class, 'togglePlano'])->name('admin.planos.toggle');
     Route::delete('/planos/{id}', [AdminBillingController::class, 'excluirPlano'])->name('admin.planos.excluir');

@@ -161,8 +161,14 @@
         <p class="sec-sub">Escolha a estrutura ideal para o momento da sua cervejaria.</p>
         <div class="grid-3">
             @forelse($planos as $plano)
-                <div class="card">
-                    <span class="badge">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Aprovação Admin' : 'Liberação Automática' }}</span>
+                @php $descAnual = $plano->descontoCiclo(12); @endphp
+                <div class="card" style="{{ ($plano->slug ?? '') === 'completo' ? 'border:2px solid #08C6D1;' : '' }}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;">
+                        <span class="badge">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Gratuito — Uso Único' : 'Liberação Automática' }}</span>
+                        @if($descAnual > 0)
+                            <span class="badge badge-amber">Até {{ number_format($descAnual, 0) }}% OFF no anual</span>
+                        @endif
+                    </div>
                     <h3>{{ $plano->nome }}</h3>
                     <div style="font-size:1.75rem;font-weight:800;color:#07172E;margin:.5rem 0;">
                         R$ {{ number_format((float) $plano->valor, 2, ',', '.') }}
@@ -170,7 +176,7 @@
                     </div>
                     <p style="margin-bottom:.75rem;">{{ $plano->descricao }}</p>
                     <ul style="padding-left:1.1rem;margin:0 0 1.25rem;font-size:.85rem;color:#52627A;">
-                        @foreach($plano->modulosAtivosNomes() as $modNome)
+                        @foreach(array_slice($plano->modulosAtivosNomes(), 0, 8) as $modNome)
                             <li>{{ $modNome }}</li>
                         @endforeach
                     </ul>
