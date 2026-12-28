@@ -41,12 +41,12 @@ class MenusCertificacaoTest extends TestCase
         $sessTenant = ['id' => $cervejaria['usuarioDono']->id, 'empresa' => $cervejaria['empresa']->id, 'super' => 0, 'adm' => 1];
 
         // 1. Fluxos Públicos
-        foreach (['/', '/login', '/termos-de-uso', '/privacidade-plataforma', '/contratar/completo-menus'] as $url) {
+        foreach (['/', '/login', '/termos-de-uso', '/privacidade-plataforma', '/contratar/completo-menus', '/s/' . $cervejaria['siteConfig']->slug, '/s/' . $cervejaria['siteConfig']->slug . '/taplist'] as $url) {
             $this->get($url)->assertStatus(200);
         }
 
         // 2. Menus do Super Admin
-        foreach (['/admin', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing'] as $url) {
+        foreach (['/admin', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing', '/admin/iot-hardware'] as $url) {
             $this->withSession(['user_logged' => $sessSuper])
                 ->get($url)
                 ->assertStatus(200);
@@ -55,12 +55,18 @@ class MenusCertificacaoTest extends TestCase
         // 3. Menus do Painel da Cervejaria
         $menusTenant = [
             '/gestao/indicadores',
+            '/gestao/alertas',
             '/producao/painel',
             '/producao/insumos',
+            '/producao/precificacao',
             '/produtos/painel',
             '/eventos/painel',
             '/eventos/agenda',
             '/eventos/entregas',
+            '/taplist',
+            '/tap-iot',
+            '/tap-iot/conectar',
+            '/tap-iot/montagem',
             '/clientes/painel',
             '/clientes/crm',
             '/revendedores/painel',
