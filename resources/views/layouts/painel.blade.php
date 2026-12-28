@@ -170,6 +170,7 @@
         <a href="/admin/solicitacoes" class="{{ request()->is('admin/solicitacoes*') ? 'active' : '' }}">Solicitações &amp; Compras</a>
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
         <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
+        <a href="/admin/iot-hardware" class="{{ request()->is('admin/iot-hardware*') ? 'active' : '' }}">Engenharia ESP32 (IoT)</a>
     @endif
 
     <div class="sep">Configurações</div>

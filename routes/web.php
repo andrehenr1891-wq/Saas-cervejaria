@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdesaoPlanoController;
 use App\Http\Controllers\AdminBillingController;
 use App\Http\Controllers\AdminFinanceiroController;
+use App\Http\Controllers\AdminHardwareIotController;
 use App\Http\Controllers\AdminMarketingController;
 use App\Http\Controllers\AdminSolicitacoesController;
 use App\Http\Controllers\AgendaUnificadaController;
@@ -311,6 +312,9 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/solicitacoes/{id}/recusar', [AdminSolicitacoesController::class, 'recusar'])->name('admin.solicitacoes.recusar');
     Route::delete('/solicitacoes/{id}', [AdminSolicitacoesController::class, 'excluir'])->name('admin.solicitacoes.excluir');
     Route::post('/solicitacoes/bloqueios/{id}/liberar', [AdminSolicitacoesController::class, 'liberarExcecaoBloqueio'])->name('admin.solicitacoes.bloqueios.liberar');
+
+    Route::get('/iot-hardware', [AdminHardwareIotController::class, 'index'])->name('admin.iot_hardware.index');
+    Route::post('/iot-hardware/firmware', [AdminHardwareIotController::class, 'gerarFirmware'])->name('admin.iot_hardware.firmware');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');
