@@ -43,7 +43,7 @@ class AdminHardwareIotTest extends TestCase
         $this->withSession(['user_logged' => $sessSuper])
             ->get('/admin/iot-hardware')
             ->assertStatus(200)
-            ->assertSee('Projeto Oficial da Chopeira Inteligente BREWOPS');
+            ->assertSee('Projeto Oficial da Chopeira Inteligente Maltaris');
 
         $this->withSession(['user_logged' => $sessSuper, '_token' => 't'])
             ->post('/admin/iot-hardware/firmware', [

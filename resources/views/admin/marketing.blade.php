@@ -88,7 +88,7 @@
                         <td><span class="badge">{{ $e->status ? 'Inadimplente' : 'Bloqueada' }}</span></td>
                         <td>
                             @if($wEmp)
-                                <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/{{ $wEmp }}?text={{ rawurlencode('Olá! Sentimos sua falta no BREWOPS. Temos uma condição especial para reativar sua cervejaria!') }}">Reativar WhatsApp</a>
+                                <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/{{ $wEmp }}?text={{ rawurlencode('Olá! Sentimos sua falta na Maltaris. Temos uma condição especial para reativar sua cervejaria!') }}">Reativar WhatsApp</a>
                             @else
                                 -
                             @endif
@@ -126,7 +126,7 @@
                     </select>
                 </div>
             </div>
-            <label>Mensagem</label><textarea name="mensagem_template" rows="2" required placeholder="Reative seu acesso no BREWOPS com o cupom VOLTA20!"></textarea>
+            <label>Mensagem</label><textarea name="mensagem_template" rows="2" required placeholder="Reative seu acesso na Maltaris com o cupom VOLTA20!"></textarea>
             <button type="submit">Criar Campanha</button>
         </form>
         <table>

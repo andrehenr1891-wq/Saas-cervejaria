@@ -3,51 +3,51 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#07172E">
+    <meta name="theme-color" content="#0B1320">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <title>Acesso — {{ config('saas.nome_produto') }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             margin: 0; min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr;
-            background: #07172E; color: #FFFFFF;
+            background: #0B1320; color: #F8FAFC;
         }
         .brand-pane {
             position: relative; overflow: hidden;
-            background: #07172E; color: #FFFFFF; padding: 3rem;
+            background: #0B1320; color: #F8FAFC; padding: 3rem;
             display: flex; flex-direction: column; justify-content: space-between;
-            border-right: 1px solid #1D355B;
+            border-right: 1px solid #1E3250;
         }
         .brand-bg {
-            position: absolute; inset: 0; pointer-events: none; opacity: .22;
-            background-image: radial-gradient(circle at 85% 15%, #08C6D1 0%, transparent 40%),
-                              radial-gradient(circle at 15% 85%, #FFAE22 0%, transparent 38%);
+            position: absolute; inset: 0; pointer-events: none; opacity: .28;
+            background-image: radial-gradient(circle at 85% 15%, #10B981 0%, transparent 42%),
+                              radial-gradient(circle at 15% 85%, #F5A623 0%, transparent 42%);
         }
         .brand-content { position: relative; z-index: 2; }
-        .brand-hero h1 { font-size: clamp(1.85rem, 3vw, 2.5rem); line-height: 1.15; margin: 1.5rem 0 .85rem; color: #FFFFFF; }
-        .brand-hero p { font-size: 1.02rem; color: #AAB6C5; max-width: 460px; line-height: 1.6; }
+        .brand-hero h1 { font-size: clamp(1.85rem, 3vw, 2.55rem); line-height: 1.15; margin: 1.5rem 0 .85rem; color: #F8FAFC; }
+        .brand-hero p { font-size: 1.02rem; color: #94A3B8; max-width: 470px; line-height: 1.6; }
         .pill-list { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
-        .pill { background: rgba(8, 198, 209, .12); border: 1px solid rgba(8, 198, 209, .35); color: #08C6D1; padding: .35rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-        .pill-amber { background: rgba(255, 174, 34, .12); border-color: rgba(255, 174, 34, .35); color: #FFAE22; }
-        .form-pane { background: #F5F7FA; color: #07172E; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
-        .card { background: #FFFFFF; padding: 2.25rem; border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 14px 36px rgba(7, 23, 46, .08); border: 1px solid #DCE3EC; }
+        .pill { background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .38); color: #34D399; padding: .35rem .82rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+        .pill-amber { background: rgba(245, 166, 35, .14); border-color: rgba(245, 166, 35, .38); color: #FBBF24; }
+        .form-pane { background: #F8FAFC; color: #0B1320; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+        .card { background: #FFFFFF; padding: 2.35rem; border-radius: 18px; width: 100%; max-width: 420px; box-shadow: 0 18px 40px rgba(11, 19, 32, .08); border: 1px solid #E2E8F0; }
         .mobile-logo { display: none; justify-content: center; margin-bottom: 1.25rem; }
-        h2 { margin: 0 0 .35rem; font-size: 1.35rem; color: #07172E; }
+        h2 { margin: 0 0 .35rem; font-size: 1.38rem; color: #0B1320; }
         .sub { margin: 0 0 1.5rem; font-size: .9rem; color: #52627A; }
         label { font-size: .82rem; font-weight: 600; color: #334155; display: block; }
-        input { width: 100%; padding: .75rem .85rem; margin: .35rem 0 1rem; border: 1px solid #DCE3EC; border-radius: 8px; font-size: .95rem; background: #FFFFFF; color: #07172E; }
-        input:focus { outline: 2px solid #08C6D1; border-color: transparent; }
-        button { width: 100%; padding: .85rem; background: #08C6D1; color: #07172E; border: 0; border-radius: 8px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: .15s; }
-        button:hover { background: #06A9B3; }
+        input { width: 100%; padding: .75rem .85rem; margin: .35rem 0 1rem; border: 1px solid #E2E8F0; border-radius: 9px; font-size: .95rem; background: #FFFFFF; color: #0B1320; }
+        input:focus { outline: none; border-color: #F5A623; box-shadow: 0 0 0 3px rgba(245, 166, 35, .2); }
+        button { width: 100%; padding: .88rem; background: #F5A623; color: #0B1320; border: 0; border-radius: 9px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: .15s; }
+        button:hover { background: #E09212; }
         .err { background: #FEE2E2; color: #991B1B; padding: .7rem .85rem; border-radius: 8px; font-size: .875rem; margin-bottom: 1rem; border-left: 4px solid #DC2626; }
         .ok { background: #DCFCE7; color: #166534; padding: .7rem .85rem; border-radius: 8px; font-size: .875rem; margin-bottom: 1rem; border-left: 4px solid #16A34A; }
         .help-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: .82rem; color: #52627A; }
         .help-row a { color: #07172E; font-weight: 600; text-decoration: none; }
         @media (max-width: 860px) {
-            body { grid-template-columns: 1fr; background: #07172E; }
+            body { grid-template-columns: 1fr; background: #0B1320; }
             .brand-pane { display: none; }
-            .form-pane { background: #07172E; }
+            .form-pane { background: #0B1320; }
             .mobile-logo { display: flex; }
         }
     </style>

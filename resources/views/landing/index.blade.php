@@ -3,51 +3,53 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#07172E">
+    <meta name="theme-color" content="#0B1320">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <title>BREWOPS — Gestão Inteligente para Cervejarias</title>
-    <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. BREWOPS — Gestão inteligente. Cervejarias conectadas.">
+    <title>Maltaris — Gestão Inteligente para Cervejarias</title>
+    <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. Maltaris — Gestão inteligente. Cervejarias conectadas.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="BREWOPS — Gestão Inteligente para Cervejarias">
+    <meta property="og:title" content="Maltaris — Gestão Inteligente para Cervejarias">
     <meta property="og:description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma.">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #07172E; background: #F5F7FA; line-height: 1.6; }
-        header { position: sticky; top: 0; z-index: 40; background: #07172E; border-bottom: 1px solid #1D355B; }
+        body { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0B1320; background: #F8FAFC; line-height: 1.6; }
+        header { position: sticky; top: 0; z-index: 40; background: rgba(11, 19, 32, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #1E3250; }
         .nav { max-width: 1200px; margin: 0 auto; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
         .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
-        .nav-links a { color: #AAB6C5; text-decoration: none; font-size: .9rem; font-weight: 600; }
-        .nav-links a:hover { color: #08C6D1; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; padding: .7rem 1.25rem; border-radius: 8px; font-weight: 800; text-decoration: none; font-size: .92rem; transition: .15s; border: 0; cursor: pointer; }
-        .btn-cyan { background: #08C6D1; color: #07172E; }
-        .btn-cyan:hover { background: #06A9B3; }
-        .btn-amber { background: #FFAE22; color: #07172E; }
-        .btn-outline { border: 1px solid #08C6D1; color: #08C6D1; background: transparent; }
-        .hero { background: #07172E; color: #FFFFFF; padding: 4.5rem 1.25rem; border-bottom: 1px solid #1D355B; }
-        .container { max-width: 1200px; margin: 0 auto; }
+        .nav-links a { color: #94A3B8; text-decoration: none; font-size: .9rem; font-weight: 600; transition: .15s; }
+        .nav-links a:hover { color: #F5A623; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: .72rem 1.3rem; border-radius: 9px; font-weight: 800; text-decoration: none; font-size: .92rem; transition: .15s; border: 0; cursor: pointer; }
+        .btn-cyan { background: #F5A623; color: #0B1320; }
+        .btn-cyan:hover { background: #E09212; }
+        .btn-amber { background: #10B981; color: #07172E; }
+        .btn-outline { border: 1px solid #F5A623; color: #F5A623; background: transparent; }
+        .btn-outline:hover { background: rgba(245, 166, 35, .12); }
+        .hero { position: relative; overflow: hidden; background: #0B1320; color: #F8FAFC; padding: 4.75rem 1.25rem; border-bottom: 1px solid #1E3250; }
+        .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 18%, rgba(16,185,129,.16) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(245,166,35,.16) 0%, transparent 45%); }
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
         .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: center; }
-        .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; margin: 0 0 1rem; color: #FFFFFF; }
-        .hero p { font-size: 1.08rem; color: #AAB6C5; margin: 0 0 1.75rem; max-width: 580px; }
-        .mock { background: #0D213F; border: 1px solid #1D355B; border-radius: 16px; padding: 1.5rem; box-shadow: 0 24px 48px rgba(0,0,0,.35); }
-        .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
-        .mock-card { background: #07172E; padding: .95rem; border-radius: 10px; border: 1px solid #1D355B; }
+        .hero h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.12; margin: 0 0 1rem; color: #F8FAFC; }
+        .hero p { font-size: 1.08rem; color: #94A3B8; margin: 0 0 1.75rem; max-width: 580px; }
+        .mock { background: #111D30; border: 1px solid #1E3250; border-radius: 18px; padding: 1.55rem; box-shadow: 0 24px 48px rgba(0,0,0,.4); }
+        .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; }
+        .mock-card { background: #0B1320; padding: 1rem; border-radius: 11px; border: 1px solid #1E3250; }
         section { padding: 4rem 1.25rem; }
-        .sec-white { background: #FFFFFF; border-top: 1px solid #DCE3EC; border-bottom: 1px solid #DCE3EC; }
-        .sec-title { text-align: center; font-size: 1.85rem; margin: 0 0 .5rem; color: #07172E; }
+        .sec-white { background: #FFFFFF; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
+        .sec-title { text-align: center; font-size: 1.9rem; margin: 0 0 .5rem; color: #0B1320; }
         .sec-sub { text-align: center; color: #52627A; max-width: 680px; margin: 0 auto 2.5rem; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-        .card { background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(7,23,46,.04); }
-        .card h3 { margin-top: 0; color: #07172E; }
+        .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(11,19,32,.04); }
+        .card h3 { margin-top: 0; color: #0B1320; }
         .card p { color: #52627A; margin-bottom: 0; }
-        .badge { display: inline-block; background: rgba(8,198,209,.12); color: #08C6D1; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
-        .badge-amber { background: rgba(255,174,34,.16); color: #C97A00; }
-        footer { background: #07172E; color: #AAB6C5; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #1D355B; }
-        .nav-toggle { display: none; background: transparent; border: 1px solid #08C6D1; color: #08C6D1; padding: .45rem .8rem; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 40px; }
+        .badge { display: inline-block; background: rgba(16,185,129,.12); color: #059669; padding: .25rem .72rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
+        .badge-amber { background: rgba(245,166,35,.16); color: #B46900; }
+        footer { background: #0B1320; color: #94A3B8; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #1E3250; }
+        .nav-toggle { display: none; background: transparent; border: 1px solid #F5A623; color: #F5A623; padding: .45rem .8rem; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 40px; }
         @media (max-width: 900px) {
             .hero-grid { grid-template-columns: 1fr; }
             .nav-toggle { display: inline-flex; align-items: center; }
-            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: .75rem; border-top: 1px solid #1D355B; }
+            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: .75rem; border-top: 1px solid #1E3250; }
             .nav-links.open { display: flex; }
         }
         @media (max-width: 640px) {
@@ -89,14 +91,14 @@
         </div>
         <div class="mock">
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-                <span style="color:#FFFFFF;">Centro de Operações <span style="color:#08C6D1;">BREWOPS</span></span>
-                <span style="font-size:.75rem;color:#AAB6C5;">Multi-Tenant Isolado</span>
+                <span style="color:#F8FAFC;">Centro de Operações <span style="color:#F5A623;">Maltaris</span></span>
+                <span style="font-size:.75rem;color:#94A3B8;">Multi-Tenant Isolado</span>
             </div>
             <div class="mock-grid">
-                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Produção &amp; Tanques</div><div style="font-size:1.25rem;font-weight:800;color:#FFAE22;">Lotes &amp; OPs</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Barris &amp; Chopeiras</div><div style="font-size:1.25rem;font-weight:800;color:#08C6D1;">QR Code Mobile</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Gestão Financeira</div><div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;">DRE &amp; Fluxo</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#AAB6C5;">Site da Cervejaria</div><div style="font-size:1.25rem;font-weight:800;color:#08C6D1;">Domínio Próprio</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Produção &amp; Tanques</div><div style="font-size:1.25rem;font-weight:800;color:#F5A623;">Lotes &amp; OPs</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Barris &amp; Chopeiras</div><div style="font-size:1.25rem;font-weight:800;color:#10B981;">QR Code Mobile</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Gestão Financeira</div><div style="font-size:1.25rem;font-weight:800;color:#F8FAFC;">DRE &amp; Fluxo</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Site da Cervejaria</div><div style="font-size:1.25rem;font-weight:800;color:#10B981;">Domínio Próprio</div></div>
             </div>
         </div>
     </div>
@@ -162,7 +164,7 @@
         <div class="grid-3">
             @forelse($planos as $plano)
                 @php $descAnual = $plano->descontoCiclo(12); @endphp
-                <div class="card" style="{{ ($plano->slug ?? '') === 'completo' ? 'border:2px solid #08C6D1;' : '' }}">
+                <div class="card" style="{{ ($plano->slug ?? '') === 'completo' ? 'border:2px solid #F5A623;' : '' }}">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;">
                         <span class="badge">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Gratuito — Uso Único' : 'Liberação Automática' }}</span>
                         @if($descAnual > 0)
@@ -197,7 +199,7 @@
                     <p style="margin-bottom:1.25rem;">Tudo do Básico + controle completo de barris, chopeiras, QR Code mobile e agenda unificada.</p>
                     <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
-                <div class="card" style="border:2px solid #08C6D1;">
+                <div class="card" style="border:2px solid #F5A623;">
                     <span class="badge">Completo</span>
                     <h3>Produção, Financeiro &amp; B2B</h3>
                     <p style="margin-bottom:1.25rem;">Tudo do Eventos + tanques, OPs, insumos, simulador de precificação, DRE e portal de revendedores.</p>
@@ -229,7 +231,7 @@
 <section id="contato-saas">
     <div class="container" style="max-width:780px;">
         <h2 class="sec-title">Solicitar Demonstração ou Cadastro</h2>
-        <p class="sec-sub">Preencha os dados da sua cervejaria e nossa equipe entra em contato para ativar seu ambiente na plataforma BREWOPS.</p>
+        <p class="sec-sub">Preencha os dados da sua cervejaria e nossa equipe entra em contato para ativar seu ambiente na plataforma Maltaris.</p>
         @if(session('flash_sucesso'))
             <div style="background:rgba(16,185,129,.14);color:#059669;border-left:4px solid #10B981;padding:.85rem 1rem;border-radius:8px;margin-bottom:1rem;font-weight:600;">{{ session('flash_sucesso') }}</div>
         @endif
@@ -242,7 +244,7 @@
             <div><label style="font-size:.85rem;font-weight:600;">E-mail</label><input type="email" name="email" required style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
             <div><label style="font-size:.85rem;font-weight:600;">Cidade / UF</label><input type="text" name="cidade_uf" style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
             <div><label style="font-size:.85rem;font-weight:600;">Produção Mensal (Litros)</label><input type="text" name="volume_mensal" placeholder="Ex.: 5.000L/mês" style="width:100%;padding:.65rem;border:1px solid #DCE3EC;border-radius:8px;margin-top:.25rem;"></div>
-            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-cyan" style="width:100%;">Quero Conhecer a BREWOPS</button></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-cyan" style="width:100%;">Quero Conhecer a Maltaris</button></div>
         </form>
     </div>
 </section>
@@ -250,8 +252,8 @@
 
 <footer>
     <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'theme' => 'dark'])</div>
-    <p><strong>BREWOPS</strong> — Gestão Inteligente para Cervejarias · Conformidade LGPD</p>
-    <p><a href="/termos-de-uso" style="color:#08C6D1;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#08C6D1;">Política de Privacidade</a></p>
+    <p><strong>Maltaris</strong> — Gestão Inteligente para Cervejarias · Conformidade LGPD</p>
+    <p><a href="/termos-de-uso" style="color:#F5A623;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#F5A623;">Política de Privacidade</a></p>
 </footer>
 </body>
 </html>

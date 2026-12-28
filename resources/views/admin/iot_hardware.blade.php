@@ -2,7 +2,7 @@
 @section('title', 'Engenharia do Equipamento ESP32 (Exclusivo Super Admin)')
 @section('content')
 <div class="card" style="border-left:4px solid #08C6D1;margin-bottom:1rem;">
-    <h3 style="margin:0;">Projeto Oficial da Chopeira Inteligente BREWOPS (ESP32)</h3>
+    <h3 style="margin:0;">Projeto Oficial da Chopeira Inteligente Maltaris (ESP32)</h3>
     <p class="muted" style="margin:.25rem 0 0;">Área restrita à equipe da plataforma (Super Admin). Contém lista de peças (BOM), esquema de placa, pinagem, integração com máquina de cartão/PIX e gerador de firmware <code>.ino</code>.</p>
 </div>
 
@@ -44,7 +44,7 @@
         </div>
         <div>
             <strong>B) SmartPOS (Moderninha Smart / Point Smart / Stone)</strong>
-            <p class="muted">Arquitetura Cloud-to-Cloud: o app na maquininha Android aprova crédito/débito e envia confirmação ao BREWOPS, liberando a válvula remotamente.</p>
+            <p class="muted">Arquitetura Cloud-to-Cloud: o app na maquininha Android aprova crédito/débito e envia confirmação à Maltaris, liberando a válvula remotamente.</p>
         </div>
         <div>
             <strong>C) Cartão / Pulseira RFID (<code>MFRC522</code>)</strong>

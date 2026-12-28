@@ -1,11 +1,11 @@
 {
-  "name": "BREWOPS",
-  "short_name": "BREWOPS",
-  "description": "BREWOPS — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
+  "name": "Maltaris",
+  "short_name": "Maltaris",
+  "description": "Maltaris — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
   "start_url": "/gestao/indicadores",
   "display": "standalone",
-  "background_color": "#07172E",
-  "theme_color": "#08C6D1",
+  "background_color": "#0B1320",
+  "theme_color": "#F5A623",
   "icons": [
     {
       "src": "/icon-app.svg",

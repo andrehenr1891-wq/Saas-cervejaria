@@ -25,7 +25,7 @@ class CriarAdminCommand extends Command
                     'empresa_id' => $empresaPlataforma->id,
                     'nome' => 'Administrador',
                     'login' => $login,
-                    'email' => $login . '@brewops.local',
+                    'email' => $login . '@maltaris.local',
                     'senha' => PasswordService::hash($senha),
                     'adm' => 1,
                     'ativo' => 1,
@@ -33,10 +33,10 @@ class CriarAdminCommand extends Command
                 ]);
             } else {
                 $res = $onboarding->registrar([
-                    'razao_social' => 'BREWOPS Plataforma',
-                    'nome_fantasia' => 'BREWOPS Plataforma',
+                    'razao_social' => 'Maltaris Plataforma',
+                    'nome_fantasia' => 'Maltaris Plataforma',
                     'cpf_cnpj' => '00.000.000/0001-' . random_int(10, 99),
-                    'email' => 'admin@brewops.local',
+                    'email' => 'admin@maltaris.local',
                     'cidade_id' => 1,
                     'dono_nome' => 'Administrador',
                     'dono_login' => $login,

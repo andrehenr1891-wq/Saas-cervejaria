@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#08C6D1">
+    <meta name="theme-color" content="#0B1320">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/css/brewops-ds.css">
@@ -11,26 +11,26 @@
     <style>
         body { display: flex; min-height: 100vh; }
         aside {
-            width: 268px; background: #07172E; color: #FFFFFF; padding: 1.15rem .9rem;
+            width: 268px; background: #0B1320; color: #F8FAFC; padding: 1.15rem .9rem;
             flex-shrink: 0; display: flex; flex-direction: column; gap: .2rem;
-            border-right: 1px solid #1D355B;
+            border-right: 1px solid #1E3250;
         }
-        .brand { padding-bottom: .9rem; margin-bottom: .4rem; border-bottom: 1px solid #1D355B; }
+        .brand { padding-bottom: .9rem; margin-bottom: .4rem; border-bottom: 1px solid #1E3250; }
         aside a {
-            color: #AAB6C5; text-decoration: none; padding: .52rem .75rem; border-radius: 8px;
+            color: #94A3B8; text-decoration: none; padding: .52rem .75rem; border-radius: 9px;
             font-size: .87rem; font-weight: 500; display: flex; align-items: center; gap: .55rem; transition: .15s;
         }
-        aside a:hover { background: rgba(255,255,255,.06); color: #FFFFFF; }
-        aside a.active { background: rgba(8, 198, 209, .14); color: #08C6D1; border-left: 3px solid #08C6D1; font-weight: 700; }
-        aside a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .85; }
-        .sep { border-top: 1px solid #1D355B; margin: .55rem 0 .2rem; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #6B7F99; padding: .55rem .4rem .15rem; }
+        aside a:hover { background: rgba(255,255,255,.06); color: #F8FAFC; }
+        aside a.active { background: rgba(245, 166, 35, .14); color: #F5A623; border-left: 3px solid #F5A623; font-weight: 700; }
+        aside a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .88; }
+        .sep { border-top: 1px solid #1E3250; margin: .55rem 0 .2rem; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #64748B; padding: .55rem .4rem .15rem; }
         main { flex: 1; padding: 1.35rem; max-width: 1400px; width: 100%; overflow-x: hidden; }
         .topbar {
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem;
             margin-bottom: 1.25rem; background: var(--bo-surface); padding: .85rem 1.2rem;
-            border-radius: 12px; box-shadow: var(--bo-shadow); border: 1px solid var(--bo-border);
+            border-radius: 14px; box-shadow: var(--bo-shadow); border: 1px solid var(--bo-border);
         }
-        .mobile-toggle { display: none; background: #07172E; color: #FFFFFF; padding: .75rem 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #1D355B; }
+        .mobile-toggle { display: none; background: #0B1320; color: #F8FAFC; padding: .75rem 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E3250; }
         @media (max-width: 1024px) {
             body { flex-direction: column; overflow-x: hidden; }
             .mobile-toggle { display: flex; }
@@ -41,7 +41,7 @@
     </style>
     <script>
         (function () {
-            const saved = localStorage.getItem('brewops_theme');
+            const saved = localStorage.getItem('maltaris_theme') || localStorage.getItem('brewops_theme');
             if (saved === 'dark' || saved === 'light') {
                 document.documentElement.setAttribute('data-theme', saved);
             }
@@ -230,7 +230,7 @@ function toggleBrewOpsTheme() {
     const cur = document.documentElement.getAttribute('data-theme') || 'light';
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('brewops_theme', next);
+    localStorage.setItem('maltaris_theme', next);
     updateThemeBtn();
 }
 updateThemeBtn();
