@@ -136,6 +136,7 @@ class AuthController extends Controller
                 ->where('login', trim($dados['login']))
                 ->first();
         } catch (\Throwable $e) {
+            error_log('AuthController::login error: ' . $e->getMessage());
             return back()->withErrors([
                 'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
             ]);

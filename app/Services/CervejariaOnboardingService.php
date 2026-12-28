@@ -95,7 +95,7 @@ class CervejariaOnboardingService
                     'modelo' => $dados['modelo_site'] ?? 'classico',
                     'ativo' => true,
                     'config' => [
-                        'plano_slug' => $dados['plano_slug'] ?? 'vitrine',
+                        'plano_slug' => $dados['plano_slug'] ?? 'basico-gratuito',
                     ],
                 ]);
 
