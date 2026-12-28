@@ -9,21 +9,34 @@ return [
     'vercel_blob_token' => env('BLOB_READ_WRITE_TOKEN'),
 
     'planos' => [
+        'basico-gratuito' => [
+            'nome' => 'Básico Gratuito',
+            'recursos' => ['site', 'site_publico', 'catalogo', 'produtos', 'orcamentos', 'clientes', 'clientes_crm', 'taplist'],
+        ],
         'vitrine' => [
-            'nome' => 'Vitrine',
-            'recursos' => ['site', 'catalogo', 'orcamentos'],
+            'nome' => 'Básico Gratuito',
+            'recursos' => ['site', 'site_publico', 'catalogo', 'produtos', 'orcamentos', 'clientes', 'clientes_crm', 'taplist'],
         ],
         'eventos' => [
             'nome' => 'Eventos',
-            'recursos' => ['site', 'catalogo', 'orcamentos', 'barris', 'chopeiras', 'reservas'],
+            'recursos' => ['site', 'site_publico', 'catalogo', 'produtos', 'orcamentos', 'clientes', 'clientes_crm', 'taplist', 'barris', 'chopeiras', 'reservas', 'eventos_barris', 'alertas'],
         ],
         'completo' => [
             'nome' => 'Completo',
             'recursos' => [
-                'site', 'catalogo', 'orcamentos',
-                'barris', 'chopeiras', 'reservas',
-                'producao', 'financeiro', 'revendedores',
-                'taplist', 'tap_iot', 'precificacao', 'alertas',
+                'site', 'site_publico', 'catalogo', 'produtos', 'orcamentos', 'clientes', 'clientes_crm',
+                'barris', 'chopeiras', 'reservas', 'eventos_barris', 'alertas',
+                'producao', 'insumos', 'precificacao', 'financeiro', 'revendedores',
+                'taplist',
+            ],
+        ],
+        'enterprise-iot' => [
+            'nome' => 'Enterprise IoT',
+            'recursos' => [
+                'site', 'site_publico', 'catalogo', 'produtos', 'orcamentos', 'clientes', 'clientes_crm',
+                'barris', 'chopeiras', 'reservas', 'eventos_barris', 'alertas',
+                'producao', 'insumos', 'precificacao', 'financeiro', 'revendedores',
+                'taplist', 'tap_iot', 'api_mobile',
             ],
         ],
     ],

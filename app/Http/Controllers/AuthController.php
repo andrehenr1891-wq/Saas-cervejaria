@@ -19,9 +19,11 @@ class AuthController extends Controller
     private function ensureSchemaMigrated(): void
     {
         DB::connection()->getPdo();
-        if (!Schema::hasTable('usuarios')) {
+        if (!Schema::hasTable('usuarios') || !Schema::hasTable('saas_pedidos_adesao') || !Schema::hasTable('esp32_dispositivos')) {
             Artisan::call('migrate', ['--force' => true]);
-            Artisan::call('db:seed', ['--force' => true]);
+            if (Schema::hasTable('cidades') && DB::table('cidades')->count() === 0) {
+                Artisan::call('db:seed', ['--force' => true]);
+            }
         }
 
         $bootLogin = trim((string) env('BOOTSTRAP_ADMIN_LOGIN', ''));
@@ -140,7 +142,10 @@ class AuthController extends Controller
         }
 
         if (!$usr || !$usr->ativo || !PasswordService::verify($dados['senha'], $usr->senha)) {
-            AuditService::registrar('login_falha', $usr?->id, $usr?->empresa_id, 'usuarios', $usr?->id, ['login' => $dados['login']]);
+            try {
+                AuditService::registrar('login_falha', $usr?->id, $usr?->empresa_id, 'usuarios', $usr?->id, ['login' => $dados['login']]);
+            } catch (\Throwable $e) {
+            }
             return back()->withErrors(['login' => 'Credenciais inválidas.']);
         }
 

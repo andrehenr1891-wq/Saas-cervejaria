@@ -40,9 +40,10 @@ new Chart(document.getElementById('chartAdmin'), {
             <label>Senha do Dono (mín. 8)</label><input type="password" name="dono_senha" minlength="8" required>
             <label>Plano Inicial</label>
             <select name="plano_slug">
-                <option value="vitrine">Vitrine</option>
+                <option value="basico-gratuito">Básico Gratuito</option>
                 <option value="eventos">Eventos</option>
                 <option value="completo">Completo</option>
+                <option value="enterprise-iot">Enterprise IoT</option>
             </select>
             <button type="submit">Criar Cervejaria</button>
         </form>

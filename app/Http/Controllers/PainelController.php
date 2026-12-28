@@ -135,10 +135,14 @@ class PainelController extends Controller
             'dono_nome' => ['required', 'string', 'max:120'],
             'dono_login' => ['required', 'string', 'max:60', 'unique:usuarios,login'],
             'dono_senha' => ['required', 'string', 'min:8'],
-            'plano_slug' => ['required', 'in:vitrine,eventos,completo'],
+            'plano_slug' => ['required', 'in:basico-gratuito,eventos,completo,enterprise-iot,vitrine'],
         ]);
 
-        $onboarding->registrar(array_merge($dados, ['cidade_id' => 1]));
+        $plano = Plano::where('slug', $dados['plano_slug'])->first();
+        $onboarding->registrar(array_merge($dados, [
+            'cidade_id' => 1,
+            'plano_id' => $plano?->id,
+        ]));
 
         return back()->with('flash_sucesso', 'Cervejaria cadastrada com dono, perfis, plano e site inicial!');
     }

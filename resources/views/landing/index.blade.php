@@ -186,22 +186,28 @@
                 </div>
             @empty
                 <div class="card">
-                    <span class="badge">Vitrine</span>
-                    <h3>Site &amp; Captação</h3>
-                    <p style="margin-bottom:1.25rem;">Site profissional com domínio próprio, catálogo de rótulos, galeria de eventos, calculadora de chope e central de orçamentos.</p>
+                    <span class="badge">Básico Gratuito</span>
+                    <h3>Site &amp; Taplist</h3>
+                    <p style="margin-bottom:1.25rem;">Site profissional com domínio próprio, catálogo de rótulos, clientes e Taplist Digital ao vivo.</p>
                     <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
                 </div>
                 <div class="card">
                     <span class="badge badge-amber">Eventos</span>
                     <h3>Chope &amp; Logística</h3>
-                    <p style="margin-bottom:1.25rem;">Tudo do Vitrine + controle completo de barris, chopeiras, acessórios, QR Code mobile e prevenção de reserva dupla.</p>
-                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
+                    <p style="margin-bottom:1.25rem;">Tudo do Básico + controle completo de barris, chopeiras, QR Code mobile e agenda unificada.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
-                <div class="card">
+                <div class="card" style="border:2px solid #08C6D1;">
                     <span class="badge">Completo</span>
                     <h3>Produção, Financeiro &amp; B2B</h3>
-                    <p style="margin-bottom:1.25rem;">Tudo do Eventos + tanques, ordens de produção, estoque de insumos, DRE gerencial, conciliação e portal de revendedores.</p>
-                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Solicitar Acesso</a>
+                    <p style="margin-bottom:1.25rem;">Tudo do Eventos + tanques, OPs, insumos, simulador de precificação, DRE e portal de revendedores.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
+                </div>
+                <div class="card">
+                    <span class="badge badge-amber">Enterprise IoT</span>
+                    <h3>Chopeira ESP32 &amp; API</h3>
+                    <p style="margin-bottom:1.25rem;">Plataforma total + Chopeira Inteligente ESP32 (PIX/Cartão), Wi-Fi Plug &amp; Play e API Mobile.</p>
+                    <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
             @endforelse
         </div>
