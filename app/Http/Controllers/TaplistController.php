@@ -25,6 +25,10 @@ class TaplistController extends Controller
 
     public function store(Request $request)
     {
+        if (!Schema::hasTable('taplist_torneiras')) {
+            return back()->withErrors(['taplist' => 'Tabela taplist_torneiras pendente de migração. Acesse /admin como Super Admin e clique em "Atualizar Banco (Migrações)".']);
+        }
+
         $dados = $request->validate([
             'numero_torneira' => ['required', 'integer', 'min:1', 'max:99'],
             'nome_cerveja' => ['required', 'string', 'max:150'],

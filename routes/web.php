@@ -281,6 +281,7 @@ Route::post('/revendedor/{token}/recomprar/{pedidoId}', [PortalRevendedorControl
 
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
+    Route::post('/migrar', [PainelController::class, 'adminMigrar'])->name('admin.migrar');
     Route::post('/impersonar/{empresaId}', [PainelController::class, 'adminImpersonar'])->name('admin.impersonar');
     Route::post('/sair-impersonacao', [PainelController::class, 'adminSairImpersonacao'])->name('admin.sair_impersonacao');
     Route::post('/cervejarias', [PainelController::class, 'adminCriarCervejaria'])->name('admin.cervejarias.criar');

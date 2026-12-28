@@ -1,6 +1,16 @@
 @extends('layouts.painel')
 @section('title', 'Plataforma — Super Admin')
 @section('content')
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;border-left:4px solid #08C6D1;">
+    <div>
+        <strong>Manutenção do Banco de Dados (Produção)</strong>
+        <div class="muted">Sempre que novos módulos forem publicados, clique ao lado para aplicar as migrações pendentes no banco.</div>
+    </div>
+    <form method="POST" action="/admin/migrar" style="margin:0;">
+        @csrf
+        <button type="submit">Atualizar Banco (Migrações)</button>
+    </form>
+</div>
 <div class="grid">
     <div class="card"><div>MRR (Assinaturas Ativas)</div><h2 style="color:#15803d;">R$ {{ number_format($mrr ?? 0, 2, ',', '.') }}</h2></div>
     <div class="card"><div>Inadimplentes / Churn</div><h2 style="color:#dc2626;">{{ $inadimplentes ?? 0 }} / {{ $churn ?? 0 }}%</h2></div>

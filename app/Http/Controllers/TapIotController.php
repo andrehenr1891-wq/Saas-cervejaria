@@ -34,6 +34,10 @@ class TapIotController extends Controller
 
     public function store(Request $request)
     {
+        if (!Schema::hasTable('esp32_dispositivos')) {
+            return back()->withErrors(['iot' => 'Tabela esp32_dispositivos pendente de migração. Acesse /admin como Super Admin e clique em "Atualizar Banco (Migrações)".']);
+        }
+
         $dados = $request->validate([
             'codigo_hardware' => ['required', 'string', 'max:60', 'unique:esp32_dispositivos,codigo_hardware'],
             'nome' => ['required', 'string', 'max:120'],

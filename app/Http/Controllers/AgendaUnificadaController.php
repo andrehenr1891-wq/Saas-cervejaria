@@ -186,6 +186,10 @@ class AgendaUnificadaController extends Controller
 
     public function store(Request $request)
     {
+        if (!Schema::hasTable('agenda_compromissos')) {
+            return back()->withErrors(['agenda' => 'Tabela agenda_compromissos pendente de migração. Acesse /admin como Super Admin e clique em "Atualizar Banco (Migrações)".']);
+        }
+
         $dados = $request->validate([
             'titulo' => ['required', 'string', 'max:150'],
             'tipo' => ['required', 'in:entrega,retirada,producao,manutencao,financeiro,comercial,geral'],

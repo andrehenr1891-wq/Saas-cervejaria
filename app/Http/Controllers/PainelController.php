@@ -103,6 +103,16 @@ class PainelController extends Controller
         return redirect('/gestao/indicadores')->with('flash_sucesso', "Visualizando tenant: {$empresa->razao_social}");
     }
 
+    public function adminMigrar()
+    {
+        $this->assertSuper();
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $out = trim(\Illuminate\Support\Facades\Artisan::output());
+        AuditService::registrar('super_executou_migracoes', get_id_user(), null, 'migrations', null);
+
+        return back()->with('flash_sucesso', 'Migrações executadas: ' . ($out ?: 'Banco atualizado.'));
+    }
+
     public function adminSairImpersonacao()
     {
         $orig = session('impersonator_user_logged');
