@@ -46,11 +46,40 @@ class MenusCertificacaoTest extends TestCase
         }
 
         // 2. Menus do Super Admin
-        foreach (['/admin', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing', '/admin/iot-hardware'] as $url) {
+        foreach (['/admin', '/admin/chat', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing', '/admin/iot-hardware'] as $url) {
             $this->withSession(['user_logged' => $sessSuper])
                 ->get($url)
                 ->assertStatus(200);
+
+            $this->withSession(['user_logged' => $sessTenant])
+                ->get($url)
+                ->assertStatus(403);
         }
+
+        // Cria Ficha Técnica e Ordem de Produção real para garantir que /producao/precificacao não falhe com dados reais
+        app(\App\Support\TenantContext::class)->runAs($cervejaria['empresa']->id, function () use ($cervejaria) {
+            $ficha = \App\Models\FichaTecnicaCerveja::create([
+                'empresa_id' => $cervejaria['empresa']->id,
+                'nome' => 'Pilsen Certificada',
+                'estilo' => 'Pilsen',
+                'volume_padrao_litros' => 500,
+                'og_alvo' => 1.048,
+                'fg_alvo' => 1.010,
+                'ibu' => 22,
+                'srm' => 4,
+            ]);
+            \App\Models\OrdemProducao::create([
+                'empresa_id' => $cervejaria['empresa']->id,
+                'ficha_tecnica_id' => $ficha->id,
+                'codigo_op' => 'OP-CERT-001',
+                'estagio' => 'brassagem',
+                'volume_planejado_litros' => 500,
+                'custo_insumos' => 1200,
+                'custo_operacional' => 300,
+                'custo_total' => 1500,
+                'custo_por_litro' => 3.00,
+            ]);
+        });
 
         // 3. Menus do Painel da Cervejaria
         $menusTenant = [
@@ -83,5 +112,11 @@ class MenusCertificacaoTest extends TestCase
                 ->get($url)
                 ->assertStatus(200);
         }
+
+        $this->withSession(['user_logged' => $sessTenant])
+            ->get('/producao/precificacao')
+            ->assertStatus(200)
+            ->assertSee('OP-CERT-001')
+            ->assertSee('Pilsen Certificada');
     }
 }
