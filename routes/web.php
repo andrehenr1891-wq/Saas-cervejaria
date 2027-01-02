@@ -233,15 +233,25 @@ Route::get('/autoatendimento/sessao/{codigoSessao}', [TapIotController::class, '
 
 Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/painel', [FinanceiroController::class, 'index'])->name('financeiro.painel');
+    Route::post('/lancamentos', [FinanceiroController::class, 'lancarMovimentacao'])->name('financeiro.lancamentos.criar');
+    Route::post('/lancamentos/{id}/estornar', [FinanceiroController::class, 'estornarMovimentacao'])->name('financeiro.lancamentos.estornar');
+    Route::post('/lancamentos/{id}/conciliar', [FinanceiroController::class, 'conciliarMovimentacao'])->name('financeiro.lancamentos.conciliar');
+    Route::post('/contas', [FinanceiroController::class, 'criarConta'])->name('financeiro.contas.criar');
+    Route::post('/caixa/fechar', [FinanceiroController::class, 'fecharCaixa'])->name('financeiro.caixa.fechar');
+    Route::post('/categorias', [FinanceiroController::class, 'criarCategoria'])->name('financeiro.categorias.criar');
+    Route::post('/centros-custo', [FinanceiroController::class, 'criarCentroCusto'])->name('financeiro.centros_custo.criar');
     Route::post('/receber', [FinanceiroController::class, 'criarReceber'])->name('financeiro.receber.criar');
     Route::put('/receber/{id}', [FinanceiroController::class, 'editarReceber'])->name('financeiro.receber.editar');
     Route::delete('/receber/{id}', [FinanceiroController::class, 'excluirReceber'])->name('financeiro.receber.excluir');
     Route::post('/receber/{id}/baixar', [FinanceiroController::class, 'baixarReceber'])->name('financeiro.receber.baixar');
+    Route::post('/receber/{id}/receber', [FinanceiroController::class, 'receberParcial'])->name('financeiro.receber.parcial');
     Route::post('/pagar', [FinanceiroController::class, 'criarPagar'])->name('financeiro.pagar.criar');
     Route::put('/pagar/{id}', [FinanceiroController::class, 'editarPagar'])->name('financeiro.pagar.editar');
     Route::delete('/pagar/{id}', [FinanceiroController::class, 'excluirPagar'])->name('financeiro.pagar.excluir');
     Route::post('/pagar/{id}/baixar', [FinanceiroController::class, 'baixarPagar'])->name('financeiro.pagar.baixar');
+    Route::post('/pagar/{id}/pagar', [FinanceiroController::class, 'pagarParcial'])->name('financeiro.pagar.parcial');
     Route::post('/conciliar', [FinanceiroController::class, 'conciliar'])->name('financeiro.conciliar');
+    Route::post('/conciliacao/extrato/{id}/status', [FinanceiroController::class, 'atualizarStatusConciliacao'])->name('financeiro.conciliacao.status');
     Route::get('/exportar/csv', [FinanceiroController::class, 'exportarCsv'])->name('financeiro.exportar.csv');
     Route::get('/exportar/pdf', [FinanceiroController::class, 'exportarPdf'])->name('financeiro.exportar.pdf');
 });
