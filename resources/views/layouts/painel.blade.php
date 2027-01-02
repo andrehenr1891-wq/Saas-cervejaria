@@ -185,6 +185,7 @@
         <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
         <a href="/admin/iot-hardware" class="{{ request()->is('admin/iot-hardware*') ? 'active' : '' }}">Engenharia ESP32 (IoT)</a>
         <a href="/admin/backups" class="{{ request()->is('admin/backups*') ? 'active' : '' }}">Backups da Plataforma</a>
+        <a href="/admin/whatsapp" class="{{ request()->is('admin/whatsapp*') ? 'active' : '' }}">WhatsApp &amp; Contato</a>
     @endif
 
     <div class="sep">Configurações</div>

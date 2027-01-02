@@ -91,6 +91,18 @@ class PainelController extends Controller
         ]);
     }
 
+    public function adminWhatsapp()
+    {
+        $this->assertSuper();
+        if (!\Illuminate\Support\Facades\Schema::hasTable('saas_configuracoes')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        }
+
+        return view('admin.whatsapp', [
+            'whatsappConfig' => \App\Models\SaasConfig::whatsappConfig(),
+        ]);
+    }
+
     public function adminSalvarWhatsapp(Request $request)
     {
         $this->assertSuper();

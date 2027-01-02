@@ -304,6 +304,7 @@ Route::post('/revendedor/{token}/recomprar/{pedidoId}', [PortalRevendedorControl
 
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
+    Route::get('/whatsapp', [PainelController::class, 'adminWhatsapp'])->name('admin.whatsapp');
     Route::post('/configuracoes/whatsapp', [PainelController::class, 'adminSalvarWhatsapp'])->name('admin.config.whatsapp');
     Route::post('/migrar', [PainelController::class, 'adminMigrar'])->name('admin.migrar');
     Route::post('/impersonar/{empresaId}', [PainelController::class, 'adminImpersonar'])->name('admin.impersonar');

@@ -31,8 +31,18 @@ class AdminWhatsappConfigTest extends TestCase
 
         // Usuário comum recebe 403
         $this->withSession(['user_logged' => $sessCli, '_token' => 't'])
+            ->get('/admin/whatsapp')
+            ->assertStatus(403);
+        $this->withSession(['user_logged' => $sessCli, '_token' => 't'])
             ->post('/admin/configuracoes/whatsapp', ['_token' => 't', 'whatsapp_numero' => '5511999999999'])
             ->assertStatus(403);
+
+        // Super Admin vê o menu lateral e a tela dedicada
+        $this->withSession(['user_logged' => $sessSuper])
+            ->get('/admin/whatsapp')
+            ->assertStatus(200)
+            ->assertSee('WhatsApp &amp; Contato', false)
+            ->assertSee('Botão e Ícone Flutuante do WhatsApp');
 
         // Por padrão, botão aparece na landing page
         $this->get('/')->assertStatus(200)->assertSee('Falar no WhatsApp');
