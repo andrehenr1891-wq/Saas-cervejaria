@@ -46,7 +46,7 @@ class MenusCertificacaoTest extends TestCase
         }
 
         // 2. Menus do Super Admin
-        foreach (['/admin', '/admin/chat', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing', '/admin/iot-hardware'] as $url) {
+        foreach (['/admin', '/admin/chat', '/admin/solicitacoes', '/admin/financeiro', '/admin/marketing', '/admin/iot-hardware', '/admin/backups'] as $url) {
             $this->withSession(['user_logged' => $sessSuper])
                 ->get($url)
                 ->assertStatus(200);
@@ -104,6 +104,7 @@ class MenusCertificacaoTest extends TestCase
             '/site/solicitacoes',
             '/dominios/painel',
             '/equipe/painel',
+            '/backup',
             '/perfil',
         ];
 

@@ -191,10 +191,12 @@
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
         <a href="/admin/marketing" class="{{ request()->is('admin/marketing*') ? 'active' : '' }}">CRM, Leads &amp; Marketing</a>
         <a href="/admin/iot-hardware" class="{{ request()->is('admin/iot-hardware*') ? 'active' : '' }}">Engenharia ESP32 (IoT)</a>
+        <a href="/admin/backups" class="{{ request()->is('admin/backups*') ? 'active' : '' }}">Backups da Plataforma</a>
     @endif
 
     <div class="sep">Configurações</div>
     <a href="/equipe/painel" class="{{ request()->is('equipe*') ? 'active' : '' }}">Equipe &amp; Perfis</a>
+    <a href="/backup" class="{{ request()->is('backup*') ? 'active' : '' }}">Backup &amp; Restauração</a>
     <a href="/perfil" class="{{ request()->is('perfil*') ? 'active' : '' }}">Minha Conta &amp; 2FA</a>
     <a href="/login/logoff">Sair</a>
 </aside>

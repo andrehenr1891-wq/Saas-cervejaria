@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdesaoPlanoController;
+use App\Http\Controllers\AdminBackupController;
 use App\Http\Controllers\AdminBillingController;
 use App\Http\Controllers\AdminChatController;
 use App\Http\Controllers\AdminFinanceiroController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\AdminSolicitacoesController;
 use App\Http\Controllers\AgendaUnificadaController;
 use App\Http\Controllers\ApiMobileController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CaddyAskController;
 use App\Http\Controllers\CervejariaOnboardingController;
 use App\Http\Controllers\ClienteCrmController;
@@ -265,6 +267,14 @@ Route::prefix('equipe')->middleware('verificaEmpresa')->group(function () {
     Route::delete('/painel/{id}', [PainelController::class, 'excluirMembroEquipe'])->name('equipe.excluir');
 });
 
+Route::prefix('backup')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/', [BackupController::class, 'index'])->name('backup.index');
+    Route::post('/exportar', [BackupController::class, 'exportar'])->name('backup.exportar');
+    Route::get('/{id}/baixar', [BackupController::class, 'baixar'])->name('backup.baixar');
+    Route::post('/importar', [BackupController::class, 'importar'])->name('backup.importar');
+    Route::post('/{id}/restaurar', [BackupController::class, 'restaurarSnapshot'])->name('backup.restaurar');
+});
+
 Route::prefix('revendedores')->middleware(['verificaEmpresa', 'planoRecurso:revendedores'])->group(function () {
     Route::get('/painel', [PainelController::class, 'revendedores'])->name('revendedores.painel');
     Route::post('/tabelas', [PortalRevendedorController::class, 'criarTabela'])->name('revendedores.tabelas.criar');
@@ -331,6 +341,13 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::post('/chat/{id}/status', [AdminChatController::class, 'alterarStatus'])->name('admin.chat.status');
     Route::post('/chat/alertas/ler-todos', [AdminChatController::class, 'lerTodosAlertas'])->name('admin.chat.alertas.ler_todos');
     Route::delete('/chat/{id}', [AdminChatController::class, 'excluir'])->name('admin.chat.excluir');
+
+    Route::get('/backups', [AdminBackupController::class, 'index'])->name('admin.backups.index');
+    Route::post('/backups/exportar-plataforma', [AdminBackupController::class, 'exportarPlataforma'])->name('admin.backups.exportar_plataforma');
+    Route::post('/backups/exportar-tenant', [AdminBackupController::class, 'exportarTenant'])->name('admin.backups.exportar_tenant');
+    Route::get('/backups/{id}/baixar', [AdminBackupController::class, 'baixar'])->name('admin.backups.baixar');
+    Route::post('/backups/importar-plataforma', [AdminBackupController::class, 'importarPlataforma'])->name('admin.backups.importar_plataforma');
+    Route::post('/backups/{id}/restaurar', [AdminBackupController::class, 'restaurarSnapshot'])->name('admin.backups.restaurar');
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');
