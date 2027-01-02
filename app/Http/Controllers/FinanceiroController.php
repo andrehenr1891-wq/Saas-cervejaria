@@ -21,6 +21,10 @@ class FinanceiroController extends Controller
 {
     public function index(Request $request, DreService $dre, FinanceiroErpService $erp)
     {
+        if (!Schema::hasTable('financeiro_contas') || !Schema::hasColumn('conta_recebers', 'valor_pago')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        }
+
         $erp->garantirEstruturaPadrao();
 
         $status = $request->query('status', '');
