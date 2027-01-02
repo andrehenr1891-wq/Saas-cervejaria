@@ -15,6 +15,7 @@ use App\Services\FinanceiroErpService;
 use App\Support\TenantStorage;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class FinanceiroController extends Controller
 {
@@ -95,7 +96,9 @@ class FinanceiroController extends Controller
             ->map(fn ($g) => round((float) $g->sum('valor'), 2));
 
         $sessoesCaixa = FinanceiroCaixaSessao::orderByDesc('id')->limit(10)->get();
-        $conciliacoes = ConciliacaoBancaria::orderByDesc('id')->limit(25)->get();
+        $conciliacoes = Schema::hasTable('conciliacoes_bancarias')
+            ? ConciliacaoBancaria::orderByDesc('id')->limit(25)->get()
+            : collect();
 
         return view('financeiro.painel', [
             'receber' => $receber,
