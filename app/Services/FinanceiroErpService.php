@@ -14,6 +14,8 @@ use App\Models\ManutencaoChopeira;
 use App\Models\OrdemProducao;
 use App\Models\PedidoEvento;
 use App\Models\PedidoRevenda;
+use App\Support\TenantCache;
+use App\Support\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -49,6 +51,11 @@ class FinanceiroErpService
 
     public function garantirEstruturaPadrao(): void
     {
+        $hasTenant = app(TenantContext::class)->hasTenant();
+        if ($hasTenant && TenantCache::get('fin_estrutura_pronta')) {
+            return;
+        }
+
         if (!Schema::hasTable('financeiro_contas')) {
             return;
         }
@@ -88,6 +95,17 @@ class FinanceiroErpService
             foreach ($cats as $c) {
                 FinanceiroCategoria::create(array_merge($c, ['ativo' => true]));
             }
+        }
+
+        if ($hasTenant) {
+            TenantCache::put('fin_estrutura_pronta', true, 3600);
+        }
+    }
+
+    public function invalidarCacheFinanceiro(): void
+    {
+        if (app(TenantContext::class)->hasTenant()) {
+            TenantCache::put('fin_cache_ver', (int) TenantCache::get('fin_cache_ver', 1) + 1, 86400);
         }
     }
 
@@ -181,6 +199,8 @@ class FinanceiroErpService
                 'valor' => $valor,
                 'conta_id' => $conta->id,
             ]);
+
+            $this->invalidarCacheFinanceiro();
 
             return $mov;
         });
@@ -319,6 +339,8 @@ class FinanceiroErpService
                 'motivo' => $motivo,
             ]);
 
+            $this->invalidarCacheFinanceiro();
+
             return $estorno;
         });
     }
@@ -375,118 +397,129 @@ class FinanceiroErpService
         $iniStr = $inicio->toDateString();
         $fimStr = $fim->toDateString();
 
-        $movs = Schema::hasTable('financeiro_movimentacoes')
-            ? FinanceiroMovimentacao::with('categoria')
-                ->where('status', 'efetivado')
-                ->whereIn('tipo', ['entrada', 'saida'])
-                ->whereBetween('data_competencia', [$iniStr, $fimStr])
-                ->get()
-            : collect();
-
-        $receitaBrutaMov = 0.0;
-        $deducoes = 0.0;
-        $cpvMov = 0.0;
-        $despAdmin = 0.0;
-        $despComercial = 0.0;
-        $despMarketing = 0.0;
-        $despLogistica = 0.0;
-        $despPessoal = 0.0;
-        $recFin = 0.0;
-        $despFin = 0.0;
-        $tributosLucro = 0.0;
-
-        foreach ($movs as $m) {
-            $grupo = $m->categoria?->grupo_dre;
-            if ($m->tipo === 'entrada') {
-                if ($grupo === 'receitas_financeiras') {
-                    $recFin += $m->valor;
-                } else {
-                    $receitaBrutaMov += $m->valor;
-                }
-            } else {
-                match ($grupo) {
-                    'deducoes_receita' => $deducoes += $m->valor,
-                    'cpv' => $cpvMov += $m->valor,
-                    'despesas_comerciais' => $despComercial += $m->valor,
-                    'despesas_marketing' => $despMarketing += $m->valor,
-                    'despesas_logistica' => $despLogistica += $m->valor,
-                    'despesas_pessoal' => $despPessoal += $m->valor,
-                    'despesas_financeiras' => $despFin += $m->valor,
-                    'tributos_lucro' => $tributosLucro += $m->valor,
-                    default => $despAdmin += $m->valor,
-                };
+        $compute = function () use ($inicio, $fim, $iniStr, $fimStr) {
+            try {
+                $movs = FinanceiroMovimentacao::with('categoria:id,grupo_dre')
+                    ->where('status', 'efetivado')
+                    ->whereIn('tipo', ['entrada', 'saida'])
+                    ->whereBetween('data_competencia', [$iniStr, $fimStr])
+                    ->get(['id', 'tipo', 'valor', 'categoria_id']);
+            } catch (\Throwable) {
+                $movs = collect();
             }
+
+            $receitaBrutaMov = 0.0;
+            $deducoes = 0.0;
+            $cpvMov = 0.0;
+            $despAdmin = 0.0;
+            $despComercial = 0.0;
+            $despMarketing = 0.0;
+            $despLogistica = 0.0;
+            $despPessoal = 0.0;
+            $recFin = 0.0;
+            $despFin = 0.0;
+            $tributosLucro = 0.0;
+
+            foreach ($movs as $m) {
+                $grupo = $m->categoria?->grupo_dre;
+                if ($m->tipo === 'entrada') {
+                    if ($grupo === 'receitas_financeiras') {
+                        $recFin += $m->valor;
+                    } else {
+                        $receitaBrutaMov += $m->valor;
+                    }
+                } else {
+                    match ($grupo) {
+                        'deducoes_receita' => $deducoes += $m->valor,
+                        'cpv' => $cpvMov += $m->valor,
+                        'despesas_comerciais' => $despComercial += $m->valor,
+                        'despesas_marketing' => $despMarketing += $m->valor,
+                        'despesas_logistica' => $despLogistica += $m->valor,
+                        'despesas_pessoal' => $despPessoal += $m->valor,
+                        'despesas_financeiras' => $despFin += $m->valor,
+                        'tributos_lucro' => $tributosLucro += $m->valor,
+                        default => $despAdmin += $m->valor,
+                    };
+                }
+            }
+
+            $receitaEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
+                ->whereBetween('created_at', [$inicio, $fim])
+                ->sum('valor_total');
+            $receitaRevenda = (float) PedidoRevenda::whereIn('status', ['aprovado', 'faturado', 'entregue'])
+                ->whereBetween('created_at', [$inicio, $fim])
+                ->sum('valor_total');
+            $outrasReceitasLegacy = (float) ContaReceber::where('status', 1)
+                ->whereBetween('created_at', [$inicio, $fim])
+                ->whereNotExists(function ($q) {
+                    $q->select(DB::raw(1))
+                        ->from('financeiro_movimentacoes')
+                        ->whereColumn('financeiro_movimentacoes.conta_receber_id', 'conta_recebers.id');
+                })
+                ->sum('valor_integral');
+
+            $custoProducao = (float) OrdemProducao::where('estagio', 'concluida')
+                ->whereBetween('created_at', [$inicio, $fim])
+                ->sum('custo_total');
+            $despesasLegacy = (float) ContaPagar::where('status', 1)
+                ->whereBetween('created_at', [$inicio, $fim])
+                ->whereNotExists(function ($q) {
+                    $q->select(DB::raw(1))
+                        ->from('financeiro_movimentacoes')
+                        ->whereColumn('financeiro_movimentacoes.conta_pagar_id', 'conta_pagars.id');
+                })
+                ->sum('valor_integral');
+            $comissoes = (float) ComissaoEvento::whereBetween('created_at', [$inicio, $fim])->sum('valor');
+            $manutencoes = (float) ManutencaoChopeira::whereBetween('created_at', [$inicio, $fim])->sum('custo');
+
+            $receitaBruta = $receitaBrutaMov + $receitaEventos + $receitaRevenda + $outrasReceitasLegacy;
+            $receitaLiquida = $receitaBruta - $deducoes;
+            $cpvTotal = $cpvMov + $custoProducao;
+            $lucroBruto = $receitaLiquida - $cpvTotal;
+            $despOperacionais = $despAdmin + $despComercial + $despMarketing + $despLogistica + $despPessoal + $despesasLegacy + $comissoes + $manutencoes;
+            $resultadoOperacional = $lucroBruto - $despOperacionais;
+            $resultadoFinanceiro = $recFin - $despFin;
+            $lair = $resultadoOperacional + $resultadoFinanceiro;
+            $resultadoLiquido = $lair - $tributosLucro;
+
+            return [
+                'receita_eventos' => $receitaEventos,
+                'receita_revenda' => $receitaRevenda,
+                'outras_receitas' => $receitaBrutaMov + $outrasReceitasLegacy,
+                'receita_bruta' => $receitaBruta,
+                'deducoes' => $deducoes,
+                'receita_liquida' => $receitaLiquida,
+                'cpv' => $cpvTotal,
+                'custo_producao' => $custoProducao,
+                'lucro_bruto' => $lucroBruto,
+                'despesas_operacionais' => $despOperacionais,
+                'despesas_administrativas' => $despAdmin + $despesasLegacy,
+                'despesas_comerciais' => $despComercial + $comissoes,
+                'despesas_marketing' => $despMarketing,
+                'despesas_logistica' => $despLogistica,
+                'despesas_pessoal' => $despPessoal,
+                'despesas' => $despOperacionais,
+                'comissoes' => $comissoes,
+                'manutencoes' => $manutencoes,
+                'resultado_operacional' => $resultadoOperacional,
+                'receitas_financeiras' => $recFin,
+                'despesas_financeiras' => $despFin,
+                'resultado_financeiro' => $resultadoFinanceiro,
+                'tributos_lucro' => $tributosLucro,
+                'resultado_liquido' => $resultadoLiquido,
+                'margem_bruta' => $receitaLiquida > 0 ? round(($lucroBruto / $receitaLiquida) * 100, 1) : 0.0,
+                'margem_operacional' => $receitaLiquida > 0 ? round(($resultadoOperacional / $receitaLiquida) * 100, 1) : 0.0,
+                'margem_liquida' => $receitaLiquida > 0 ? round(($resultadoLiquido / $receitaLiquida) * 100, 1) : 0.0,
+                'receita_total' => $receitaBruta,
+                'custo_total' => $cpvTotal + $despOperacionais + $despFin + $tributosLucro,
+            ];
+        };
+
+        if (app(TenantContext::class)->hasTenant()) {
+            $ver = (int) TenantCache::get('fin_cache_ver', 1);
+            return TenantCache::remember("dre_v{$ver}_{$iniStr}_{$fimStr}", 60, $compute);
         }
 
-        $receitaEventos = (float) PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue', 'retornado', 'finalizado'])
-            ->whereBetween('created_at', [$inicio, $fim])
-            ->sum('valor_total');
-        $receitaRevenda = (float) PedidoRevenda::whereIn('status', ['aprovado', 'faturado', 'entregue'])
-            ->whereBetween('created_at', [$inicio, $fim])
-            ->sum('valor_total');
-        $outrasReceitasLegacy = (float) ContaReceber::where('status', 1)
-            ->whereBetween('created_at', [$inicio, $fim])
-            ->whereNotExists(function ($q) {
-                $q->select(DB::raw(1))
-                    ->from('financeiro_movimentacoes')
-                    ->whereColumn('financeiro_movimentacoes.conta_receber_id', 'conta_recebers.id');
-            })
-            ->sum('valor_integral');
-
-        $custoProducao = (float) OrdemProducao::where('estagio', 'concluida')
-            ->whereBetween('created_at', [$inicio, $fim])
-            ->sum('custo_total');
-        $despesasLegacy = (float) ContaPagar::where('status', 1)
-            ->whereBetween('created_at', [$inicio, $fim])
-            ->whereNotExists(function ($q) {
-                $q->select(DB::raw(1))
-                    ->from('financeiro_movimentacoes')
-                    ->whereColumn('financeiro_movimentacoes.conta_pagar_id', 'conta_pagars.id');
-            })
-            ->sum('valor_integral');
-        $comissoes = (float) ComissaoEvento::whereBetween('created_at', [$inicio, $fim])->sum('valor');
-        $manutencoes = (float) ManutencaoChopeira::whereBetween('created_at', [$inicio, $fim])->sum('custo');
-
-        $receitaBruta = $receitaBrutaMov + $receitaEventos + $receitaRevenda + $outrasReceitasLegacy;
-        $receitaLiquida = $receitaBruta - $deducoes;
-        $cpvTotal = $cpvMov + $custoProducao;
-        $lucroBruto = $receitaLiquida - $cpvTotal;
-        $despOperacionais = $despAdmin + $despComercial + $despMarketing + $despLogistica + $despPessoal + $despesasLegacy + $comissoes + $manutencoes;
-        $resultadoOperacional = $lucroBruto - $despOperacionais;
-        $resultadoFinanceiro = $recFin - $despFin;
-        $lair = $resultadoOperacional + $resultadoFinanceiro;
-        $resultadoLiquido = $lair - $tributosLucro;
-
-        return [
-            'receita_eventos' => $receitaEventos,
-            'receita_revenda' => $receitaRevenda,
-            'outras_receitas' => $receitaBrutaMov + $outrasReceitasLegacy,
-            'receita_bruta' => $receitaBruta,
-            'deducoes' => $deducoes,
-            'receita_liquida' => $receitaLiquida,
-            'cpv' => $cpvTotal,
-            'custo_producao' => $custoProducao,
-            'lucro_bruto' => $lucroBruto,
-            'despesas_operacionais' => $despOperacionais,
-            'despesas_administrativas' => $despAdmin + $despesasLegacy,
-            'despesas_comerciais' => $despComercial + $comissoes,
-            'despesas_marketing' => $despMarketing,
-            'despesas_logistica' => $despLogistica,
-            'despesas_pessoal' => $despPessoal,
-            'despesas' => $despOperacionais,
-            'comissoes' => $comissoes,
-            'manutencoes' => $manutencoes,
-            'resultado_operacional' => $resultadoOperacional,
-            'receitas_financeiras' => $recFin,
-            'despesas_financeiras' => $despFin,
-            'resultado_financeiro' => $resultadoFinanceiro,
-            'tributos_lucro' => $tributosLucro,
-            'resultado_liquido' => $resultadoLiquido,
-            'margem_bruta' => $receitaLiquida > 0 ? round(($lucroBruto / $receitaLiquida) * 100, 1) : 0.0,
-            'margem_operacional' => $receitaLiquida > 0 ? round(($resultadoOperacional / $receitaLiquida) * 100, 1) : 0.0,
-            'margem_liquida' => $receitaLiquida > 0 ? round(($resultadoLiquido / $receitaLiquida) * 100, 1) : 0.0,
-            'receita_total' => $receitaBruta,
-            'custo_total' => $cpvTotal + $despOperacionais + $despFin + $tributosLucro,
-        ];
+        return $compute();
     }
 }

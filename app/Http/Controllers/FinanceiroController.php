@@ -12,6 +12,8 @@ use App\Models\FinanceiroConta;
 use App\Models\FinanceiroMovimentacao;
 use App\Services\DreService;
 use App\Services\FinanceiroErpService;
+use App\Support\TenantCache;
+use App\Support\TenantContext;
 use App\Support\TenantStorage;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
@@ -21,8 +23,14 @@ class FinanceiroController extends Controller
 {
     public function index(Request $request, DreService $dre, FinanceiroErpService $erp)
     {
-        if (!Schema::hasTable('financeiro_contas') || !Schema::hasColumn('conta_recebers', 'valor_pago')) {
-            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $hasTenant = app(TenantContext::class)->hasTenant();
+        if (!$hasTenant || !TenantCache::get('fin_schema_ok')) {
+            if (!Schema::hasTable('financeiro_contas') || !Schema::hasColumn('conta_recebers', 'valor_pago')) {
+                \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            }
+            if ($hasTenant) {
+                TenantCache::put('fin_schema_ok', true, 3600);
+            }
         }
 
         $erp->garantirEstruturaPadrao();
@@ -55,39 +63,55 @@ class FinanceiroController extends Controller
             ->paginate(10, ['*'], 'pag_page')
             ->withQueryString();
 
-        $movimentacoes = FinanceiroMovimentacao::with(['conta', 'contaDestino', 'categoria', 'centroCusto'])
+        $movimentacoes = FinanceiroMovimentacao::with(['conta:id,nome,tipo', 'contaDestino:id,nome', 'categoria:id,nome,grupo_dre', 'centroCusto:id,nome'])
             ->when($contaFiltro, fn ($q) => $q->where('conta_id', (int) $contaFiltro))
             ->whereBetween('data_lancamento', [$iniStr, $fimStr])
             ->orderByDesc('id')
             ->paginate(15, ['*'], 'mov_page')
             ->withQueryString();
 
-        $movPeriodo = FinanceiroMovimentacao::with('categoria')
+        $movPeriodo = FinanceiroMovimentacao::with('categoria:id,nome')
             ->where('status', 'efetivado')
             ->whereBetween('data_efetiva', [$iniStr, $fimStr])
             ->when($contaFiltro, fn ($q) => $q->where('conta_id', (int) $contaFiltro))
-            ->get();
+            ->get(['id', 'tipo', 'valor', 'forma_pagamento', 'categoria_id']);
 
         $entradasRealizadas = (float) $movPeriodo->whereIn('tipo', ['entrada', 'reforco'])->sum('valor');
         $saidasRealizadas = (float) $movPeriodo->whereIn('tipo', ['saida', 'sangria'])->sum('valor');
 
-        $totalReceberAberto = (float) ContaReceber::where('status', 0)->get()->sum->saldoPendente();
-        $totalReceberPago = (float) ContaReceber::where('status', 1)->sum('valor_integral');
-        $totalPagarAberto = (float) ContaPagar::where('status', 0)->get()->sum->saldoPendente();
-        $totalPagarPago = (float) ContaPagar::where('status', 1)->sum('valor_integral');
-
         $hojeStr = now()->toDateString();
-        $aVencer = ContaPagar::where('status', 0)
-            ->whereDate('data_vencimento', '<=', now()->addDays(7)->toDateString())
-            ->count();
-        $pagarVencidas = (float) ContaPagar::where('status', 0)->whereDate('data_vencimento', '<', $hojeStr)->get()->sum->saldoPendente();
+        $d7 = now()->addDays(7)->toDateString();
+        $d15 = now()->addDays(15)->toDateString();
+        $d30 = now()->addDays(30)->toDateString();
+        $pendenteExpr = "CASE WHEN (valor_integral - COALESCE(valor_pago, 0)) > 0 THEN (valor_integral - COALESCE(valor_pago, 0)) ELSE 0 END";
 
-        $previsto7 = (float) ContaReceber::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(7)->toDateString()])->get()->sum->saldoPendente()
-            - (float) ContaPagar::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(7)->toDateString()])->get()->sum->saldoPendente();
-        $previsto15 = (float) ContaReceber::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(15)->toDateString()])->get()->sum->saldoPendente()
-            - (float) ContaPagar::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(15)->toDateString()])->get()->sum->saldoPendente();
-        $previsto30 = (float) ContaReceber::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(30)->toDateString()])->get()->sum->saldoPendente()
-            - (float) ContaPagar::where('status', 0)->whereBetween('data_vencimento', [$hojeStr, now()->addDays(30)->toDateString()])->get()->sum->saldoPendente();
+        $recAgg = ContaReceber::selectRaw("
+            COALESCE(SUM(CASE WHEN status = 0 THEN {$pendenteExpr} ELSE 0 END), 0) AS aberto,
+            COALESCE(SUM(CASE WHEN status = 1 THEN valor_integral ELSE 0 END), 0) AS pago,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev7,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev15,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev30
+        ", [$hojeStr, $d7, $hojeStr, $d15, $hojeStr, $d30])->first();
+
+        $pagAgg = ContaPagar::selectRaw("
+            COALESCE(SUM(CASE WHEN status = 0 THEN {$pendenteExpr} ELSE 0 END), 0) AS aberto,
+            COALESCE(SUM(CASE WHEN status = 1 THEN valor_integral ELSE 0 END), 0) AS pago,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento < ? THEN {$pendenteExpr} ELSE 0 END), 0) AS vencidas,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento <= ? THEN 1 ELSE 0 END), 0) AS a_vencer_7d,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev7,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev15,
+            COALESCE(SUM(CASE WHEN status = 0 AND data_vencimento >= ? AND data_vencimento <= ? THEN {$pendenteExpr} ELSE 0 END), 0) AS prev30
+        ", [$hojeStr, $d7, $hojeStr, $d7, $hojeStr, $d15, $hojeStr, $d30])->first();
+
+        $totalReceberAberto = (float) ($recAgg->aberto ?? 0);
+        $totalReceberPago = (float) ($recAgg->pago ?? 0);
+        $totalPagarAberto = (float) ($pagAgg->aberto ?? 0);
+        $totalPagarPago = (float) ($pagAgg->pago ?? 0);
+        $aVencer = (int) ($pagAgg->a_vencer_7d ?? 0);
+        $pagarVencidas = (float) ($pagAgg->vencidas ?? 0);
+        $previsto7 = (float) ($recAgg->prev7 ?? 0) - (float) ($pagAgg->prev7 ?? 0);
+        $previsto15 = (float) ($recAgg->prev15 ?? 0) - (float) ($pagAgg->prev15 ?? 0);
+        $previsto30 = (float) ($recAgg->prev30 ?? 0) - (float) ($pagAgg->prev30 ?? 0);
 
         $dreDados = $erp->calcularDreCompetencia($ini, $fim);
 
@@ -100,9 +124,11 @@ class FinanceiroController extends Controller
             ->map(fn ($g) => round((float) $g->sum('valor'), 2));
 
         $sessoesCaixa = FinanceiroCaixaSessao::orderByDesc('id')->limit(10)->get();
-        $conciliacoes = Schema::hasTable('conciliacoes_bancarias')
-            ? ConciliacaoBancaria::orderByDesc('id')->limit(25)->get()
-            : collect();
+        try {
+            $conciliacoes = ConciliacaoBancaria::orderByDesc('id')->limit(25)->get();
+        } catch (\Throwable) {
+            $conciliacoes = collect();
+        }
 
         return view('financeiro.painel', [
             'receber' => $receber,
@@ -388,12 +414,14 @@ class FinanceiroController extends Controller
             'data_vencimento' => ['required', 'date'],
         ]);
         $conta->update($dados);
+        app(FinanceiroErpService::class)->invalidarCacheFinanceiro();
         return back()->with('flash_sucesso', 'Conta a receber atualizada.');
     }
 
     public function excluirReceber(int $id)
     {
         ContaReceber::findOrFail($id)->delete();
+        app(FinanceiroErpService::class)->invalidarCacheFinanceiro();
         return back()->with('flash_sucesso', 'Conta a receber excluída.');
     }
 
@@ -406,12 +434,14 @@ class FinanceiroController extends Controller
             'data_vencimento' => ['required', 'date'],
         ]);
         $conta->update($dados);
+        app(FinanceiroErpService::class)->invalidarCacheFinanceiro();
         return back()->with('flash_sucesso', 'Conta a pagar atualizada.');
     }
 
     public function excluirPagar(int $id)
     {
         ContaPagar::findOrFail($id)->delete();
+        app(FinanceiroErpService::class)->invalidarCacheFinanceiro();
         return back()->with('flash_sucesso', 'Conta a pagar excluída.');
     }
 
