@@ -32,8 +32,7 @@ class AgendaUnificadaAlertasTest extends TestCase
             'host' => 'agendaa.test',
             'token_verificacao' => 'tok-agenda-' . uniqid(),
             'principal' => true,
-            'verificado' => true,
-            'ssl_ativo' => true,
+            'situacao' => 'verificado',
         ]);
 
         // Envio de orçamento pelo site público do Tenant A

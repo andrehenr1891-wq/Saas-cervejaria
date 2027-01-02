@@ -79,7 +79,7 @@ class CrudCompletoAuditTest extends TestCase
         // 2. Gateways: Criar e Excluir
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
             ->post('/admin/gateways', [
-                '_token' => 't', 'provedor' => 'asaas', 'ambiente' => 'sandbox', 'api_key' => 'key_test_123',
+                '_token' => 't', 'provedor' => 'asaas', 'ambiente' => 'sandbox', 'ativo' => 1, 'credenciais' => ['api_key' => 'key_test_123'],
             ])->assertRedirect();
         $gw = GatewayConfig::where('provedor', 'asaas')->firstOrFail();
 
