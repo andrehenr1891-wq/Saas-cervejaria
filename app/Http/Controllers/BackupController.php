@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\SaasBackup;
 use App\Services\BackupService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 
 class BackupController extends Controller
 {
     public function index(Request $request)
     {
-        $empresaId = get_id_empresa();
+        $empresaId = (int) app(TenantContext::class)->empresaId();
         $backups = SaasBackup::where('empresa_id', $empresaId)
             ->where('escopo', 'tenant')
             ->orderByDesc('id')
@@ -24,7 +25,7 @@ class BackupController extends Controller
 
     public function exportar(Request $request, BackupService $service)
     {
-        $empresaId = get_id_empresa();
+        $empresaId = (int) app(TenantContext::class)->empresaId();
         $backup = $service->exportarTenant($empresaId, 'manual', get_id_user());
         $conteudo = $service->lerArquivoBackup($backup);
 
@@ -41,7 +42,7 @@ class BackupController extends Controller
 
     public function baixar(int $id, BackupService $service)
     {
-        $empresaId = get_id_empresa();
+        $empresaId = (int) app(TenantContext::class)->empresaId();
         $backup = SaasBackup::where('empresa_id', $empresaId)
             ->where('escopo', 'tenant')
             ->findOrFail($id);
@@ -71,7 +72,7 @@ class BackupController extends Controller
                 return back()->with('backup_preview', $preview)->with('flash_sucesso', 'Pré-visualização validada! Confira os dados abaixo.');
             }
 
-            $res = $service->importarTenant(get_id_empresa(), $conteudo, $request->input('modo', 'mesclar'), get_id_user());
+            $res = $service->importarTenant((int) app(TenantContext::class)->empresaId(), $conteudo, $request->input('modo', 'mesclar'), get_id_user());
             return back()->with('flash_sucesso', "Backup importado com sucesso! {$res['registros_processados']} registro(s) processado(s). Um snapshot pré-restauração foi salvo.");
         } catch (\Throwable $e) {
             return back()->withErrors(['arquivo' => $e->getMessage()]);
@@ -80,7 +81,7 @@ class BackupController extends Controller
 
     public function restaurarSnapshot(int $id, BackupService $service)
     {
-        $empresaId = get_id_empresa();
+        $empresaId = (int) app(TenantContext::class)->empresaId();
         $backup = SaasBackup::where('empresa_id', $empresaId)
             ->where('escopo', 'tenant')
             ->findOrFail($id);

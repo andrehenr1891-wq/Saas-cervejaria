@@ -114,7 +114,7 @@ class CrudCompletoAuditTest extends TestCase
 
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
             ->post('/admin/marketing/campanhas', [
-                '_token' => 't', 'titulo' => 'Campanha Winback', 'segmento' => 'inadimplentes', 'mensagem_template' => 'Volte para o BrewOps!',
+                '_token' => 't', 'titulo' => 'Campanha Winback', 'publico_alvo' => 'inadimplentes', 'mensagem_template' => 'Volte para a LughBier!',
             ])->assertRedirect();
         $camp = SaasCampanha::where('titulo', 'Campanha Winback')->firstOrFail();
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
