@@ -194,6 +194,8 @@ Route::prefix('producao')->middleware(['verificaEmpresa', 'planoRecurso:producao
     Route::post('/insumos/{insumoId}/movimentar', [InsumoController::class, 'movimentar'])->name('producao.insumos.movimentar');
 });
 
+Route::get('/gestao/badges', [GestaoController::class, 'badges'])->middleware('verificaEmpresa')->name('gestao.badges');
+
 Route::prefix('gestao')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
     Route::get('/indicadores', [GestaoController::class, 'indicadores'])->name('gestao.indicadores');
     Route::get('/alertas', [GestaoController::class, 'alertas'])->middleware('planoRecurso:alertas')->name('gestao.alertas');

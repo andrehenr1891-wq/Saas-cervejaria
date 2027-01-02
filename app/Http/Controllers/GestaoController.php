@@ -42,6 +42,29 @@ class GestaoController extends Controller
         return view('gestao.indicadores', compact('indicadores', 'periodo'));
     }
 
+    public function badges(Request $request)
+    {
+        $usr = session('user_logged');
+        $res = ['chat' => 0, 'admin_alertas' => 0, 'tenant_alertas' => 0];
+
+        if (!empty($usr['super'])) {
+            try {
+                $res['chat'] = (int) \App\Models\SaasChatConversa::sum('nao_lidas_admin');
+                $res['admin_alertas'] = (int) \App\Models\SaasAdminAlerta::where('lido', false)->count();
+            } catch (\Throwable) {
+            }
+        }
+
+        if (\App\Models\Plano::tenantPermite('alertas') && app(\App\Support\TenantContext::class)->hasTenant()) {
+            try {
+                $res['tenant_alertas'] = (int) TenantAlerta::where('lido', false)->count();
+            } catch (\Throwable) {
+            }
+        }
+
+        return response()->json($res);
+    }
+
     public function alertas(EventoChopeService $eventoService, AlertaAgendaService $alertaService)
     {
         $alertaService->sincronizarAlertasTenant();

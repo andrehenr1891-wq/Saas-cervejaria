@@ -174,20 +174,11 @@
     @endif
 
     @if(!empty(session('user_logged')['super']))
-        @php
-            try {
-                $chatNaoLidas = (int) \App\Models\SaasChatConversa::sum('nao_lidas_admin');
-            } catch (\Throwable) {
-                $chatNaoLidas = 0;
-            }
-        @endphp
         <div class="sep">Plataforma (Super Admin)</div>
         <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Cervejarias, Planos &amp; Gateways</a>
         <a href="/admin/chat" class="{{ request()->is('admin/chat*') ? 'active' : '' }}">
             <span>Chat &amp; Solicitações</span>
-            @if($chatNaoLidas > 0)
-                <span class="badge" style="background:#dc2626;color:#fff;margin-left:auto;">{{ $chatNaoLidas }}</span>
-            @endif
+            <span id="badge-chat" class="badge" style="background:#dc2626;color:#fff;margin-left:auto;display:none;">0</span>
         </a>
         <a href="/admin/solicitacoes" class="{{ request()->is('admin/solicitacoes*') ? 'active' : '' }}">Solicitações &amp; Compras</a>
         <a href="/admin/financeiro" class="{{ request()->is('admin/financeiro*') ? 'active' : '' }}">Financeiro da Plataforma</a>
@@ -207,33 +198,15 @@
         <strong style="font-size:1.1rem;">@yield('title', 'Centro de Operações')</strong>
         <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
             @if(!empty(session('user_logged')['super']))
-                @php
-                    try {
-                        $adminAlertas = \App\Models\SaasAdminAlerta::where('lido', false)->count();
-                    } catch (\Throwable) {
-                        $adminAlertas = 0;
-                    }
-                @endphp
                 <a href="/admin/chat" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
                     Chat &amp; Alertas
-                    @if($adminAlertas > 0)
-                        <span class="badge" style="background:#dc2626;color:#fff;">{{ $adminAlertas }}</span>
-                    @endif
+                    <span id="badge-admin-alertas" class="badge" style="background:#dc2626;color:#fff;display:none;">0</span>
                 </a>
             @endif
             @if(\App\Models\Plano::tenantPermite('alertas') && app(\App\Support\TenantContext::class)->hasTenant())
-                @php
-                    try {
-                        $naoLidos = \App\Models\TenantAlerta::where('lido', false)->count();
-                    } catch (\Throwable) {
-                        $naoLidos = 0;
-                    }
-                @endphp
                 <a href="/gestao/alertas" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
                     Alertas
-                    @if($naoLidos > 0)
-                        <span class="badge" style="background:#dc2626;color:#fff;">{{ $naoLidos }}</span>
-                    @endif
+                    <span id="badge-tenant-alertas" class="badge" style="background:#dc2626;color:#fff;display:none;">0</span>
                 </a>
             @endif
             <button type="button" class="btn-secondary" onclick="toggleBrewOpsTheme()" id="theme-btn">Tema Escuro</button>
@@ -280,18 +253,21 @@ document.addEventListener('DOMContentLoaded', function () {
             w.appendChild(tbl);
         }
     });
-    const prefetched = new Set();
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;background:#4EA038;z-index:9999;transition:width .25s ease;';
+    document.body.appendChild(bar);
     document.querySelectorAll('aside a[href^="/"]').forEach(function (link) {
-        link.addEventListener('mouseenter', function () {
-            const href = link.getAttribute('href');
-            if (!href || href === '/login/logoff' || prefetched.has(href)) return;
-            prefetched.add(href);
-            const pf = document.createElement('link');
-            pf.rel = 'prefetch';
-            pf.href = href;
-            document.head.appendChild(pf);
-        }, { passive: true });
+        link.addEventListener('click', function () { bar.style.width = '70%'; });
     });
+    fetch('/gestao/badges', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+            if (!d) return;
+            [['badge-chat', d.chat], ['badge-admin-alertas', d.admin_alertas], ['badge-tenant-alertas', d.tenant_alertas]].forEach(function (pair) {
+                const el = document.getElementById(pair[0]);
+                if (el && pair[1] > 0) { el.textContent = pair[1]; el.style.display = 'inline-block'; }
+            });
+        }).catch(function () {});
 });
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
 </script>
