@@ -11,8 +11,8 @@
     { "src": "/icon-app.svg", "dest": "/public/icon-app.svg" },
     { "src": "/manifest.json", "dest": "/public/manifest.json" },
     { "src": "/sw.js", "dest": "/public/sw.js" },
-    { "src": "/css/(.*)", "dest": "/public/css/$1" },
-    { "src": "/images/(.*)", "dest": "/public/images/$1" },
+    { "src": "/css/(.*)", "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }, "dest": "/public/css/$1" },
+    { "src": "/images/(.*)", "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }, "dest": "/public/images/$1" },
     { "src": "/robots.txt", "dest": "/api/index.php" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],

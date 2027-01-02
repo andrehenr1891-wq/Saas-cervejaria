@@ -18,6 +18,10 @@ class AuthController extends Controller
 {
     private function ensureSchemaMigrated(): void
     {
+        if (!app()->runningUnitTests() && cache()->get('lughbier_schema_ok_v26')) {
+            return;
+        }
+
         DB::connection()->getPdo();
         if (
             !Schema::hasTable('usuarios')
@@ -38,6 +42,10 @@ class AuthController extends Controller
         $bootPass = (string) env('BOOTSTRAP_ADMIN_PASSWORD', '');
         if ($bootLogin !== '' && strlen($bootPass) >= 8 && !Usuario::withoutGlobalScopes()->where('login', $bootLogin)->exists()) {
             Artisan::call('saas:criar-admin', ['login' => $bootLogin, 'senha' => $bootPass]);
+        }
+
+        if (!app()->runningUnitTests()) {
+            cache()->put('lughbier_schema_ok_v26', true, now()->addHours(6));
         }
     }
 

@@ -13,6 +13,7 @@ class TenantContext
     {
         $this->empresaId = $empresaId;
         $this->filialId = $filialId;
+        \App\Models\Plano::limparCacheMemoria();
     }
 
     public function enforce(bool $strict = true): void

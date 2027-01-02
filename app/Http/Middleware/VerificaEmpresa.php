@@ -12,20 +12,21 @@ class VerificaEmpresa
 {
     public function handle($request, Closure $next)
     {
+        \App\Models\Plano::limparCacheMemoria();
         $value = session('user_logged');
         if (!$value) {
             return redirect('/login');
         }
 
-        $usuario = Usuario::withoutGlobalScope(TenantScope::class)->find($value['id']);
+        $usuario = Usuario::withoutGlobalScope(TenantScope::class)->with('empresa')->find($value['id']);
         if (!$usuario) {
             session()->forget('user_logged');
             return redirect('/login');
         }
 
-        if (sizeof($usuario->acessos) > 0) {
-            $ult = $usuario->acessos[sizeof($usuario->acessos) - 1];
-            $ult->updated_at = date('Y-m-d H:i:s');
+        $ult = UsuarioAcesso::where('usuario_id', $usuario->id)->orderByDesc('id')->first();
+        if ($ult && (!$ult->updated_at || $ult->updated_at->lt(now()->subMinutes(5)))) {
+            $ult->updated_at = now();
             $ult->save();
         }
 

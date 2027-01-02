@@ -84,29 +84,49 @@ class Plano extends Model
         return $ativos;
     }
 
+    private static array $tenantRecursosCache = [];
+
+    public static function limparCacheMemoria(): void
+    {
+        self::$tenantRecursosCache = [];
+    }
+
     public static function tenantPermite(string $recurso): bool
     {
         if (!empty(session('user_logged')['super']) && !session('impersonator_user_logged')) {
             return true;
         }
 
-        $planoEmpresa = PlanoEmpresa::orderByDesc('id')->first();
-        if ($planoEmpresa) {
-            $plano = self::find($planoEmpresa->plano_id);
+        $empresaId = (int) (app(\App\Support\TenantContext::class)->empresaId() ?? (session('user_logged')['empresa'] ?? 0));
+        $cacheKey = $empresaId . '|' . (session('impersonator_user_logged') ? 'imp' : 'std');
+
+        if (!isset(self::$tenantRecursosCache[$cacheKey])) {
+            $planoEmpresa = PlanoEmpresa::orderByDesc('id')->first();
+            $plano = $planoEmpresa ? self::find($planoEmpresa->plano_id) : null;
+
             if ($plano && is_array($plano->config['modulos'] ?? null)) {
-                return $plano->permiteRecurso($recurso);
+                self::$tenantRecursosCache[$cacheKey] = ['tipo' => 'plano', 'plano' => $plano];
+            } else {
+                $site = SiteConfig::first();
+                $planoSlug = $site->config['plano_slug'] ?? 'completo';
+                self::$tenantRecursosCache[$cacheKey] = [
+                    'tipo' => 'slug',
+                    'recursos' => config("saas.planos.{$planoSlug}.recursos", []),
+                ];
             }
         }
 
-        $site = SiteConfig::first();
-        $planoSlug = $site->config['plano_slug'] ?? 'completo';
-        $recursos = config("saas.planos.{$planoSlug}.recursos", []);
-        if (in_array($recurso, $recursos, true)) {
+        $entry = self::$tenantRecursosCache[$cacheKey];
+        if ($entry['tipo'] === 'plano') {
+            return $entry['plano']->permiteRecurso($recurso);
+        }
+
+        if (in_array($recurso, $entry['recursos'], true)) {
             return true;
         }
 
         $chave = self::RECURSO_MAP[$recurso] ?? $recurso;
-        return in_array($chave, $recursos, true);
+        return in_array($chave, $entry['recursos'], true);
     }
 
     public function ehGratuito(): bool

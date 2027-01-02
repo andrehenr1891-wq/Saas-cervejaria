@@ -25,7 +25,7 @@ class GestaoController extends Controller
 
         $opsAtivas = OrdemProducao::whereIn('estagio', ['planejada', 'brassagem', 'fermentacao', 'maturacao', 'envase'])->count();
         $insumosTotal = InsumoEstoque::count();
-        $insumosBaixos = InsumoEstoque::get()->filter->abaixoDoMinimo()->count();
+        $insumosBaixos = InsumoEstoque::whereColumn('quantidade_atual', '<=', 'estoque_minimo')->count();
         $eventosProgramados = PedidoEvento::whereIn('status', ['aprovado', 'reservado', 'entregue'])->count();
         $resultadoFinanceiro = (float) ($indicadores['receita_bruta_total'] ?? 0) - (float) ($indicadores['custo_eventos'] ?? 0);
 
