@@ -30,7 +30,7 @@ class AgendaUnificadaController extends Controller
             $data = $sol->data_evento ?? $sol->created_at;
             if ($data) {
                 $itens->push([
-                    'data' => $data->toDateString(),
+                    'data' => \Carbon\Carbon::parse($data)->toDateString(),
                     'hora' => '09:00',
                     'categoria' => 'pedido_site',
                     'badge' => 'Pedido do Site',

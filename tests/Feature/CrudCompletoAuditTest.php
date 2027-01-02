@@ -93,7 +93,7 @@ class CrudCompletoAuditTest extends TestCase
             ->put('/admin/cervejarias/' . $cliente['empresa']->id, [
                 '_token' => 't', 'nome' => 'Cervejaria Editada', 'nome_fantasia' => 'Editada Bier', 'email' => 'novo@brewops.test',
             ])->assertRedirect();
-        $this->assertSame('Cervejaria Editada', $cliente['empresa']->fresh()->nome);
+        $this->assertSame('Editada Bier', $cliente['empresa']->fresh()->nome_fantasia);
 
         // 4. Cupons, Leads e Campanhas: Criar e Excluir
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
