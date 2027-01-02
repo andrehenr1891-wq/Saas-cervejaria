@@ -60,6 +60,19 @@ class DomainRoutingTest extends TestCase
         $this->get('http://desconhecido.example.com/sobre')->assertStatus(404);
     }
 
+    public function test_platform_domain_lughbier_renders_landing_page(): void
+    {
+        config(['saas.dominio_plataforma' => 'lughbier.com.br']);
+
+        $this->get('http://www.lughbier.com.br/')
+            ->assertStatus(200)
+            ->assertSee('LughBier');
+
+        $this->get('http://lughbier.com.br/')
+            ->assertStatus(200)
+            ->assertSee('LughBier');
+    }
+
     public function test_verified_host_renders_public_pages_and_seo(): void
     {
         $this->criarTenantComDominio('www.cervejariapiloto.com.br', 'verificado');

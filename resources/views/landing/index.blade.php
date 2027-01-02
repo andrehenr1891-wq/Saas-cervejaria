@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#0B1320">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" href="/images/lughbier-logo.jpg">
-    <meta property="og:image" content="/images/lughbier-logo.jpg">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ url('/images/lughbier-logo.jpg') }}">
     <title>LughBier — Gestão Inteligente para Cervejarias</title>
     <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. LughBier — Gestão inteligente. Cervejarias conectadas.">
     <meta property="og:type" content="website">
