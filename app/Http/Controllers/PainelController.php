@@ -71,6 +71,10 @@ class PainelController extends Controller
             ->limit(25)
             ->get();
 
+        if (!\Illuminate\Support\Facades\Schema::hasTable('saas_configuracoes')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        }
+
         return view('admin.index', [
             'empresas' => $empresas,
             'planos' => Plano::orderBy('valor')->get(),
@@ -83,7 +87,37 @@ class PainelController extends Controller
             'bloqueadas' => Empresa::clientes()->where('status', false)->count(),
             'inadimplentes' => $inadimplentes,
             'churn' => $churn,
+            'whatsappConfig' => \App\Models\SaasConfig::whatsappConfig(),
         ]);
+    }
+
+    public function adminSalvarWhatsapp(Request $request)
+    {
+        $this->assertSuper();
+        if (!\Illuminate\Support\Facades\Schema::hasTable('saas_configuracoes')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        }
+
+        $dados = $request->validate([
+            'whatsapp_ativo' => ['nullable'],
+            'whatsapp_numero' => ['required', 'string', 'max:30'],
+            'whatsapp_exibicao' => ['nullable', 'string', 'max:40'],
+            'whatsapp_mensagem' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $ativo = $request->input('whatsapp_ativo') === '0'
+            ? '0'
+            : ($request->boolean('whatsapp_ativo') ? '1' : '0');
+        $numeroLimpo = preg_replace('/\D/', '', $dados['whatsapp_numero']) ?: '5531996373847';
+
+        \App\Models\SaasConfig::definir('whatsapp_ativo', $ativo);
+        \App\Models\SaasConfig::definir('whatsapp_numero', $numeroLimpo);
+        \App\Models\SaasConfig::definir('whatsapp_exibicao', $dados['whatsapp_exibicao'] ?? $numeroLimpo);
+        \App\Models\SaasConfig::definir('whatsapp_mensagem', $dados['whatsapp_mensagem'] ?? '');
+
+        AuditService::registrar('admin_config_whatsapp', get_id_user(), null, 'saas_configuracoes', null, ['ativo' => $ativo]);
+
+        return back()->with('flash_sucesso', 'Configuração de WhatsApp da Landing Page salva!');
     }
 
     public function adminImpersonar(int $empresaId)

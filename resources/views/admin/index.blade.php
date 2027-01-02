@@ -26,6 +26,32 @@ new Chart(document.getElementById('chartAdmin'), {
     options: { responsive: true }
 });
 </script>
+<div class="card">
+    <h3>Contato WhatsApp da Landing Page</h3>
+    <form method="POST" action="/admin/configuracoes/whatsapp" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem;align-items:end;">
+        @csrf
+        <div>
+            <label>Número WhatsApp (somente dígitos com DDI)</label>
+            <input type="text" name="whatsapp_numero" value="{{ $whatsappConfig['numero'] ?? '5531996373847' }}" required style="margin:0;">
+        </div>
+        <div>
+            <label>Texto de Exibição (Rodapé)</label>
+            <input type="text" name="whatsapp_exibicao" value="{{ $whatsappConfig['exibicao'] ?? '(31) 99637-3847' }}" style="margin:0;">
+        </div>
+        <div>
+            <label>Mensagem Automática</label>
+            <input type="text" name="whatsapp_mensagem" value="{{ $whatsappConfig['mensagem'] ?? '' }}" style="margin:0;">
+        </div>
+        <div>
+            <label style="display:flex;align-items:center;gap:.45rem;margin-bottom:.4rem;">
+                <input type="hidden" name="whatsapp_ativo" value="0">
+                <input type="checkbox" name="whatsapp_ativo" value="1" @checked($whatsappConfig['ativo'] ?? true) style="width:auto;margin:0;">
+                Exibir botão e ícone do WhatsApp
+            </label>
+            <button type="submit" style="width:100%;">Salvar WhatsApp</button>
+        </div>
+    </form>
+</div>
 <div class="grid">
     <div class="card">
         <h3>Cadastrar Nova Cervejaria (Fluxo Completo)</h3>
