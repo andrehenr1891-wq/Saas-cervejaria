@@ -83,7 +83,7 @@ class PlanosPadraoSeeder extends Seeder
                 'nome' => 'Enterprise IoT',
                 'valor' => (float) env('PLANO_ENTERPRISE_VALOR', 499.00),
                 'intervalo_dias' => 30,
-                'descricao' => 'Plataforma total + Chopeira Inteligente ESP32 (PIX/Cartão), Wi-Fi Plug & Play e API Mobile.',
+                'descricao' => 'Sistemas Chopeira ESP32 (PIX/Cartão), Wi-Fi Plug & Play, API Mobile, documentação e suporte técnico de montagem (equipamentos físicos não inclusos).',
                 'visivel' => true,
                 'modo_liberacao' => 'automatico_pagamento',
                 'config' => [

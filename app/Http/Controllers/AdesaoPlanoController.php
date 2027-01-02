@@ -9,6 +9,7 @@ use App\Models\Plano;
 use App\Models\SaasCupom;
 use App\Models\SaasPedidoAdesao;
 use App\Models\Usuario;
+use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
 use App\Services\GratuitoAntiAbuseService;
 use App\Services\PasswordPolicyService;
@@ -32,6 +33,15 @@ class AdesaoPlanoController extends Controller
             ->firstOrFail();
     }
 
+    private function ehEnterpriseIot(?Plano $plano): bool
+    {
+        if (!$plano) {
+            return false;
+        }
+        return ($plano->slug ?? '') === 'enterprise-iot'
+            || str_contains(mb_strtolower((string) $plano->nome), 'enterprise');
+    }
+
     public function form(string $slug)
     {
         $plano = $this->resolverPlano($slug);
@@ -42,7 +52,8 @@ class AdesaoPlanoController extends Controller
     {
         $plano = $this->resolverPlano($slug);
 
-        $dados = $request->validate([
+        $ehEnterprise = $this->ehEnterpriseIot($plano);
+        $rules = [
             'razao_social' => ['required', 'string', 'max:150'],
             'nome_fantasia' => ['nullable', 'string', 'max:150'],
             'cpf_cnpj' => ['required', 'string', 'max:25'],
@@ -52,6 +63,14 @@ class AdesaoPlanoController extends Controller
             'cupom_codigo' => ['nullable', 'string', 'max:50'],
             'ciclo_meses' => ['nullable', 'integer', 'in:1,3,6,12'],
             'renovacao_automatica' => ['nullable', 'boolean'],
+        ];
+        if ($ehEnterprise) {
+            $rules['ciencia_equipamentos_nao_inclusos'] = ['required', 'accepted'];
+        }
+
+        $dados = $request->validate($rules, [
+            'ciencia_equipamentos_nao_inclusos.required' => 'Você deve confirmar ciência de que os equipamentos físicos não estão inclusos no plano Enterprise IoT.',
+            'ciencia_equipamentos_nao_inclusos.accepted' => 'Você deve confirmar ciência de que os equipamentos físicos não estão inclusos no plano Enterprise IoT.',
         ]);
 
         if ($plano->ehGratuito()) {
@@ -88,6 +107,18 @@ class AdesaoPlanoController extends Controller
         $requerAprovacao = $plano->ehGratuito() || ($plano->modo_liberacao === 'aprovacao_admin');
         $gateway = GatewayConfig::where('ativo', true)->first();
 
+        $cienciaPayload = null;
+        if ($ehEnterprise) {
+            $cienciaPayload = json_encode([
+                'ciencia_equipamentos_nao_inclusos' => true,
+                'versao_ciencia' => config('enterprise_iot.versao_ciencia'),
+                'confirmado_em' => now()->toIso8601String(),
+                'contratante' => $dados['razao_social'],
+                'email' => $dados['email'],
+                'ip' => $request->ip(),
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
         $pedido = SaasPedidoAdesao::create([
             'plano_id' => $plano->id,
             'cupom_id' => $cupomId,
@@ -105,7 +136,19 @@ class AdesaoPlanoController extends Controller
             'token_ativacao' => Str::random(48),
             'gateway_provedor' => $requerAprovacao ? null : ($gateway?->provedor),
             'gateway_referencia' => $requerAprovacao ? null : ('adesao_' . Str::random(16)),
+            'observacao_admin' => $cienciaPayload,
         ]);
+
+        if ($ehEnterprise) {
+            AuditService::registrar('enterprise_iot_ciencia_equipamentos', null, null, 'saas_pedidos_adesao', $pedido->id, [
+                'plano_id' => $plano->id,
+                'plano_slug' => $plano->slug,
+                'versao_ciencia' => config('enterprise_iot.versao_ciencia'),
+                'contratante' => $pedido->razao_social,
+                'email' => $pedido->email,
+                'confirmado_em' => now()->toIso8601String(),
+            ]);
+        }
 
         if ($plano->ehGratuito() || $requerAprovacao) {
             $msg = "Nova solicitação de acesso ao plano {$plano->nome}:\n"
@@ -227,6 +270,13 @@ class AdesaoPlanoController extends Controller
         $pedido->status = 'ativo';
         $pedido->ativado_em = now();
         $pedido->save();
+
+        if ($this->ehEnterpriseIot($pedido->plano)) {
+            AuditService::registrar('enterprise_iot_ciencia_equipamentos_ativada', get_id_user(), $pedido->empresa_id, 'saas_pedidos_adesao', $pedido->id, [
+                'plano_id' => $pedido->plano_id,
+                'versao_ciencia' => config('enterprise_iot.versao_ciencia'),
+            ]);
+        }
 
         return redirect('/login')->with('flash_sucesso', 'Conta ativada! Faça login com o usuário e senha que você acabou de criar.');
     }

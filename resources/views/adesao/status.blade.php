@@ -18,6 +18,10 @@
     <h2 style="margin:.25rem 0;">{{ $pedido->razao_social }}</h2>
     <p style="color:#52627A;">Plano: <strong>{{ $pedido->plano?->nome }}</strong> · Valor: <strong>R$ {{ number_format($pedido->valor_final, 2, ',', '.') }}</strong></p>
 
+    @if(($pedido->plano?->slug ?? '') === 'enterprise-iot' || str_contains(mb_strtolower((string) ($pedido->plano?->nome ?? '')), 'enterprise'))
+        @include('components.enterprise_iot_disclaimer', ['compact' => true])
+    @endif
+
     @if($pedido->status === 'aguardando_aprovacao')
         <p>Sua solicitação foi recebida pela administração da plataforma. Assim que aprovada, suas credenciais de acesso serão enviadas para <strong>{{ $pedido->email }}</strong>.</p>
     @elseif($pedido->status === 'aguardando_pagamento')

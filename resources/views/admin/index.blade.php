@@ -69,7 +69,7 @@ new Chart(document.getElementById('chartAdmin'), {
                 <option value="basico-gratuito">Básico Gratuito</option>
                 <option value="eventos">Eventos</option>
                 <option value="completo">Completo</option>
-                <option value="enterprise-iot">Enterprise IoT</option>
+                <option value="enterprise-iot">Enterprise IoT (software + suporte de montagem; sem equipamentos físicos)</option>
             </select>
             <button type="submit">Criar Cervejaria</button>
         </form>

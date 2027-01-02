@@ -29,6 +29,9 @@
         <p>Os recursos liberados seguem o plano contratado (Vitrine, Eventos ou Completo). A inadimplência recorrente pode suspender temporariamente o acesso operacional até regularização.</p>
         <h3>3. Obrigações Fiscais</h3>
         <p>A emissão de documentos fiscais eletrônicos (NF-e/NFC-e) permanece bloqueada até validação contábil expressa da cervejaria.</p>
+        <h3>4. Plano Enterprise IoT — Software, Documentação e Equipamentos Físicos</h3>
+        <p>{{ config('enterprise_iot.texto_aviso_intro') }}</p>
+        <p><strong>{{ config('enterprise_iot.texto_aviso_destaque') }}</strong></p>
     @else
         <p>A <strong>{{ config('saas.nome_produto') }}</strong> trata os dados pessoais em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p>
         <h3>1. Dados Coletados</h3>

@@ -52,6 +52,9 @@
             @else
                 <p style="font-size:.82rem;color:#64748b;">Plano gratuito não possui renovação automática.</p>
             @endif
+            @if(($assinatura->plano?->slug ?? '') === 'enterprise-iot' || str_contains(mb_strtolower((string) ($assinatura->plano?->nome ?? '')), 'enterprise'))
+                @include('components.enterprise_iot_disclaimer', ['compact' => true])
+            @endif
         @endif
     </div>
 </div>

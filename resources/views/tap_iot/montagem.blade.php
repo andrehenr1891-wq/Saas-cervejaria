@@ -1,6 +1,7 @@
 @extends('layouts.painel')
 @section('title', 'Montagem & Firmware Personalizado ESP32')
 @section('content')
+@include('components.enterprise_iot_disclaimer', ['compact' => true])
 @if(!$selecionado)
     <div class="card">
         <h3>Nenhum equipamento cadastrado</h3>

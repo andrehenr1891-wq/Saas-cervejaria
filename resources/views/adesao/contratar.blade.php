@@ -60,6 +60,15 @@
         @elseif($plano->ehGratuito())
             <p style="font-size:.82rem;color:#52627A;margin-top:.85rem;">Uso único por cervejaria/dispositivo. Planos gratuitos não permitem renovação.</p>
         @endif
+
+        @if(($plano->slug ?? '') === 'enterprise-iot' || str_contains(mb_strtolower((string) ($plano->nome ?? '')), 'enterprise'))
+            @include('components.enterprise_iot_disclaimer', ['compact' => false])
+            <label style="display:flex;align-items:flex-start;gap:.55rem;margin-top:.85rem;padding:.85rem;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;font-weight:600;font-size:.86rem;line-height:1.45;cursor:pointer;">
+                <input type="checkbox" name="ciencia_equipamentos_nao_inclusos" value="1" required style="width:18px;height:18px;margin-top:.15rem;flex-shrink:0;">
+                <span>{{ config('enterprise_iot.texto_ciencia_checkout') }}</span>
+            </label>
+        @endif
+
         <button type="submit" class="btn">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Enviar Solicitação para Aprovação' : 'Continuar para Pagamento' }}</button>
     </form>
 </div>

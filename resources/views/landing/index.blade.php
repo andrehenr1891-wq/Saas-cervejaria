@@ -190,6 +190,11 @@
                             <li>{{ $modNome }}</li>
                         @endforeach
                     </ul>
+                    @if(($plano->slug ?? '') === 'enterprise-iot' || str_contains(mb_strtolower((string) ($plano->nome ?? '')), 'enterprise'))
+                        <p style="font-size:.78rem;color:#92400E;background:#FFFBEB;border:1px solid #F59E0B;border-radius:8px;padding:.55rem .7rem;margin:0 0 .9rem;">
+                            <strong>Software + documentação + suporte de montagem.</strong> Equipamentos físicos não inclusos (aquisição pelo contratante).
+                        </p>
+                    @endif
                     <a href="/contratar/{{ $plano->slug ?: $plano->id }}" class="btn btn-cyan" style="width:100%;">
                         {{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Solicitar Plano' : 'Contratar Plano' }}
                     </a>
@@ -216,10 +221,13 @@
                 <div class="card">
                     <span class="badge badge-amber">Enterprise IoT</span>
                     <h3>Chopeira ESP32 &amp; API</h3>
-                    <p style="margin-bottom:1.25rem;">Plataforma total + Chopeira Inteligente ESP32 (PIX/Cartão), Wi-Fi Plug &amp; Play e API Mobile.</p>
+                    <p style="margin-bottom:1.25rem;">Sistemas Chopeira Inteligente ESP32 (PIX/Cartão), Wi-Fi Plug &amp; Play, API Mobile, documentação completa e suporte técnico para orientação na montagem (equipamentos físicos não inclusos).</p>
                     <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
             @endforelse
+        </div>
+        <div style="margin-top:1.5rem;">
+            @include('components.enterprise_iot_disclaimer', ['compact' => true])
         </div>
     </div>
 </section>
