@@ -24,12 +24,12 @@ class Esp32WifiConexaoTest extends TestCase
         $a = $onboarding->registrar([
             'razao_social' => 'Cervejaria WiFi A', 'cpf_cnpj' => '90222222000190',
             'email' => 'wf_a@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'WfA', 'dono_login' => 'wf_a', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
         $b = $onboarding->registrar([
             'razao_social' => 'Cervejaria WiFi B', 'cpf_cnpj' => '90333333000190',
             'email' => 'wf_b@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'WfB', 'dono_login' => 'wf_b', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
 
         $sessSuper = ['id' => $admin['usuarioDono']->id, 'empresa' => $admin['empresa']->id, 'super' => 1, 'adm' => 1];

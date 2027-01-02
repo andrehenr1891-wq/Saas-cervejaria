@@ -91,7 +91,7 @@ class AdesaoPlanoController extends Controller
             'plano_id' => $plano->id,
             'cupom_id' => $cupomId,
             'razao_social' => $dados['razao_social'],
-            'nome_fantasia' => $dados['nome_fantasia'] ?: $dados['razao_social'],
+            'nome_fantasia' => !empty($dados['nome_fantasia']) ? $dados['nome_fantasia'] : $dados['razao_social'],
             'cpf_cnpj' => $dados['cpf_cnpj'],
             'email' => $dados['email'],
             'whatsapp' => $dados['whatsapp'],

@@ -77,10 +77,10 @@ class AdminChatAlertasTest extends TestCase
         $this->assertSame(2, SaasChatConversa::count());
         $this->assertSame(2, SaasAdminAlerta::where('lido', false)->count());
 
-        $cliSess = ['id' => $base['cli']['usuario']->id, 'empresa' => $base['cli']['empresa']->id, 'super' => false];
+        $cliSess = ['id' => $base['cli']['usuarioDono']->id, 'empresa' => $base['cli']['empresa']->id, 'super' => false];
         $this->withSession(['user_logged' => $cliSess])->get('/admin/chat')->assertStatus(403);
 
-        $superSess = ['id' => $base['plat']['usuario']->id, 'empresa' => $base['plat']['empresa']->id, 'super' => true, 'nome' => 'Super'];
+        $superSess = ['id' => $base['plat']['usuarioDono']->id, 'empresa' => $base['plat']['empresa']->id, 'super' => true, 'nome' => 'Super'];
         $this->withSession(['user_logged' => $superSess])
             ->get('/admin/chat')
             ->assertStatus(200)

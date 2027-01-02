@@ -3,7 +3,7 @@
 @section('content')
 <div class="card" style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
     <div>
-        <h3 style="margin:0;">Central de Alertas &amp; Notificações ({{ $alertasSistema->where('lido', false)->count() }} não lido(s))</h3>
+        <h3 style="margin:0;">Central de Alertas &amp; Radar Operacional ({{ $alertasSistema->where('lido', false)->count() }} não lido(s))</h3>
         <p class="muted" style="margin:.25rem 0 0;">Alertas automáticos para pedidos do site, revendedores, agenda, estoque, manutenção e financeiro.</p>
     </div>
     @if($alertasSistema->where('lido', false)->count() > 0)

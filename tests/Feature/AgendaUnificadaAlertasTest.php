@@ -30,6 +30,7 @@ class AgendaUnificadaAlertasTest extends TestCase
         Dominio::create([
             'empresa_id' => $a['empresa']->id,
             'host' => 'agendaa.test',
+            'token_verificacao' => 'tok-agenda-' . uniqid(),
             'principal' => true,
             'verificado' => true,
             'ssl_ativo' => true,

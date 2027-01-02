@@ -45,6 +45,7 @@ class SiteEditorCompletoTest extends TestCase
         $this->assertFalse((bool) $a['siteConfig']->fresh()->ativo);
 
         // Visitante externo recebe 404 quando site está em rascunho
+        $this->flushSession();
         $this->get('/s/' . $slugA)->assertStatus(404);
 
         // Publica novamente e visitante acessa HTTP 200

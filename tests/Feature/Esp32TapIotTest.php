@@ -22,12 +22,12 @@ class Esp32TapIotTest extends TestCase
         $a = $onboarding->registrar([
             'razao_social' => 'Cervejaria IoT A', 'cpf_cnpj' => '93111111000193',
             'email' => 'iot_a@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'IoTA', 'dono_login' => 'iot_a', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
         $b = $onboarding->registrar([
             'razao_social' => 'Cervejaria IoT B', 'cpf_cnpj' => '93222222000193',
             'email' => 'iot_b@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'IoTB', 'dono_login' => 'iot_b', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
 
         $sessA = ['id' => $a['usuarioDono']->id, 'empresa' => $a['empresa']->id, 'super' => 0, 'adm' => 1];

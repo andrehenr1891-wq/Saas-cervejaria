@@ -66,7 +66,7 @@ class StripeGateway implements BillingGatewayInterface
 
         $type = (string) ($request->input('type') ?? $request->input('evento', ''));
         $eventoNorm = match ($type) {
-            'invoice.paid', 'pagamento_confirmado' => 'pagamento_confirmado',
+            'invoice.paid', 'invoice.payment_succeeded', 'pagamento_confirmado' => 'pagamento_confirmado',
             'invoice.payment_failed', 'pagamento_atrasado' => 'pagamento_atrasado',
             default => $type,
         };

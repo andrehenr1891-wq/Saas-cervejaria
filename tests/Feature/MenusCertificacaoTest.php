@@ -34,7 +34,7 @@ class MenusCertificacaoTest extends TestCase
             'razao_social' => 'Cervejaria Certificada', 'cpf_cnpj' => '95111111000195',
             'email' => 'cert@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'Dono', 'dono_login' => 'dono_menus', 'dono_senha' => 'Senh@1234',
             'plano_id' => $plano->id,
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
 
         $sessSuper = ['id' => $admin['usuarioDono']->id, 'empresa' => $admin['empresa']->id, 'super' => 1, 'adm' => 1];

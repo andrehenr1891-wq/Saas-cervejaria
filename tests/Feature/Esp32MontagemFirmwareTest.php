@@ -24,12 +24,12 @@ class Esp32MontagemFirmwareTest extends TestCase
         $a = $onboarding->registrar([
             'razao_social' => 'Cervejaria Montagem A', 'cpf_cnpj' => '88222222000188',
             'email' => 'mont_a@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'MontA', 'dono_login' => 'mont_a', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
         $b = $onboarding->registrar([
             'razao_social' => 'Cervejaria Montagem B', 'cpf_cnpj' => '88333333000188',
             'email' => 'mont_b@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'MontB', 'dono_login' => 'mont_b', 'dono_senha' => 'Senh@1234',
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
 
         $sessSuper = ['id' => $admin['usuarioDono']->id, 'empresa' => $admin['empresa']->id, 'super' => 1, 'adm' => 1];

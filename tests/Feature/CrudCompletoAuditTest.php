@@ -55,14 +55,14 @@ class CrudCompletoAuditTest extends TestCase
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
             ->post('/admin/planos', [
                 '_token' => 't', 'nome' => 'Plano Pro', 'slug' => 'pro-audit',
-                'valor_mensal' => 199.90, 'intervalo_dias' => 30, 'maximo_usuario_simultaneo' => 5,
+                'valor' => 199.90, 'intervalo_dias' => 30, 'max_usuarios' => 5,
             ])->assertRedirect();
 
         $plano = Plano::where('slug', 'pro-audit')->firstOrFail();
 
         $this->withSession(['user_logged' => $sess, '_token' => 't'])
             ->put('/admin/planos/' . $plano->id, [
-                '_token' => 't', 'nome' => 'Plano Pro Editado', 'valor_mensal' => 249.90, 'intervalo_dias' => 30, 'maximo_usuario_simultaneo' => 10,
+                '_token' => 't', 'nome' => 'Plano Pro Editado', 'valor' => 249.90, 'intervalo_dias' => 30, 'max_usuarios' => 10,
             ])->assertRedirect();
         $this->assertSame('Plano Pro Editado', $plano->fresh()->nome);
 

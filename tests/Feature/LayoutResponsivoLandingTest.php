@@ -43,7 +43,7 @@ class LayoutResponsivoLandingTest extends TestCase
             'razao_social' => 'Cervejaria Layout', 'cpf_cnpj' => '90999999000190',
             'email' => 'lay@brewops.test', 'cidade_id' => 1, 'dono_nome' => 'Lay', 'dono_login' => 'lay_usr', 'dono_senha' => 'Senh@1234',
             'plano_id' => $plano->id,
-            'plano_slug' => 'completo',
+            'plano_slug' => 'enterprise-iot',
         ]);
 
         Esp32Dispositivo::withoutGlobalScopes()->create([
