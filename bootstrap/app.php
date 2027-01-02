@@ -27,6 +27,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/billing/*',
+            'webhooks/whatsapp/*',
             'api/v1/*',
             'api/iot/*',
         ]);

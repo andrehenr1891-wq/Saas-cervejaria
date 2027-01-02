@@ -7,6 +7,7 @@ use App\Models\SaasBloqueioGratuito;
 use App\Models\SaasPedidoAdesao;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
+use App\Services\WhatsappAutomacaoService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Mail;
@@ -47,7 +48,7 @@ class AdminSolicitacoesController extends Controller
         return view('admin.solicitacoes', compact('pedidos', 'status', 'bloqueios'));
     }
 
-    public function aprovar(int $id, CervejariaOnboardingService $onboarding)
+    public function aprovar(int $id, CervejariaOnboardingService $onboarding, WhatsappAutomacaoService $waService)
     {
         $this->assertSuperAdmin();
 
@@ -91,6 +92,15 @@ class AdminSolicitacoesController extends Controller
         ));
 
         AuditService::registrar('solicitacao_plano_aprovada', get_id_user(), $res['empresa']->id, 'saas_pedidos_adesao', $pedido->id);
+
+        $waService->disparar('basico_ativado', $pedido->whatsapp, [
+            'nome' => $pedido->nome_fantasia ?: $pedido->razao_social,
+            'cervejaria' => $pedido->nome_fantasia ?: $pedido->razao_social,
+            'plano' => $pedido->plano?->nome ?? 'Básico Gratuito',
+            'login' => $login,
+            'senha_temporaria' => $senhaTemporaria,
+            'link_acesso' => url('/login'),
+        ], ['empresa_id' => $res['empresa']->id], "basico_ativado_ped_{$pedido->id}");
 
         return back()->with('flash_sucesso', "Solicitação aprovada! Cervejaria criada e credenciais enviadas para {$pedido->email}.");
     }

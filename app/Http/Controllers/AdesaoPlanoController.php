@@ -15,6 +15,7 @@ use App\Services\GratuitoAntiAbuseService;
 use App\Services\PasswordPolicyService;
 use App\Services\PasswordService;
 use App\Services\SaasChatService;
+use App\Services\WhatsappAutomacaoService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -197,7 +198,7 @@ class AdesaoPlanoController extends Controller
         return view('adesao.ativar', compact('pedido'));
     }
 
-    public function ativar(Request $request, string $token, CervejariaOnboardingService $onboarding)
+    public function ativar(Request $request, string $token, CervejariaOnboardingService $onboarding, WhatsappAutomacaoService $waService)
     {
         $pedido = SaasPedidoAdesao::with('plano')
             ->where('token_ativacao', $token)
@@ -277,6 +278,14 @@ class AdesaoPlanoController extends Controller
                 'versao_ciencia' => config('enterprise_iot.versao_ciencia'),
             ]);
         }
+
+        $waService->disparar('plano_pago_boas_vindas', $pedido->whatsapp, [
+            'nome' => !empty($dados['dono_nome']) ? $dados['dono_nome'] : ($pedido->nome_fantasia ?: $pedido->razao_social),
+            'cervejaria' => $pedido->nome_fantasia ?: $pedido->razao_social,
+            'plano' => $pedido->plano?->nome ?? 'LughBier',
+            'login' => $dados['login'],
+            'link_acesso' => url('/login'),
+        ], ['empresa_id' => $pedido->empresa_id], "pago_boas_vindas_ped_{$pedido->id}");
 
         return redirect('/login')->with('flash_sucesso', 'Conta ativada! Faça login com o usuário e senha que você acabou de criar.');
     }

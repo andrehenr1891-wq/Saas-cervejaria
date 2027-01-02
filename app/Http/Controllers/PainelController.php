@@ -32,6 +32,7 @@ use App\Services\CervejariaOnboardingService;
 use App\Services\EventoChopeService;
 use App\Services\PasswordService;
 use App\Services\ProducaoCervejeiraService;
+use App\Services\WhatsappAutomacaoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -91,15 +92,24 @@ class PainelController extends Controller
         ]);
     }
 
-    public function adminWhatsapp()
+    public function adminWhatsapp(WhatsappAutomacaoService $waService)
     {
         $this->assertSuper();
-        if (!\Illuminate\Support\Facades\Schema::hasTable('saas_configuracoes')) {
+        if (
+            !\Illuminate\Support\Facades\Schema::hasTable('saas_configuracoes')
+            || !\Illuminate\Support\Facades\Schema::hasTable('saas_whatsapp_automacoes')
+            || !\Illuminate\Support\Facades\Schema::hasTable('saas_whatsapp_disparos')
+        ) {
             \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
         }
 
+        $waService->garantirTemplatesPadrao();
+
         return view('admin.whatsapp', [
             'whatsappConfig' => \App\Models\SaasConfig::whatsappConfig(),
+            'apiConfig' => $waService->configuracaoApi(),
+            'templates' => \App\Models\SaasWhatsappAutomacao::orderBy('id')->get(),
+            'disparos' => \App\Models\SaasWhatsappDisparo::orderByDesc('id')->limit(30)->get(),
         ]);
     }
 
@@ -169,7 +179,7 @@ class PainelController extends Controller
         return redirect('/admin')->with('flash_sucesso', 'Retornou ao contexto Super Admin.');
     }
 
-    public function adminCriarCervejaria(Request $request, CervejariaOnboardingService $onboarding)
+    public function adminCriarCervejaria(Request $request, CervejariaOnboardingService $onboarding, WhatsappAutomacaoService $waService)
     {
         $this->assertSuper();
 
@@ -178,6 +188,7 @@ class PainelController extends Controller
             'nome_fantasia' => ['nullable', 'string', 'max:150'],
             'cpf_cnpj' => ['required', 'string', 'max:20'],
             'email' => ['required', 'email', 'max:120'],
+            'telefone' => ['nullable', 'string', 'max:30'],
             'dono_nome' => ['required', 'string', 'max:120'],
             'dono_login' => ['required', 'string', 'max:60', 'unique:usuarios,login'],
             'dono_senha' => ['required', 'string', 'min:8'],
@@ -185,11 +196,24 @@ class PainelController extends Controller
         ]);
 
         $plano = Plano::where('slug', $dados['plano_slug'])->first();
-        $onboarding->registrar(array_merge($dados, [
+        $ehBasico = in_array($dados['plano_slug'], ['basico-gratuito', 'vitrine'], true);
+        $res = $onboarding->registrar(array_merge($dados, [
             'cidade_id' => 1,
             'plano_id' => $plano?->id,
-            'troca_senha_obrigatoria' => in_array($dados['plano_slug'], ['basico-gratuito', 'vitrine'], true),
+            'troca_senha_obrigatoria' => $ehBasico,
         ]));
+
+        if (!empty($dados['telefone'])) {
+            $evento = $ehBasico ? 'basico_ativado' : 'plano_pago_boas_vindas';
+            $waService->disparar($evento, $dados['telefone'], [
+                'nome' => $dados['dono_nome'],
+                'cervejaria' => $dados['nome_fantasia'] ?: $dados['razao_social'],
+                'plano' => $plano?->nome ?? $dados['plano_slug'],
+                'login' => $dados['dono_login'],
+                'senha_temporaria' => $ehBasico ? $dados['dono_senha'] : '',
+                'link_acesso' => url('/login'),
+            ], ['empresa_id' => $res['empresa']->id], "admin_criou_{$evento}_emp_" . $res['empresa']->id);
+        }
 
         return back()->with('flash_sucesso', 'Cervejaria cadastrada com dono, perfis, plano e site inicial!');
     }

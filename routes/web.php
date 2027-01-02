@@ -36,6 +36,7 @@ use App\Http\Controllers\TapIotController;
 use App\Http\Controllers\TaplistController;
 use App\Http\Controllers\TenantFileController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\WhatsappAutomacaoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -312,6 +313,11 @@ Route::post('/revendedor/{token}/recomprar/{pedidoId}', [PortalRevendedorControl
 Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PainelController::class, 'admin'])->name('admin.index');
     Route::get('/whatsapp', [PainelController::class, 'adminWhatsapp'])->name('admin.whatsapp');
+    Route::post('/whatsapp/api', [WhatsappAutomacaoController::class, 'salvarApi'])->name('admin.whatsapp.api');
+    Route::put('/whatsapp/templates/{id}', [WhatsappAutomacaoController::class, 'salvarTemplate'])->name('admin.whatsapp.template');
+    Route::post('/whatsapp/testar', [WhatsappAutomacaoController::class, 'testarDisparo'])->name('admin.whatsapp.testar');
+    Route::post('/whatsapp/executar-regua', [WhatsappAutomacaoController::class, 'executarRegua'])->name('admin.whatsapp.regua');
+    Route::post('/whatsapp/disparos/{id}/reenviar', [WhatsappAutomacaoController::class, 'reenviarDisparo'])->name('admin.whatsapp.reenviar');
     Route::post('/configuracoes/whatsapp', [PainelController::class, 'adminSalvarWhatsapp'])->name('admin.config.whatsapp');
     Route::post('/migrar', [PainelController::class, 'adminMigrar'])->name('admin.migrar');
     Route::post('/impersonar/{empresaId}', [PainelController::class, 'adminImpersonar'])->name('admin.impersonar');
@@ -372,6 +378,8 @@ Route::prefix('admin')->middleware('verificaEmpresa')->group(function () {
 });
 
 Route::post('/webhooks/billing/{provedor}', [AdminBillingController::class, 'webhook'])->name('webhooks.billing');
+Route::post('/webhooks/whatsapp/{token}', [WhatsappAutomacaoController::class, 'webhookLead'])->name('webhooks.whatsapp');
+Route::get('/api/cron/whatsapp-automacao', [WhatsappAutomacaoController::class, 'cronRegua'])->name('cron.whatsapp');
 
 Route::prefix('api/v1')->middleware('apiToken')->group(function () {
     Route::get('/ativos-fora', [ApiMobileController::class, 'ativosFora']);

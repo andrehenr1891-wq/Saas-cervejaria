@@ -19,7 +19,7 @@ class AuthController extends Controller
 {
     private function ensureSchemaMigrated(): void
     {
-        if (!app()->runningUnitTests() && cache()->get('lughbier_schema_ok_v27')) {
+        if (!app()->runningUnitTests() && cache()->get('lughbier_schema_ok_v28')) {
             return;
         }
 
@@ -32,6 +32,8 @@ class AuthController extends Controller
             || !Schema::hasTable('saas_chat_conversas')
             || !Schema::hasTable('saas_backups')
             || !Schema::hasTable('financeiro_contas')
+            || !Schema::hasTable('saas_whatsapp_automacoes')
+            || !Schema::hasTable('saas_whatsapp_disparos')
             || !Schema::hasColumn('esp32_dispositivos', 'hardware_config')
             || !Schema::hasColumn('usuarios', 'troca_senha_obrigatoria')
         ) {
@@ -48,7 +50,7 @@ class AuthController extends Controller
         }
 
         if (!app()->runningUnitTests()) {
-            cache()->put('lughbier_schema_ok_v27', true, now()->addHours(6));
+            cache()->put('lughbier_schema_ok_v28', true, now()->addHours(6));
         }
     }
 
