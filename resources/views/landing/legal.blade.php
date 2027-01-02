@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/lughbier-logo.png">
     <title>{{ $titulo }} — LughBier</title>
     <style>
         body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F5F7FA; color: #07172E; line-height: 1.7; }

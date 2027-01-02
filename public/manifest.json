@@ -1,28 +1,17 @@
 {
   "name": "LughBier",
   "short_name": "LughBier",
-  "description": "LughBier — Gestão Inteligente para Cervejarias. Operações, produção, barris, eventos e financeiro.",
+  "description": "LughBier — Gestão inteligente. Cervejarias conectadas.",
   "start_url": "/gestao/indicadores",
   "display": "standalone",
-  "background_color": "#0B1320",
-  "theme_color": "#F5A623",
+  "background_color": "#0E1C13",
+  "theme_color": "#4EA038",
   "icons": [
     {
-      "src": "/images/lughbier-logo.jpg",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "src": "/images/lughbier-logo.png",
+      "sizes": "any",
+      "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/icon-app.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

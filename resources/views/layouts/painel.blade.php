@@ -3,35 +3,35 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0B1320">
+    <meta name="theme-color" content="#0E1C13">
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" href="/images/lughbier-logo.jpg">
+    <link rel="icon" type="image/png" href="/images/lughbier-logo.png">
+    <link rel="apple-touch-icon" href="/images/lughbier-logo.png">
     <link rel="stylesheet" href="/css/brewops-ds.css">
     <title>@yield('title', config('saas.nome_produto')) — {{ config('saas.nome_produto') }}</title>
     <style>
         body { display: flex; min-height: 100vh; }
         aside {
-            width: 268px; background: #0B1320; color: #F8FAFC; padding: 1.15rem .9rem;
+            width: 272px; background: #0E1C13; color: #FFFFFF; padding: 1.15rem .9rem;
             flex-shrink: 0; display: flex; flex-direction: column; gap: .2rem;
-            border-right: 1px solid #1E3250;
+            border-right: 1px solid #223B2A;
         }
-        .brand { padding-bottom: .9rem; margin-bottom: .4rem; border-bottom: 1px solid #1E3250; }
+        .brand { padding: .35rem .25rem 1rem; margin-bottom: .5rem; border-bottom: 1px solid #223B2A; display: flex; justify-content: center; }
         aside a {
-            color: #94A3B8; text-decoration: none; padding: .52rem .75rem; border-radius: 9px;
+            color: #C2D0C6; text-decoration: none; padding: .52rem .75rem; border-radius: 9px;
             font-size: .87rem; font-weight: 500; display: flex; align-items: center; gap: .55rem; transition: .15s;
         }
-        aside a:hover { background: rgba(255,255,255,.06); color: #F8FAFC; }
-        aside a.active { background: rgba(245, 166, 35, .14); color: #F5A623; border-left: 3px solid #F5A623; font-weight: 700; }
-        aside a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .88; }
-        .sep { border-top: 1px solid #1E3250; margin: .55rem 0 .2rem; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #64748B; padding: .55rem .4rem .15rem; }
+        aside a:hover { background: rgba(78, 160, 56, .12); color: #FFFFFF; }
+        aside a.active { background: rgba(78, 160, 56, .2); color: #8CE076; border-left: 3px solid #4EA038; font-weight: 700; }
+        aside a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .9; }
+        .sep { border-top: 1px solid #223B2A; margin: .55rem 0 .2rem; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #7C9283; padding: .55rem .4rem .15rem; }
         main { flex: 1; padding: 1.35rem; max-width: 1400px; width: 100%; overflow-x: hidden; }
         .topbar {
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem;
             margin-bottom: 1.25rem; background: var(--bo-surface); padding: .85rem 1.2rem;
             border-radius: 14px; box-shadow: var(--bo-shadow); border: 1px solid var(--bo-border);
         }
-        .mobile-toggle { display: none; background: #0B1320; color: #F8FAFC; padding: .75rem 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E3250; }
+        .mobile-toggle { display: none; background: #0E1C13; color: #FFFFFF; padding: .65rem 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #223B2A; }
         @media (max-width: 1024px) {
             body { flex-direction: column; overflow-x: hidden; }
             .mobile-toggle { display: flex; }
@@ -55,7 +55,7 @@
     <button type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">Menu</button>
 </div>
 <aside id="sidebar">
-    <div class="brand">@include('components.logo', ['size' => 'md', 'theme' => 'dark'])</div>
+    <div class="brand">@include('components.logo', ['size' => 'lg', 'variant' => 'vertical', 'theme' => 'dark'])</div>
 
     <div class="sep">Visão Geral</div>
     <a href="/gestao/indicadores" class="{{ request()->is('gestao/indicadores*') ? 'active' : '' }}">

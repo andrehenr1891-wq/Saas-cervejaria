@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0B1320">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="apple-touch-icon" href="/images/lughbier-logo.jpg">
+    <meta name="theme-color" content="#0E1C13">
+    <link rel="icon" type="image/png" href="/images/lughbier-logo.png">
+    <link rel="apple-touch-icon" href="/images/lughbier-logo.png">
     <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:image" content="{{ url('/images/lughbier-logo.jpg') }}">
+    <meta property="og:image" content="{{ url('/images/lughbier-logo.png') }}">
     <title>LughBier — Gestão Inteligente para Cervejarias</title>
     <meta name="description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma. LughBier — Gestão inteligente. Cervejarias conectadas.">
     <meta property="og:type" content="website">
@@ -15,44 +15,45 @@
     <meta property="og:description" content="Centralize produção, estoque, barris, financeiro e operações em uma única plataforma.">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0B1320; background: #F8FAFC; line-height: 1.6; }
-        header { position: sticky; top: 0; z-index: 40; background: rgba(11, 19, 32, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #1E3250; }
-        .nav { max-width: 1200px; margin: 0 auto; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+        body { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1E2923; background: #F4F6F5; line-height: 1.6; }
+        header { position: sticky; top: 0; z-index: 40; background: rgba(14, 28, 19, 0.97); backdrop-filter: blur(8px); border-bottom: 1px solid #223B2A; }
+        .nav { max-width: 1200px; margin: 0 auto; padding: .65rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
         .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
-        .nav-links a { color: #94A3B8; text-decoration: none; font-size: .9rem; font-weight: 600; transition: .15s; }
-        .nav-links a:hover { color: #F5A623; }
+        .nav-links a { color: #C2D0C6; text-decoration: none; font-size: .9rem; font-weight: 600; transition: .15s; }
+        .nav-links a:hover { color: #8CE076; }
         .btn { display: inline-flex; align-items: center; justify-content: center; padding: .72rem 1.3rem; border-radius: 9px; font-weight: 800; text-decoration: none; font-size: .92rem; transition: .15s; border: 0; cursor: pointer; }
-        .btn-cyan { background: #F5A623; color: #0B1320; }
-        .btn-cyan:hover { background: #E09212; }
-        .btn-amber { background: #10B981; color: #07172E; }
-        .btn-outline { border: 1px solid #F5A623; color: #F5A623; background: transparent; }
-        .btn-outline:hover { background: rgba(245, 166, 35, .12); }
-        .hero { position: relative; overflow: hidden; background: #0B1320; color: #F8FAFC; padding: 4.75rem 1.25rem; border-bottom: 1px solid #1E3250; }
-        .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 18%, rgba(16,185,129,.16) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(245,166,35,.16) 0%, transparent 45%); }
+        .btn-cyan { background: #4EA038; color: #FFFFFF; }
+        .btn-cyan:hover { background: #3D852A; }
+        .btn-amber { background: #162B1D; color: #FFFFFF; border: 1px solid #4EA038; }
+        .btn-amber:hover { background: #1E3A28; }
+        .btn-outline { border: 1px solid #4EA038; color: #8CE076; background: transparent; }
+        .btn-outline:hover { background: rgba(78, 160, 56, .16); }
+        .hero { position: relative; overflow: hidden; background: #0E1C13; color: #FFFFFF; padding: 4.5rem 1.25rem; border-bottom: 1px solid #223B2A; }
+        .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 18%, rgba(78,160,56,.22) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(46,111,30,.18) 0%, transparent 45%); }
         .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
         .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: center; }
-        .hero h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.12; margin: 0 0 1rem; color: #F8FAFC; }
-        .hero p { font-size: 1.08rem; color: #94A3B8; margin: 0 0 1.75rem; max-width: 580px; }
-        .mock { background: #111D30; border: 1px solid #1E3250; border-radius: 18px; padding: 1.55rem; box-shadow: 0 24px 48px rgba(0,0,0,.4); }
+        .hero h1 { font-size: clamp(2rem, 4vw, 3.05rem); line-height: 1.12; margin: 0 0 1rem; color: #FFFFFF; }
+        .hero p { font-size: 1.08rem; color: #C2D0C6; margin: 0 0 1.75rem; max-width: 580px; }
+        .mock { background: #13261A; border: 1px solid #24402D; border-radius: 18px; padding: 1.55rem; box-shadow: 0 24px 48px rgba(0,0,0,.4); }
         .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; }
-        .mock-card { background: #0B1320; padding: 1rem; border-radius: 11px; border: 1px solid #1E3250; }
+        .mock-card { background: #0E1C13; padding: 1rem; border-radius: 11px; border: 1px solid #24402D; }
         section { padding: 4rem 1.25rem; }
-        .sec-white { background: #FFFFFF; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
-        .sec-title { text-align: center; font-size: 1.9rem; margin: 0 0 .5rem; color: #0B1320; }
-        .sec-sub { text-align: center; color: #52627A; max-width: 680px; margin: 0 auto 2.5rem; }
+        .sec-white { background: #FFFFFF; border-top: 1px solid #D5DFD7; border-bottom: 1px solid #D5DFD7; }
+        .sec-title { text-align: center; font-size: 1.9rem; margin: 0 0 .5rem; color: #1E2923; }
+        .sec-sub { text-align: center; color: #526358; max-width: 680px; margin: 0 auto 2.5rem; }
         .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-        .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(11,19,32,.04); }
-        .card h3 { margin-top: 0; color: #0B1320; }
-        .card p { color: #52627A; margin-bottom: 0; }
-        .badge { display: inline-block; background: rgba(16,185,129,.12); color: #059669; padding: .25rem .72rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
-        .badge-amber { background: rgba(245,166,35,.16); color: #B46900; }
-        footer { background: #0B1320; color: #94A3B8; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #1E3250; }
-        .nav-toggle { display: none; background: transparent; border: 1px solid #F5A623; color: #F5A623; padding: .45rem .8rem; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 40px; }
+        .card { background: #FFFFFF; border: 1px solid #D5DFD7; border-radius: 14px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(14,28,19,.05); }
+        .card h3 { margin-top: 0; color: #1E2923; }
+        .card p { color: #526358; margin-bottom: 0; }
+        .badge { display: inline-block; background: rgba(78,160,56,.13); color: #2E6F1E; padding: .25rem .72rem; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-bottom: .6rem; }
+        .badge-amber { background: rgba(30,41,35,.09); color: #1E2923; }
+        footer { background: #0E1C13; color: #C2D0C6; padding: 2.75rem 1.25rem; text-align: center; font-size: .88rem; border-top: 1px solid #223B2A; }
+        .nav-toggle { display: none; background: transparent; border: 1px solid #4EA038; color: #8CE076; padding: .45rem .8rem; border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 40px; }
         @media (max-width: 900px) {
             .hero-grid { grid-template-columns: 1fr; }
             .nav-toggle { display: inline-flex; align-items: center; }
-            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: .75rem; border-top: 1px solid #1E3250; }
+            .nav-links { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding-top: .75rem; border-top: 1px solid #223B2A; }
             .nav-links.open { display: flex; }
         }
         @media (max-width: 640px) {
@@ -66,7 +67,7 @@
 <body>
 <header>
     <div class="nav">
-        @include('components.logo', ['size' => 'md', 'theme' => 'dark'])
+        @include('components.logo', ['size' => 'md', 'theme' => 'dark', 'showSlogan' => false])
         <button type="button" class="nav-toggle" onclick="document.getElementById('landing-nav').classList.toggle('open')">Menu</button>
         <nav id="landing-nav" class="nav-links">
             <a href="#plataforma">Funcionalidades</a>
@@ -95,14 +96,14 @@
         </div>
         <div class="mock">
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-                <span style="color:#F8FAFC;">Centro de Operações <span style="color:#F5A623;">LughBier</span></span>
-                <span style="font-size:.75rem;color:#94A3B8;">Multi-Tenant Isolado</span>
+                <span style="color:#FFFFFF;">Centro de Operações</span>
+                <span style="font-size:.75rem;color:#8CE076;">Multi-Tenant Isolado</span>
             </div>
             <div class="mock-grid">
-                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Produção &amp; Tanques</div><div style="font-size:1.25rem;font-weight:800;color:#F5A623;">Lotes &amp; OPs</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Barris &amp; Chopeiras</div><div style="font-size:1.25rem;font-weight:800;color:#10B981;">QR Code Mobile</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Gestão Financeira</div><div style="font-size:1.25rem;font-weight:800;color:#F8FAFC;">DRE &amp; Fluxo</div></div>
-                <div class="mock-card"><div style="font-size:.78rem;color:#94A3B8;">Site da Cervejaria</div><div style="font-size:1.25rem;font-weight:800;color:#10B981;">Domínio Próprio</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#C2D0C6;">Produção &amp; Tanques</div><div style="font-size:1.25rem;font-weight:800;color:#8CE076;">Lotes &amp; OPs</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#C2D0C6;">Barris &amp; Chopeiras</div><div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;">QR Code Mobile</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#C2D0C6;">Gestão Financeira</div><div style="font-size:1.25rem;font-weight:800;color:#8CE076;">DRE &amp; Fluxo</div></div>
+                <div class="mock-card"><div style="font-size:.78rem;color:#C2D0C6;">Site da Cervejaria</div><div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;">Domínio Próprio</div></div>
             </div>
         </div>
     </div>
@@ -168,7 +169,7 @@
         <div class="grid-3">
             @forelse($planos as $plano)
                 @php $descAnual = $plano->descontoCiclo(12); @endphp
-                <div class="card" style="{{ ($plano->slug ?? '') === 'completo' ? 'border:2px solid #F5A623;' : '' }}">
+                <div class="card" style="{{ ($plano->slug ?? '') === 'completo' ? 'border:2px solid #4EA038;' : '' }}">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;">
                         <span class="badge">{{ ($plano->modo_liberacao ?? 'automatico_pagamento') === 'aprovacao_admin' ? 'Gratuito — Uso Único' : 'Liberação Automática' }}</span>
                         @if($descAnual > 0)
@@ -203,7 +204,7 @@
                     <p style="margin-bottom:1.25rem;">Tudo do Básico + controle completo de barris, chopeiras, QR Code mobile e agenda unificada.</p>
                     <a href="#contato-saas" class="btn btn-cyan" style="width:100%;">Contratar</a>
                 </div>
-                <div class="card" style="border:2px solid #F5A623;">
+                <div class="card" style="border:2px solid #4EA038;">
                     <span class="badge">Completo</span>
                     <h3>Produção, Financeiro &amp; B2B</h3>
                     <p style="margin-bottom:1.25rem;">Tudo do Eventos + tanques, OPs, insumos, simulador de precificação, DRE e portal de revendedores.</p>
@@ -255,18 +256,18 @@
 </main>
 
 <footer>
-    <div style="margin-bottom:.75rem;">@include('components.logo', ['size' => 'sm', 'theme' => 'dark'])</div>
+    <div style="margin-bottom:.9rem;display:flex;justify-content:center;">@include('components.logo', ['size' => 'lg', 'variant' => 'vertical', 'theme' => 'dark'])</div>
     <p><strong>LughBier</strong> — Gestão Inteligente para Cervejarias · Conformidade LGPD</p>
-    <p style="margin:.45rem 0;color:#CBD5E1;display:flex;justify-content:center;flex-wrap:wrap;gap:.65rem 1.25rem;">
+    <p style="margin:.45rem 0;color:#C2D0C6;display:flex;justify-content:center;flex-wrap:wrap;gap:.65rem 1.25rem;">
         <span>CNPJ: 58.453.955/0001-84</span>
-        <span>E-mail: <a href="mailto:contato@lughbier.com.br" style="color:#F5A623;text-decoration:none;">contato@lughbier.com.br</a></span>
-        <span>Telefone / WhatsApp: <a href="https://wa.me/5531996373847" target="_blank" rel="noopener" style="color:#10B981;text-decoration:none;font-weight:700;">(31) 99637-3847</a></span>
+        <span>E-mail: <a href="mailto:contato@lughbier.com.br" style="color:#8CE076;text-decoration:none;">contato@lughbier.com.br</a></span>
+        <span>Telefone / WhatsApp: <a href="https://wa.me/5531996373847" target="_blank" rel="noopener" style="color:#8CE076;text-decoration:none;font-weight:700;">(31) 99637-3847</a></span>
     </p>
-    <p><a href="/termos-de-uso" style="color:#F5A623;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#F5A623;">Política de Privacidade</a></p>
+    <p><a href="/termos-de-uso" style="color:#8CE076;">Termos de Uso</a> · <a href="/privacidade-plataforma" style="color:#8CE076;">Política de Privacidade</a></p>
 </footer>
 <a href="https://wa.me/5531996373847?text={{ rawurlencode('Olá! Gostaria de conhecer a plataforma LughBier para minha cervejaria.') }}"
    target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-   style="position:fixed;right:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:.5rem;background:#25D366;color:#07172E;padding:.75rem 1.05rem;border-radius:999px;font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.28);">
+   style="position:fixed;right:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:.5rem;background:#4EA038;color:#FFFFFF;padding:.75rem 1.05rem;border-radius:999px;font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:0 10px 26px rgba(14,28,19,.32);">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.93 11.93 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zm-8.46 18.36h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.27c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.9-9.91 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
     <span>WhatsApp</span>
 </a>
