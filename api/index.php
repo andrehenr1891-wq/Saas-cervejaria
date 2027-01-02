@@ -36,4 +36,8 @@ if (!getenv('DB_HOST') && $pgUrl && str_starts_with($pgUrl, 'postgres')) {
     }
 }
 
+// Garante que o Symfony/Laravel não trate /api como baseUrl em rotas /api/* na Vercel.
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 require __DIR__ . '/../public/index.php';
