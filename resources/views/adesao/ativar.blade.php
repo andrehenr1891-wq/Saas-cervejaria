@@ -23,12 +23,14 @@
     @endif
     <form method="POST" action="/ativar-conta/{{ $pedido->token_ativacao }}">
         @csrf
+        <label>Nome do Responsável</label>
+        <input type="text" name="dono_nome" value="{{ old('dono_nome', $pedido->nome_fantasia ?: $pedido->razao_social) }}" placeholder="Nome completo do administrador">
         <label>Login de Acesso</label>
-        <input type="text" name="login" required placeholder="Ex.: cervejaria.cedros">
-        <label>Senha (mínimo 8 caracteres)</label>
-        <input type="password" name="senha" required>
+        <input type="text" name="login" value="{{ old('login') }}" required placeholder="Ex.: cervejaria.cedros">
+        <label>Senha (mín. 8 caracteres com letras e números, ou frase-senha de 12+ caracteres)</label>
+        <input type="password" name="senha" required minlength="8">
         <label>Confirmar Senha</label>
-        <input type="password" name="senha_confirmation" required>
+        <input type="password" name="senha_confirmation" required minlength="8">
         <button type="submit" class="btn">Ativar Conta e Ir para Login</button>
     </form>
 </div>

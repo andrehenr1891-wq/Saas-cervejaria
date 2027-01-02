@@ -77,6 +77,11 @@ Route::prefix('login')->group(function () {
     Route::get('/logoff', [AuthController::class, 'logout'])->name('logoff');
 });
 
+Route::prefix('auth')->middleware('verificaEmpresa')->group(function () {
+    Route::get('/trocar-senha', [AuthController::class, 'showTrocaSenhaObrigatoria'])->name('auth.trocar_senha');
+    Route::post('/trocar-senha', [AuthController::class, 'salvarTrocaSenhaObrigatoria'])->name('auth.trocar_senha.salvar');
+});
+
 Route::prefix('2fa')->group(function () {
     Route::get('/verificar', [TwoFactorController::class, 'showChallenge'])->name('2fa.challenge');
     Route::post('/verificar', [TwoFactorController::class, 'verifyChallenge'])->middleware('throttle:login')->name('2fa.verify');
@@ -121,6 +126,8 @@ Route::prefix('perfil')->middleware('verificaEmpresa')->group(function () {
     Route::get('/', [PerfilController::class, 'show'])->name('perfil.show');
     Route::post('/', [PerfilController::class, 'update'])->name('perfil.update');
     Route::post('/renovacao', [PerfilController::class, 'toggleRenovacao'])->name('perfil.renovacao');
+    Route::post('/sessoes/{id}/revogar', [PerfilController::class, 'revogarSessao'])->name('perfil.sessoes.revogar');
+    Route::post('/sessoes/revogar-outras', [PerfilController::class, 'revogarOutrasSessoes'])->name('perfil.sessoes.revogar_outras');
 });
 
 Route::prefix('dominios')->middleware('verificaEmpresa')->group(function () {
@@ -231,7 +238,7 @@ Route::get('/autoatendimento/{codigoHardware}', [TapIotController::class, 'autoa
 Route::post('/autoatendimento/{codigoHardware}', [TapIotController::class, 'iniciarAutoatendimento'])->name('tap_iot.iniciar');
 Route::get('/autoatendimento/sessao/{codigoSessao}', [TapIotController::class, 'statusSessao'])->name('tap_iot.sessao.status');
 
-Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro'])->group(function () {
+Route::prefix('financeiro')->middleware(['verificaEmpresa', 'planoRecurso:financeiro', 'permissao:financeiro'])->group(function () {
     Route::get('/painel', [FinanceiroController::class, 'index'])->name('financeiro.painel');
     Route::post('/lancamentos', [FinanceiroController::class, 'lancarMovimentacao'])->name('financeiro.lancamentos.criar');
     Route::post('/lancamentos/{id}/estornar', [FinanceiroController::class, 'estornarMovimentacao'])->name('financeiro.lancamentos.estornar');

@@ -7,6 +7,7 @@ use App\Models\Usuario;
 use App\Models\UsuarioAcesso;
 use App\Services\AuditService;
 use App\Services\CervejariaOnboardingService;
+use App\Services\PasswordPolicyService;
 use App\Services\PasswordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -18,7 +19,7 @@ class AuthController extends Controller
 {
     private function ensureSchemaMigrated(): void
     {
-        if (!app()->runningUnitTests() && cache()->get('lughbier_schema_ok_v26')) {
+        if (!app()->runningUnitTests() && cache()->get('lughbier_schema_ok_v27')) {
             return;
         }
 
@@ -32,6 +33,7 @@ class AuthController extends Controller
             || !Schema::hasTable('saas_backups')
             || !Schema::hasTable('financeiro_contas')
             || !Schema::hasColumn('esp32_dispositivos', 'hardware_config')
+            || !Schema::hasColumn('usuarios', 'troca_senha_obrigatoria')
         ) {
             Artisan::call('migrate', ['--force' => true]);
             if (Schema::hasTable('cidades') && DB::table('cidades')->count() === 0) {
@@ -46,7 +48,7 @@ class AuthController extends Controller
         }
 
         if (!app()->runningUnitTests()) {
-            cache()->put('lughbier_schema_ok_v26', true, now()->addHours(6));
+            cache()->put('lughbier_schema_ok_v27', true, now()->addHours(6));
         }
     }
 
@@ -181,6 +183,7 @@ class AuthController extends Controller
             $usr->save();
         }
 
+        $exigeTroca = !empty($usr->troca_senha_obrigatoria);
         $hash = Str::random(24);
         $session = [
             'id' => $usr->id,
@@ -191,13 +194,18 @@ class AuthController extends Controller
             'hash' => $hash,
             'login' => $usr->login,
             'ip_address' => $request->ip(),
+            'troca_senha_obrigatoria' => $exigeTroca,
         ];
+
+        $destino = $exigeTroca
+            ? '/auth/trocar-senha'
+            : ($session['super'] ? '/admin' : '/gestao/indicadores');
 
         if ($usr->two_factor_confirmed_at !== null && !empty($usr->two_factor_secret)) {
             session([
                 '2fa_pending_user_id' => $usr->id,
                 '2fa_pending_session' => $session,
-                '2fa_pending_redirect' => '/gestao/indicadores',
+                '2fa_pending_redirect' => $destino,
             ]);
             AuditService::registrar('2fa_pendente', $usr->id, $usr->empresa_id, 'usuarios', $usr->id);
             return redirect('/2fa/verificar');
@@ -211,11 +219,74 @@ class AuthController extends Controller
             'status' => 0,
         ]);
 
+        if (Schema::hasColumn('usuarios', 'ultimo_login_em')) {
+            $usr->ultimo_login_em = now();
+            $usr->ultimo_ip = $request->ip();
+            $usr->save();
+        }
+
         session(['user_logged' => $session]);
         $request->session()->regenerate();
         AuditService::registrar('login_sucesso', $usr->id, $usr->empresa_id, 'usuarios', $usr->id);
 
-        return redirect($session['super'] ? '/admin' : '/gestao/indicadores');
+        return redirect($destino);
+    }
+
+    public function showTrocaSenhaObrigatoria()
+    {
+        $sess = session('user_logged');
+        if (!$sess) {
+            return redirect('/login');
+        }
+
+        $usr = Usuario::withoutGlobalScope(TenantScope::class)->findOrFail($sess['id']);
+        if (empty($usr->troca_senha_obrigatoria)) {
+            return redirect(!empty($sess['super']) ? '/admin' : '/gestao/indicadores');
+        }
+
+        return view('auth.trocar_senha', ['usuario' => $usr]);
+    }
+
+    public function salvarTrocaSenhaObrigatoria(Request $request)
+    {
+        $sess = session('user_logged');
+        if (!$sess) {
+            return redirect('/login');
+        }
+
+        $usr = Usuario::withoutGlobalScope(TenantScope::class)->findOrFail($sess['id']);
+
+        $dados = $request->validate([
+            'nova_senha' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if ($erro = PasswordPolicyService::validar($dados['nova_senha'])) {
+            return back()->withErrors(['nova_senha' => $erro]);
+        }
+
+        if (PasswordService::verify($dados['nova_senha'], $usr->senha)) {
+            return back()->withErrors(['nova_senha' => 'A nova senha não pode ser igual à senha temporária/atual.']);
+        }
+
+        $usr->senha = PasswordService::hash($dados['nova_senha']);
+        $usr->troca_senha_obrigatoria = false;
+        if (Schema::hasColumn('usuarios', 'senha_alterada_em')) {
+            $usr->senha_alterada_em = now();
+        }
+        $usr->save();
+
+        UsuarioAcesso::where('usuario_id', $usr->id)
+            ->where('hash', '!=', $sess['hash'] ?? '')
+            ->where('status', 0)
+            ->update(['status' => 1]);
+
+        $sess['troca_senha_obrigatoria'] = false;
+        session(['user_logged' => $sess]);
+
+        AuditService::registrar('senha_obrigatoria_alterada', $usr->id, $usr->empresa_id, 'usuarios', $usr->id);
+
+        return redirect(!empty($sess['super']) ? '/admin' : '/gestao/indicadores')
+            ->with('flash_sucesso', 'Senha atualizada com sucesso! Acesso liberado.');
     }
 
     public function logout(Request $request)

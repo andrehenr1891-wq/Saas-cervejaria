@@ -7,6 +7,7 @@ use App\Http\Middleware\ResolveTenantByHost;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\VerificaEmpresa;
 use App\Http\Middleware\VerificaFiscalValidado;
+use App\Http\Middleware\VerificaPermissaoModulo;
 use App\Http\Middleware\VerificaPlanoRecurso;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,6 +37,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'resolveTenantHost' => ResolveTenantByHost::class,
             'planoRecurso' => VerificaPlanoRecurso::class,
             'fiscalValidado' => VerificaFiscalValidado::class,
+            'permissao' => VerificaPermissaoModulo::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

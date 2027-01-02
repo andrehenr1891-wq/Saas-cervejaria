@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Assinatura;
 use App\Models\Usuario;
+use App\Models\UsuarioAcesso;
 use App\Services\AuditService;
+use App\Services\PasswordPolicyService;
 use App\Services\PasswordService;
 use Illuminate\Http\Request;
 
@@ -23,9 +25,16 @@ class PerfilController extends Controller
             ->orderByDesc('id')
             ->first();
 
+        $sessoesAtivas = UsuarioAcesso::where('usuario_id', $usuario->id)
+            ->where('status', 0)
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
         return view('perfil.show', [
             'usuario' => $usuario,
             'assinatura' => $assinatura,
+            'sessoesAtivas' => $sessoesAtivas,
         ]);
     }
 
@@ -50,7 +59,14 @@ class PerfilController extends Controller
             if (empty($dados['senha_atual']) || !PasswordService::verify($dados['senha_atual'], $usuario->senha)) {
                 return back()->withErrors(['senha_atual' => 'Senha atual incorreta.']);
             }
+            if ($erro = PasswordPolicyService::validar($dados['nova_senha'])) {
+                return back()->withErrors(['nova_senha' => $erro]);
+            }
             $usuario->senha = PasswordService::hash($dados['nova_senha']);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('usuarios', 'troca_senha_obrigatoria')) {
+                $usuario->troca_senha_obrigatoria = false;
+                $usuario->senha_alterada_em = now();
+            }
         }
 
         $usuario->save();
@@ -88,5 +104,30 @@ class PerfilController extends Controller
         ]);
 
         return back()->with('flash_sucesso', $ass->renovacao_automatica ? 'Renovação automática ativada.' : 'Renovação automática desativada.');
+    }
+
+    public function revogarSessao(int $id)
+    {
+        $sess = session('user_logged');
+        $acesso = UsuarioAcesso::where('id', $id)->where('usuario_id', $sess['id'])->firstOrFail();
+        $acesso->status = 1;
+        $acesso->save();
+
+        AuditService::registrar('sessao_revogada', $sess['id'], $sess['empresa'], 'usuario_acessos', $acesso->id);
+
+        return back()->with('flash_sucesso', 'Sessão encerrada com sucesso.');
+    }
+
+    public function revogarOutrasSessoes()
+    {
+        $sess = session('user_logged');
+        UsuarioAcesso::where('usuario_id', $sess['id'])
+            ->where('hash', '!=', $sess['hash'] ?? '')
+            ->where('status', 0)
+            ->update(['status' => 1]);
+
+        AuditService::registrar('outras_sessoes_revogadas', $sess['id'], $sess['empresa'], 'usuarios', $sess['id']);
+
+        return back()->with('flash_sucesso', 'Todas as outras sessões foram encerradas.');
     }
 }

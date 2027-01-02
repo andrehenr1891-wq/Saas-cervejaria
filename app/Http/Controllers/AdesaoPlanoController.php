@@ -11,6 +11,7 @@ use App\Models\SaasPedidoAdesao;
 use App\Models\Usuario;
 use App\Services\CervejariaOnboardingService;
 use App\Services\GratuitoAntiAbuseService;
+use App\Services\PasswordPolicyService;
 use App\Services\PasswordService;
 use App\Services\SaasChatService;
 use App\Support\TenantContext;
@@ -166,9 +167,14 @@ class AdesaoPlanoController extends Controller
         }
 
         $dados = $request->validate([
+            'dono_nome' => ['nullable', 'string', 'max:120'],
             'login' => ['required', 'string', 'min:3', 'max:60', 'unique:usuarios,login'],
             'senha' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        if ($erroSenha = PasswordPolicyService::validar($dados['senha'])) {
+            return back()->withInput()->withErrors(['senha' => $erroSenha]);
+        }
 
         if (!$pedido->empresa_id) {
             $res = $onboarding->registrar([
@@ -178,12 +184,13 @@ class AdesaoPlanoController extends Controller
                 'email' => $pedido->email,
                 'telefone' => $pedido->whatsapp,
                 'cidade_id' => 1,
-                'dono_nome' => $pedido->nome_fantasia ?? $pedido->razao_social,
+                'dono_nome' => !empty($dados['dono_nome']) ? $dados['dono_nome'] : ($pedido->nome_fantasia ?? $pedido->razao_social),
                 'dono_login' => $dados['login'],
                 'dono_email' => $pedido->email,
                 'dono_senha' => $dados['senha'],
                 'plano_id' => $pedido->plano_id,
                 'plano_slug' => $pedido->plano?->slug ?? 'basico',
+                'troca_senha_obrigatoria' => false,
                 'expiracao' => now()->addMonths(max(1, (int) $pedido->ciclo_meses))->toDateString(),
             ]);
 
@@ -209,6 +216,7 @@ class AdesaoPlanoController extends Controller
                 if ($usuario) {
                     $usuario->login = $dados['login'];
                     $usuario->senha = PasswordService::hash($dados['senha']);
+                    $usuario->troca_senha_obrigatoria = false;
                     $usuario->ativo = 1;
                     $usuario->save();
                 }

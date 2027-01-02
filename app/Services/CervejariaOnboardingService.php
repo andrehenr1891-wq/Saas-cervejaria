@@ -67,12 +67,18 @@ class CervejariaOnboardingService
                     ]);
                 }
 
+                $planoSlug = (string) ($dados['plano_slug'] ?? 'basico-gratuito');
+                $exigeTrocaInicial = array_key_exists('troca_senha_obrigatoria', $dados)
+                    ? (bool) $dados['troca_senha_obrigatoria']
+                    : in_array($planoSlug, ['basico-gratuito', 'basico', 'gratuito', 'vitrine'], true);
+
                 $usuarioDono = Usuario::create([
                     'empresa_id' => $empresa->id,
                     'nome' => $dados['dono_nome'],
                     'login' => $dados['dono_login'],
                     'email' => $dados['dono_email'] ?? $dados['email'],
                     'senha' => PasswordService::hash($dados['dono_senha']),
+                    'troca_senha_obrigatoria' => $exigeTrocaInicial,
                     'adm' => 1,
                     'ativo' => 1,
                     'permissao' => json_encode(self::PERFIS_PADRAO['dono']),

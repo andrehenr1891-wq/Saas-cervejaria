@@ -19,9 +19,21 @@ class VerificaEmpresa
         }
 
         $usuario = Usuario::withoutGlobalScope(TenantScope::class)->with('empresa')->find($value['id']);
-        if (!$usuario) {
+        if (!$usuario || !$usuario->ativo) {
             session()->forget('user_logged');
             return redirect('/login');
+        }
+
+        if (!empty($value['hash'])) {
+            $revogada = UsuarioAcesso::where('usuario_id', $usuario->id)
+                ->where('hash', $value['hash'])
+                ->where('status', 1)
+                ->exists();
+            if ($revogada) {
+                session()->forget('user_logged');
+                session()->flash('flash_erro', 'Sua sessão foi encerrada ou revogada. Faça login novamente.');
+                return redirect('/login');
+            }
         }
 
         $ult = UsuarioAcesso::where('usuario_id', $usuario->id)->orderByDesc('id')->first();
@@ -56,6 +68,17 @@ class VerificaEmpresa
         $tenant->enforce(true);
 
         $request->merge(['empresa_id' => $usuario->empresa_id]);
+
+        if (
+            !empty($usuario->troca_senha_obrigatoria)
+            && empty(session('impersonator_user_logged'))
+            && !$request->is('auth/trocar-senha', 'login/logoff')
+        ) {
+            if ($request->expectsJson()) {
+                return response()->json(['erro' => 'Troca de senha obrigatória no primeiro acesso.'], 403);
+            }
+            return redirect('/auth/trocar-senha');
+        }
 
         return $next($request);
     }

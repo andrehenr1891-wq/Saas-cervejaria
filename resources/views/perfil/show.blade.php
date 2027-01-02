@@ -55,4 +55,44 @@
         @endif
     </div>
 </div>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;">
+        <h3 style="margin:0;">Sessões Ativas</h3>
+        <form method="POST" action="/perfil/sessoes/revogar-outras" style="margin:0;">
+            @csrf
+            <button type="submit" class="btn-secondary">Encerrar Outras Sessões</button>
+        </form>
+    </div>
+    <table>
+        <thead><tr><th>Data/Hora</th><th>IP</th><th>Status</th><th>Ação</th></tr></thead>
+        <tbody>
+        @forelse($sessoesAtivas ?? [] as $ac)
+            <tr>
+                <td>{{ $ac->created_at }}</td>
+                <td>{{ $ac->ip_address ?: '-' }}</td>
+                <td>
+                    @if(($ac->hash ?? '') === (session('user_logged')['hash'] ?? ''))
+                        <span class="badge" style="background:#dcfce7;color:#166534;">Sessão Atual</span>
+                    @else
+                        <span class="badge">Ativa</span>
+                    @endif
+                </td>
+                <td>
+                    @if(($ac->hash ?? '') !== (session('user_logged')['hash'] ?? ''))
+                    <form method="POST" action="/perfil/sessoes/{{ $ac->id }}/revogar" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="btn-danger">Encerrar</button>
+                    </form>
+                    @else
+                    <span class="muted">—</span>
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="4">Nenhuma sessão ativa registrada.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

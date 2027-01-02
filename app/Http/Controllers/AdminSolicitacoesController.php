@@ -73,6 +73,7 @@ class AdminSolicitacoesController extends Controller
             'dono_senha' => $senhaTemporaria,
             'plano_id' => $pedido->plano_id,
             'plano_slug' => $pedido->plano?->slug ?? 'gratuito',
+            'troca_senha_obrigatoria' => true,
         ]);
 
         $pedido->empresa_id = $res['empresa']->id;

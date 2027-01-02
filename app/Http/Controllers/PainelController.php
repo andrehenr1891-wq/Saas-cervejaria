@@ -188,6 +188,7 @@ class PainelController extends Controller
         $onboarding->registrar(array_merge($dados, [
             'cidade_id' => 1,
             'plano_id' => $plano?->id,
+            'troca_senha_obrigatoria' => in_array($dados['plano_slug'], ['basico-gratuito', 'vitrine'], true),
         ]));
 
         return back()->with('flash_sucesso', 'Cervejaria cadastrada com dono, perfis, plano e site inicial!');
