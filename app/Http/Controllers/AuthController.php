@@ -52,15 +52,24 @@ class AuthController extends Controller
     public function showLogin()
     {
         try {
-            $this->ensureSchemaMigrated();
             if (Usuario::withoutGlobalScopes()->count() === 0) {
-                return redirect('/setup');
+                $this->ensureSchemaMigrated();
+                if (Usuario::withoutGlobalScopes()->count() === 0) {
+                    return redirect('/setup');
+                }
             }
         } catch (\Throwable $e) {
-            error_log('AuthController::showLogin DB error: ' . $e->getMessage());
-            return view('auth.login')->withErrors([
-                'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
-            ]);
+            try {
+                $this->ensureSchemaMigrated();
+                if (Usuario::withoutGlobalScopes()->count() === 0) {
+                    return redirect('/setup');
+                }
+            } catch (\Throwable $inner) {
+                error_log('AuthController::showLogin DB error: ' . $inner->getMessage());
+                return view('auth.login')->withErrors([
+                    'login' => 'Banco de dados ainda não configurado ou migrado neste ambiente.',
+                ]);
+            }
         }
 
         return view('auth.login');
