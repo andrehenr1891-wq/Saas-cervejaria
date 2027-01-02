@@ -35,6 +35,11 @@ class OrdemProducao extends Model
         return $this->belongsTo(FichaTecnicaCerveja::class, 'ficha_tecnica_id');
     }
 
+    public function ficha()
+    {
+        return $this->fichaTecnica();
+    }
+
     public function lote()
     {
         return $this->belongsTo(Lote::class, 'lote_id');

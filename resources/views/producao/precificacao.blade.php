@@ -12,14 +12,15 @@
 </div>
 
 <div class="card">
-    <h3>Precificação Sugerida por Ordem de Produção Concluída ({{ $simulacoes->count() }})</h3>
+    <h3>Precificação Sugerida por Ordem de Produção ({{ $simulacoes->count() }})</h3>
     <table>
-        <thead><tr><th>OP</th><th>Estilo / Receita</th><th>Custo/L Real</th><th>Venda/L Sugerida</th><th>Barril 30L</th><th>Barril 50L</th><th>B2B 50L</th></tr></thead>
+        <thead><tr><th>OP</th><th>Estágio</th><th>Estilo / Receita</th><th>Custo/L</th><th>Venda/L Sugerida</th><th>Barril 30L</th><th>Barril 50L</th><th>B2B 50L</th></tr></thead>
         <tbody>
         @forelse($simulacoes as $s)
             <tr>
                 <td><strong>{{ $s['op']->codigo_op }}</strong></td>
-                <td>{{ $s['op']->ficha?->nome ?? '-' }} ({{ $s['op']->ficha?->estilo ?? '-' }})</td>
+                <td><span class="badge {{ $s['op']->estagio === 'concluida' ? '' : 'badge-amber' }}">{{ ucfirst($s['op']->estagio) }}</span></td>
+                <td>{{ $s['op']->fichaTecnica?->nome ?? '-' }} ({{ $s['op']->fichaTecnica?->estilo ?? '-' }})</td>
                 <td>R$ {{ number_format($s['custo_litro'], 2, ',', '.') }}</td>
                 <td><strong>R$ {{ number_format($s['preco_litro'], 2, ',', '.') }}</strong></td>
                 <td>R$ {{ number_format($s['preco_30l'], 2, ',', '.') }}</td>
@@ -27,7 +28,7 @@
                 <td>R$ {{ number_format($s['preco_b2b_50l'], 2, ',', '.') }}</td>
             </tr>
         @empty
-            <tr><td colspan="7">Conclua ao menos uma Ordem de Produção em Produção &amp; Tanques para simular a precificação real.</td></tr>
+            <tr><td colspan="8">Crie ao menos uma Ordem de Produção em Produção &amp; Tanques para simular a precificação real.</td></tr>
         @endforelse
         </tbody>
     </table>

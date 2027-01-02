@@ -150,8 +150,7 @@ class ProducaoController extends Controller
         $margemPct = max(0.0, min(85.0, (float) $request->query('margem_pct', 45)));
         $margemB2bPct = max(0.0, min(80.0, (float) $request->query('margem_b2b_pct', 30)));
 
-        $ordens = OrdemProducao::with('ficha')
-            ->where('estagio', 'concluida')
+        $ordens = OrdemProducao::with('fichaTecnica')
             ->orderByDesc('id')
             ->limit(25)
             ->get();
